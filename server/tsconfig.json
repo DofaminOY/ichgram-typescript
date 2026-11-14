@@ -1,0 +1,33 @@
+{
+    "compilerOptions": {
+        // Сохраняем стандарт ES2022 и модули Node.js ESM.
+        "target": "ES2022",
+        "lib": ["ES2022"],
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "types": ["node"],
+
+        // Все исходники сервера находятся в src, результат — в dist.
+        "rootDir": "./src",
+        "outDir": "./dist",
+
+        // Совместимость, типизация и проверка импортов.
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "resolveJsonModule": true,
+        "verbatimModuleSyntax": true,
+        "forceConsistentCasingInFileNames": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+
+        // Карты исходников для отладки, защита от вывода при ошибках.
+        "sourceMap": true,
+        "inlineSources": true,
+        "noEmitOnError": true
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["node_modules", "dist"]
+}

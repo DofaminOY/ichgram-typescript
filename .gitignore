@@ -1,0 +1,23 @@
+# Зависимости и результаты локальной сборки.
+node_modules/
+**/dist/
+**/coverage/
+*.tsbuildinfo
+*.tsbuildinfo.*
+.cache/
+.vite/
+
+# Локальные конфигурации и секреты.
+**/.env
+**/.env.local
+**/.env.*.local
+!**/.env.example
+
+# Временное исключение документации из публикации в GitHub.
+/docs/
+/README.md
+
+# Локальные файлы редактора и системы.
+.DS_Store
+*.log
+.vscode/

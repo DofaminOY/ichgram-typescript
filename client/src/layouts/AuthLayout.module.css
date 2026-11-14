@@ -1,0 +1,12 @@
+.root {
+    min-height: 100vh;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 80px 16px;
+}
+@media (max-width: 767px) {
+    .root {
+        padding: 48px 16px;
+    }
+}

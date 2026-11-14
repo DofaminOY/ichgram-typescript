@@ -1,0 +1,33 @@
+:root {
+    --color-bg: #ffffff;
+    --color-surface: #fafafa;
+    --color-surface-alt: #efefef;
+    --color-text: #000000;
+    --color-muted: #737373;
+    --color-border: #dbdbdb;
+    --color-primary: #0095f6;
+    --color-danger: #ed4956;
+    --font-family: Inter, Arial, sans-serif;
+    --font-caption: 0.75rem;
+    --font-body: 0.875rem;
+    --font-input: 1rem;
+    --font-section: 1.25rem;
+    --font-page: 1.5rem;
+    --font-display: 2.25rem;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-14: 56px;
+    --radius-input: 4px;
+    --radius-button: 8px;
+    --radius-card: 8px;
+    --radius-dialog: 12px;
+    --sidebar-width: 244px;
+    --icon-sidebar-width: 72px;
+    --bottom-nav-height: 64px;
+}

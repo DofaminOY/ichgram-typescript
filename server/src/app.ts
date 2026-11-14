@@ -1,0 +1,35 @@
+import express, { type Express } from "express";
+import cors from "cors";
+import { authRoutes } from "./routes/authRoutes.js";
+import { userRoutes } from "./routes/userRoutes.js";
+import { postRoutes } from "./routes/postRoutes.js";
+import { likeRoutes } from "./routes/likeRoutes.js";
+import { commentRoutes } from "./routes/commentRoutes.js";
+import { searchRoutes } from "./routes/searchRoutes.js";
+import { followRoutes } from "./routes/followRoutes.js";
+import { notificationRoutes } from "./routes/notificationRoutes.js";
+import { notFoundMiddleware } from "./middlewares/notFoundMiddleware.js";
+import { errorMiddleware } from "./middlewares/errorMiddleware.js";
+
+/** Настраивает Express, middleware и API-маршруты без запуска HTTP-сервера. */
+export function createApp(clientOrigin = "http://localhost:5173"): Express {
+    const app = express();
+    app.disable("x-powered-by");
+    app.use(cors({ origin: clientOrigin }));
+    app.use(express.json({ limit: "1mb" }));
+    // Обработчик health-check доступен без авторизации и обращения к MongoDB.
+    app.get("/api/health", (_req, res) => { res.json({ data: { status: "ok" } }); });
+    // Пока контроллеры не готовы, маршруты возвращают HTTP 501.
+    app.use("/api/auth", authRoutes);
+    app.use("/api/search", searchRoutes);
+    app.use("/api/notifications", notificationRoutes);
+    app.use("/api/users", followRoutes);
+    app.use("/api/users", userRoutes);
+    app.use("/api/posts", likeRoutes);
+    app.use("/api/posts", commentRoutes);
+    app.use("/api/posts", postRoutes);
+    // Маршрут сообщений пока не подключаем: чат является необязательной функцией.
+    app.use(notFoundMiddleware);
+    app.use(errorMiddleware);
+    return app;
+}

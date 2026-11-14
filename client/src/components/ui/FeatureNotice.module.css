@@ -1,0 +1,17 @@
+.notice {
+    max-width: 608px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: 24px;
+}
+.notice h1 {
+    font-size: 24px;
+    line-height: 32px;
+}
+.notice p {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 16px;
+    color: var(--color-muted);
+}
