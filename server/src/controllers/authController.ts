@@ -1,8 +1,83 @@
+import bcrypt from "bcrypt";
+import type { RequestHandler, Response } from "express";
+import { signAccessToken } from "../config/jwt.js";
+import { userModel } from "../models/userModel.js";
 import { notImplemented } from "../utils/notImplemented.js";
+import { serializeUser } from "../utils/serializeUser.js";
+import { validateRegistrationData } from "../validators/authValidators.js";
 
-/** Заглушка контроллера: возвращает HTTP 501 до реализации функции. */
-export const register = notImplemented("register");
-/** Заглушка контроллера: возвращает HTTP 501 до реализации функции. */
+type DuplicateField = "email" | "username";
+
+/** Отправляет одинаковый HTTP 409 при дубликате email или username. */
+function sendDuplicateResponse(res: Response, field?: DuplicateField): void {
+    res.status(409).json({
+        error: {
+            code: "USER_ALREADY_EXISTS",
+            message: "Email or username is already in use",
+            ...(field ? { fields: { [field]: "Already in use" } } : {}),
+        },
+    });
+}
+
+/** Определяет дубликат по уникальному индексу MongoDB, включая конкурентные запросы. */
+function getDuplicateField(error: unknown): DuplicateField | undefined | null {
+    if (typeof error !== "object" || error === null || !("code" in error) || error.code !== 11000) {
+        return null;
+    }
+
+    const keyPattern = "keyPattern" in error ? error.keyPattern : null;
+    if (typeof keyPattern === "object" && keyPattern !== null) {
+        if ("email" in keyPattern) return "email";
+        if ("username" in keyPattern) return "username";
+    }
+    return undefined;
+}
+
+/** Валидирует регистрацию, хеширует пароль, сохраняет пользователя и выдаёт JWT. */
+export const register: RequestHandler = async (req, res) => {
+    const validation = validateRegistrationData(req.body);
+    if (!validation.valid) {
+        res.status(400).json({
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid registration data",
+                fields: validation.fields,
+            },
+        });
+        return;
+    }
+
+    const { email, username, fullName, password } = validation.data;
+
+    const existingUser = await userModel
+        .findOne({ $or: [{ email }, { username }] })
+        .select("+email");
+
+    if (existingUser) {
+        sendDuplicateResponse(res, existingUser.email === email ? "email" : "username");
+        return;
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // Проверяем конфигурацию JWT до записи пользователя в базу.
+    const user = new userModel({ email, username, fullName, passwordHash });
+    const token = signAccessToken(user._id.toString());
+
+    try {
+        await user.save();
+        res.status(201).json({ data: { user: serializeUser(user), token } });
+    } catch (error) {
+        const duplicateField = getDuplicateField(error);
+        if (duplicateField !== null) {
+            sendDuplicateResponse(res, duplicateField);
+            return;
+        }
+        throw error;
+    }
+};
+
+/** Оставляем вход заглушкой до отдельного этапа JWT-аутентификации. */
 export const login = notImplemented("login");
-/** Заглушка контроллера: возвращает HTTP 501 до реализации функции. */
+/** Проверку текущей сессии реализуем вместе с JWT middleware. */
 export const me = notImplemented("me");
