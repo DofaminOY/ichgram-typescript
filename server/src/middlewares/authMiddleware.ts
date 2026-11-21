@@ -1,6 +1,34 @@
 import type { RequestHandler } from "express";
-// Не подключать до появления рабочей проверки JWT; доступ не разрешаем по умолчанию.
-/** Обрабатывает запрос на соответствующем этапе Express. */
-export const authMiddleware: RequestHandler = (_req, res) => {
-    res.status(501).json({ error: { code: "AUTH_NOT_READY", message: "JWT middleware is not implemented yet" } });
+import { verifyAccessToken } from "../config/jwt.js";
+
+/** Проверяет Bearer JWT и передаёт идентификатор пользователя следующему обработчику. */
+export const authMiddleware: RequestHandler = (req, res, next) => {
+    const authorization = req.get("authorization");
+    const match = authorization?.match(/^Bearer ([^\s]+)$/i);
+
+    if (!match) {
+        res.status(401).json({
+            error: {
+                code: "UNAUTHORIZED",
+                message: "Authorization token is required",
+            },
+        });
+        return;
+    }
+
+    const userId = verifyAccessToken(match[1]!);
+
+    if (!userId) {
+        res.status(401).json({
+            error: {
+                code: "INVALID_TOKEN",
+                message: "Invalid or expired token",
+            },
+        });
+        return;
+    }
+
+    // res.locals относится только к текущему HTTP-запросу.
+    res.locals.userId = userId;
+    next();
 };

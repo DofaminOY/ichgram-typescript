@@ -1,9 +1,7 @@
-
 import bcrypt from "bcrypt";
 import type { RequestHandler, Response } from "express";
 import { signAccessToken } from "../config/jwt.js";
 import { userModel } from "../models/userModel.js";
-import { notImplemented } from "../utils/notImplemented.js";
 import { serializeUser } from "../utils/serializeUser.js";
 import { validateLoginData, validateRegistrationData } from "../validators/authValidators.js";
 
@@ -27,16 +25,19 @@ function getDuplicateField(error: unknown): DuplicateField | undefined | null {
     }
 
     const keyPattern = "keyPattern" in error ? error.keyPattern : null;
+
     if (typeof keyPattern === "object" && keyPattern !== null) {
         if ("email" in keyPattern) return "email";
         if ("username" in keyPattern) return "username";
     }
+
     return undefined;
 }
 
 /** Валидирует регистрацию, хеширует пароль, сохраняет пользователя и выдаёт JWT. */
 export const register: RequestHandler = async (req, res) => {
     const validation = validateRegistrationData(req.body);
+
     if (!validation.valid) {
         res.status(400).json({
             error: {
@@ -70,10 +71,12 @@ export const register: RequestHandler = async (req, res) => {
         res.status(201).json({ data: { user: serializeUser(user), token } });
     } catch (error) {
         const duplicateField = getDuplicateField(error);
+
         if (duplicateField !== null) {
             sendDuplicateResponse(res, duplicateField);
             return;
         }
+
         throw error;
     }
 };
@@ -81,6 +84,7 @@ export const register: RequestHandler = async (req, res) => {
 /** Проверяет логин и пароль, возвращает JWT без раскрытия причины отказа. */
 export const login: RequestHandler = async (req, res) => {
     const validation = validateLoginData(req.body);
+
     if (!validation.valid) {
         res.status(400).json({
             error: {
@@ -93,6 +97,7 @@ export const login: RequestHandler = async (req, res) => {
     }
 
     const { identifier, password } = validation.data;
+
     const user = await userModel
         .findOne({ $or: [{ email: identifier }, { username: identifier }] })
         .select("+passwordHash");
@@ -109,8 +114,44 @@ export const login: RequestHandler = async (req, res) => {
     }
 
     const token = signAccessToken(user._id.toString());
-    res.status(200).json({ data: { user: serializeUser(user), token } });
+
+    res.status(200).json({
+        data: {
+            user: serializeUser(user),
+            token,
+        },
+    });
 };
 
-/** Проверку текущей сессии реализуем вместе с JWT middleware. */
-export const me = notImplemented("me");
+/** Возвращает текущего пользователя по идентификатору из проверенного JWT. */
+export const me: RequestHandler = async (_req, res) => {
+    const userId: unknown = res.locals.userId;
+
+    if (typeof userId !== "string") {
+        res.status(401).json({
+            error: {
+                code: "UNAUTHORIZED",
+                message: "Authorization is required",
+            },
+        });
+        return;
+    }
+
+    const user = await userModel.findById(userId);
+
+    if (!user) {
+        res.status(401).json({
+            error: {
+                code: "INVALID_TOKEN",
+                message: "Invalid or expired token",
+            },
+        });
+        return;
+    }
+
+    res.status(200).json({
+        data: {
+            user: serializeUser(user),
+        },
+    });
+};

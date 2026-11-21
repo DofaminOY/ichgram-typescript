@@ -12,12 +12,12 @@ test("health endpoint uses the agreed success envelope", async () => {
     assert.deepEqual(response.body, { data: { status: "ok" } });
 });
 
-/** Проверяет, что неготовый маршрут /me не выдаёт фиктивный успешный ответ. */
-test("unimplemented auth me has no fake success", async () => {
+/** Проверяет, что /me без токена не раскрывает данные пользователя. */
+test("auth me requires a bearer token", async () => {
     const response = await request(createApp()).get("/api/auth/me");
 
-    assert.equal(response.status, 501);
-    assert.equal(response.body.error.code, "NOT_IMPLEMENTED");
+    assert.equal(response.status, 401);
+    assert.equal(response.body.error.code, "UNAUTHORIZED");
 });
 
 /** Проверяет ответ 404 для неизвестного API-маршрута. */
