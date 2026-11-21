@@ -1,10 +1,11 @@
+
 import bcrypt from "bcrypt";
 import type { RequestHandler, Response } from "express";
 import { signAccessToken } from "../config/jwt.js";
 import { userModel } from "../models/userModel.js";
 import { notImplemented } from "../utils/notImplemented.js";
 import { serializeUser } from "../utils/serializeUser.js";
-import { validateRegistrationData } from "../validators/authValidators.js";
+import { validateLoginData, validateRegistrationData } from "../validators/authValidators.js";
 
 type DuplicateField = "email" | "username";
 
@@ -77,7 +78,39 @@ export const register: RequestHandler = async (req, res) => {
     }
 };
 
-/** Оставляем вход заглушкой до отдельного этапа JWT-аутентификации. */
-export const login = notImplemented("login");
+/** Проверяет логин и пароль, возвращает JWT без раскрытия причины отказа. */
+export const login: RequestHandler = async (req, res) => {
+    const validation = validateLoginData(req.body);
+    if (!validation.valid) {
+        res.status(400).json({
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid login data",
+                fields: validation.fields,
+            },
+        });
+        return;
+    }
+
+    const { identifier, password } = validation.data;
+    const user = await userModel
+        .findOne({ $or: [{ email: identifier }, { username: identifier }] })
+        .select("+passwordHash");
+
+    // Одинаковый ответ для неизвестного пользователя и неверного пароля.
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+        res.status(401).json({
+            error: {
+                code: "INVALID_CREDENTIALS",
+                message: "Invalid email, username or password",
+            },
+        });
+        return;
+    }
+
+    const token = signAccessToken(user._id.toString());
+    res.status(200).json({ data: { user: serializeUser(user), token } });
+};
+
 /** Проверку текущей сессии реализуем вместе с JWT middleware. */
 export const me = notImplemented("me");
