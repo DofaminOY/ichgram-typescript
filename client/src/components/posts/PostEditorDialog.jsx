@@ -37,17 +37,17 @@ export function PostEditorDialog({ onCreated }) {
         }
         if (!IMAGE_TYPES.includes(nextFile.type)) {
             setImage(null);
-            setImageError("Оберіть фотографію JPEG, PNG або WebP.");
+            setImageError("Choose a JPEG, PNG or WebP photo.");
             return;
         }
         if (nextFile.size > MAX_IMAGE_BYTES) {
             setImage(null);
-            setImageError("Розмір фотографії не повинен перевищувати 5 МіБ.");
+            setImageError("The photo must not exceed 5 MiB.");
             return;
         }
         if (nextFile.size === 0) {
             setImage(null);
-            setImageError("Файл порожній. Оберіть іншу фотографію.");
+            setImageError("This file is empty. Choose another photo.");
             return;
         }
         setImage(nextFile);
@@ -58,11 +58,11 @@ export function PostEditorDialog({ onCreated }) {
     async function submit(values) {
         setServerError("");
         if (!image) {
-            setImageError("Спочатку оберіть фотографію.");
+            setImageError("Choose a photo first.");
             return;
         }
         if (!token) {
-            setServerError("Сесія завершилася. Увійдіть знову.");
+            setServerError("Your session has expired. Please log in again.");
             return;
         }
 
@@ -75,14 +75,14 @@ export function PostEditorDialog({ onCreated }) {
                     setError("caption", { type: "server", message: cause.fields.caption });
                 }
                 if (cause.status === 413) {
-                    setImageError("Розмір фотографії перевищує обмеження сервера.");
+                    setImageError("The photo exceeds the server size limit.");
                 } else if (cause.status === 415) {
-                    setImageError("Сервер не розпізнав формат фотографії. Оберіть іншу.");
+                    setImageError("Unsupported image format. Choose another photo.");
                 } else {
-                    setServerError(cause.message || "Не вдалося опублікувати допис.");
+                    setServerError(cause.message || "Could not publish the post.");
                 }
             } else {
-                setServerError("Не вдалося опублікувати допис. Спробуйте ще раз.");
+                setServerError("Could not publish the post. Please try again.");
             }
         }
     }
@@ -92,18 +92,18 @@ export function PostEditorDialog({ onCreated }) {
             <PostImageUpload file={image} onSelect={selectImage} disabled={isSubmitting} error={imageError} />
 
             <div className={styles.details}>
-                <label className={styles.label} htmlFor="create-post-caption">Опис публікації</label>
+                <label className={styles.label} htmlFor="create-post-caption">Caption</label>
                 <textarea
                     id="create-post-caption"
                     className={styles.textarea}
                     rows={6}
-                    placeholder="Розкажіть про цю фотографію..."
+                    placeholder="Write a caption..."
                     disabled={isSubmitting}
                     aria-invalid={Boolean(errors.caption)}
                     aria-describedby={errors.caption ? "create-post-caption-error" : "create-post-caption-count"}
                     {...register("caption", {
                         validate: (value) => Array.from(value).length <= MAX_CAPTION_LENGTH
-                            || "Максимум 2200 символів.",
+                            || "Maximum 2,200 characters.",
                     })}
                 />
                 <p id="create-post-caption-count" className={styles.count}>
@@ -112,9 +112,9 @@ export function PostEditorDialog({ onCreated }) {
                 {errors.caption && <p id="create-post-caption-error" className={styles.error} role="alert">{errors.caption.message}</p>}
                 {serverError && <p className={styles.error} role="alert">{serverError}</p>}
 
-                <p className={styles.note}>Після публікації фотографія з’явиться в Home.</p>
+                <p className={styles.note}>Your photo will appear in Home after publishing.</p>
                 <button className={styles.submit} type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Публікуємо..." : "Опублікувати"}
+                    {isSubmitting ? "Publishing..." : "Share"}
                 </button>
             </div>
         </form>

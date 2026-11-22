@@ -15,11 +15,11 @@ export function PostImageUpload({ file, onSelect, disabled, error }) {
         <div className={styles.root}>
             <div className={styles.preview}>
                 {file && preview ? (
-                    <img className={styles.image} src={preview} alt="Попередній перегляд фотографії" />
+                    <img className={styles.image} src={preview} alt="Photo preview" />
                 ) : (
                     <div className={styles.placeholder}>
                         <span aria-hidden="true" className={styles.symbol}>▧</span>
-                        <span>{file ? "Завантаження перегляду..." : "Ваша фотографія з’явиться тут"}</span>
+                        <span>{file ? "Loading preview..." : "Your photo will appear here"}</span>
                     </div>
                 )}
             </div>
@@ -32,19 +32,19 @@ export function PostImageUpload({ file, onSelect, disabled, error }) {
                         accept="image/jpeg,image/png,image/webp"
                         onChange={handleChange}
                         disabled={disabled}
-                        aria-label={file ? "Замінити фотографію" : "Обрати фотографію"}
+                        aria-label={file ? "Replace photo" : "Choose a photo"}
                     />
-                    {file ? "Замінити фото" : "Обрати фото"}
+                    {file ? "Replace photo" : "Choose photo"}
                 </label>
                 {file && (
                     <button className={styles.remove} type="button" onClick={() => onSelect(null)} disabled={disabled}>
-                        Прибрати
+                        Remove
                     </button>
                 )}
             </div>
 
             {file && <p className={styles.fileName}>{file.name}</p>}
-            <p className={styles.hint}>JPEG, PNG або WebP · максимум 5 МіБ</p>
+            <p className={styles.hint}>JPEG, PNG or WebP · up to 5 MiB</p>
             {error && <p className={styles.error} role="alert">{error}</p>}
         </div>
     );

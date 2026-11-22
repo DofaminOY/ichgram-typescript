@@ -42,10 +42,10 @@ export function AppLayout() {
         <MobileNavigation onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
         {overlay && (<div className={styles.overlayRoot}>
             <button className={styles.backdrop} aria-label="Close panel" onClick={close} />
-            <section className={overlay === "create" ? styles.dialog : styles.drawer} role="dialog" aria-modal="true" aria-label={overlay === "create" ? "Створити публікацію" : `${overlay} preview`}>
+            <section className={overlay === "create" ? styles.dialog : styles.drawer} role="dialog" aria-modal="true" aria-label={overlay === "create" ? "Create post" : `${overlay} preview`}>
                 <div className={styles.overlayHeader}>
-                    <strong>{overlay === "create" ? "Створити публікацію" : overlay === "search" ? "Search" : "Notifications"}</strong>
-                    <button type="button" className={styles.close} onClick={close}>Закрити</button>
+                    <strong>{overlay === "create" ? "Create post" : overlay === "search" ? "Search" : "Notifications"}</strong>
+                    <button type="button" className={styles.close} onClick={close}>Close</button>
                 </div>
                 {overlay === "search" && <SearchDrawer />}
                 {overlay === "notifications" && <NotificationsDrawer />}

@@ -19,4 +19,9 @@ export const postsApi = {
 
         return httpClient("/posts", { method: "POST", data }, token);
     },
+
+    /** Удаляет только собственную публикацию после проверки авторства на сервере. */
+    deletePost(postId, token) {
+        return httpClient(`/posts/${postId}`, { method: "DELETE" }, token);
+    },
 };

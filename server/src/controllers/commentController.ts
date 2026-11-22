@@ -1,9 +1,12 @@
 import type { RequestHandler } from "express";
 import { commentModel } from "../models/commentModel.js";
+import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { createNotification } from "../services/notificationService.js";
 import { validateCommentInput } from "../validators/commentValidators.js";
+
+const COMMENT_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
 /** Проверяет правильность MongoDB ObjectId. */
 function validPostId(value: unknown): value is string {
@@ -37,6 +40,21 @@ async function findPost(postId: unknown, res: Parameters<RequestHandler>[1]): Pr
     return postId;
 }
 
+/** Проверяет ID комментария, чтобы исключить ошибку запроса к MongoDB. */
+function validCommentId(commentId: unknown, res: Parameters<RequestHandler>[1]): commentId is string {
+    if (validPostId(commentId)) return true;
+    res.status(400).json({ error: { code: "INVALID_COMMENT_ID", message: "Invalid comment ID" } });
+    return false;
+}
+
+/** Проверяет, что токен принадлежит существующему аккаунту. */
+async function currentAuthorId(res: Parameters<RequestHandler>[1]): Promise<string | null> {
+    const userId: unknown = res.locals.userId;
+    if (typeof userId === "string" && await userModel.exists({ _id: userId })) return userId;
+    res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+    return null;
+}
+
 type PublicAuthor = {
     _id: { toString(): string };
     username: string;
@@ -51,9 +69,10 @@ type PopulatedComment = {
     text: string;
     createdAt: Date;
     updatedAt: Date;
+    editedAt?: Date | null;
 };
 
-/** Выдаёт комментарий без email, passwordHash и служебных полей автора. */
+/** Выдаёт комментарий без приватных данных и с явным временем редактирования. */
 function serializeComment(comment: PopulatedComment) {
     return {
         id: comment._id.toString(),
@@ -67,6 +86,7 @@ function serializeComment(comment: PopulatedComment) {
         } : null,
         createdAt: comment.createdAt,
         updatedAt: comment.updatedAt,
+        editedAt: comment.editedAt ?? null,
     };
 }
 
@@ -101,11 +121,8 @@ export const createComment: RequestHandler = async (req, res) => {
     const postId = await findPost(req.params.postId, res);
     if (!postId) return;
 
-    const userId: unknown = res.locals.userId;
-    if (typeof userId !== "string" || !await userModel.exists({ _id: userId })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
-        return;
-    }
+    const userId = await currentAuthorId(res);
+    if (!userId) return;
 
     const validation = validateCommentInput(req.body);
     if (!validation.valid) {
@@ -135,4 +152,86 @@ export const createComment: RequestHandler = async (req, res) => {
     res.status(201).json({
         data: { comment: serializeComment(populated as unknown as PopulatedComment) },
     });
+};
+
+/** Возвращает комментарий для проверки прав; чужой комментарий менять нельзя. */
+async function findOwnComment(
+    postId: string, commentId: string, userId: string, res: Parameters<RequestHandler>[1],
+): Promise<boolean> {
+    const comment = await commentModel.findOne({ _id: commentId, post: postId }).select("author").lean();
+    if (!comment) {
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        return false;
+    }
+    if (comment.author.toString() !== userId) {
+        res.status(403).json({ error: { code: "FORBIDDEN", message: "Only the author can change this comment" } });
+        return false;
+    }
+    return true;
+}
+
+/** Изменяет только текст своего комментария и фиксирует время фактического редактирования. */
+export const editComment: RequestHandler = async (req, res) => {
+    const postId = await findPost(req.params.postId, res);
+    if (!postId || !validCommentId(req.params.commentId, res)) return;
+    const userId = await currentAuthorId(res);
+    if (!userId) return;
+    if (!await findOwnComment(postId, req.params.commentId, userId, res)) return;
+
+    const validation = validateCommentInput(req.body);
+    if (!validation.valid) {
+        res.status(400).json({
+            error: { code: "VALIDATION_ERROR", message: "Invalid comment data", fields: validation.fields },
+        });
+        return;
+    }
+
+    // Проверяем десятиминутное окно прямо в атомарном условии MongoDB.
+    // Повторное редактирование не продлевает срок с момента создания.
+    const updated = await commentModel.findOneAndUpdate(
+        {
+            _id: req.params.commentId,
+            post: postId,
+            author: userId,
+            createdAt: { $gt: new Date(Date.now() - COMMENT_EDIT_WINDOW_MS) },
+        },
+        { $set: { text: validation.data.text, editedAt: new Date() } },
+        { new: true, runValidators: true },
+    ).populate("author", "username fullName profileImage").lean();
+    if (!updated) {
+        const stillExists = await commentModel.exists({
+            _id: req.params.commentId, post: postId, author: userId,
+        });
+        if (stillExists) {
+            res.status(403).json({
+                error: {
+                    code: "COMMENT_EDIT_WINDOW_EXPIRED",
+                    message: "Comments can only be edited within 10 minutes of posting",
+                },
+            });
+        } else {
+            res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        }
+        return;
+    }
+    res.status(200).json({ data: { comment: serializeComment(updated as unknown as PopulatedComment) } });
+};
+
+/** Удаляет свой комментарий и связанное с ним уведомление. */
+export const deleteComment: RequestHandler = async (req, res) => {
+    const postId = await findPost(req.params.postId, res);
+    if (!postId || !validCommentId(req.params.commentId, res)) return;
+    const userId = await currentAuthorId(res);
+    if (!userId) return;
+    if (!await findOwnComment(postId, req.params.commentId, userId, res)) return;
+
+    const deleted = await commentModel.findOneAndDelete({
+        _id: req.params.commentId, post: postId, author: userId,
+    });
+    if (!deleted) {
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        return;
+    }
+    await notificationModel.deleteMany({ comment: deleted._id });
+    res.status(200).json({ data: { deleted: true, commentId: deleted._id.toString(), postId } });
 };

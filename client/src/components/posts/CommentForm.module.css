@@ -1,5 +1,36 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
+.form {
+    display: grid;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
 }
+.label { font-weight: 600; font-size: 13px; }
+.textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 68px;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-button);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+}
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.counter { color: var(--color-muted); font-size: 12px; }
+.submit {
+    border: none;
+    border-radius: var(--radius-button);
+    background: var(--color-primary);
+    color: #fff;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.submit:disabled { cursor: default; opacity: .5; }

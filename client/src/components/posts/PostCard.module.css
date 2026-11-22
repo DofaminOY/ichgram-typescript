@@ -12,6 +12,13 @@
     gap: 8px;
     margin-bottom: 12px;
 }
+.headerLeft {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
 .author {
     display: inline-flex;
     align-items: center;
@@ -34,7 +41,7 @@
     background: var(--color-surface-alt);
     font-weight: 700;
 }
-.date { color: var(--color-muted); font-size: 12px; }
+.date { color: var(--color-muted); font-size: 12px; font-weight: 400; }
 .media {
     width: 100%;
     aspect-ratio: 4 / 5;
@@ -52,8 +59,43 @@
     height: 100%;
     object-fit: contain;
 }
-.content { padding-top: 12px; }
+.content { padding-top: 10px; }
+.actions { display: flex; align-items: center; gap: 16px; margin: 0 0 8px; }
+.action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    padding: 3px;
+    color: var(--color-text);
+    cursor: pointer;
+}
+.action:disabled { opacity: .5; cursor: default; }
+.liked { color: var(--color-danger); }
+.heart { font-size: 30px; line-height: 1; }
+.bubble { font-size: 24px; line-height: 1; }
+.actionText { font-size: 13px; font-weight: 600; }
 .counts { display: flex; gap: 18px; flex-wrap: wrap; font-weight: 600; margin: 0 0 10px; }
 .caption { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .captionAuthor { color: inherit; font-weight: 600; text-decoration: none; }
+.comments { display: grid; gap: 16px; padding-top: 16px; }
+.error { margin: 8px 0; color: var(--color-danger); overflow-wrap: anywhere; }
 .author:hover, .captionAuthor:hover { text-decoration: underline; }
+
+.headerRight { display: inline-flex; align-items: center; gap: 10px; }
+.menuButton {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+.menuButton:hover, .menuButton:focus-visible { background: var(--color-surface-alt, #f1f1f1); }

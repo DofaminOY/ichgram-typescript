@@ -1,7 +1,13 @@
 import { httpClient } from "./httpClient";
-// Транспортный модуль: реальные методы и DTO появятся при реализации функции.
-/** Хранит будущие вызовы API; текущий метод нужен только для проверки соединения. */
+
+/** Выполняет запросы для лайков через защищённый API. */
 export const likesApi = {
-    /** Отправляет пробный запрос к заглушке API; реальный метод ещё не реализован. */
-    checkConnection: () => httpClient("/posts"),
+    /** Ставит лайк или удаляет его; сервер возвращает актуальный счётчик. */
+    setLike(postId, shouldLike, token) {
+        return httpClient(
+            `/posts/${postId}/like`,
+            { method: shouldLike ? "PUT" : "DELETE" },
+            token,
+        );
+    },
 };

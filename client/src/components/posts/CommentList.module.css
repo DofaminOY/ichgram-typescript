@@ -1,5 +1,40 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
+.root { display: grid; gap: 12px; min-width: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.item { display: grid; gap: 4px; line-height: 1.45; overflow-wrap: anywhere; }
+.body { font-size: 14px; }
+.author { font-weight: 700; text-decoration: none; color: var(--color-text); }
+.author:hover { text-decoration: underline; }
+.text { white-space: pre-wrap; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--color-muted); }
+.edited { color: var(--color-muted); }
+.controls { display: inline-flex; align-items: center; gap: 12px; margin-left: 8px; }
+.status, .counter { margin: 0; color: var(--color-muted); font-size: 12px; }
+.editForm { display: grid; gap: 6px; }
+.editInput {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 60px;
+    padding: 8px;
+    font: inherit;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    resize: vertical;
 }
+.editInput:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.editActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.feedback { color: var(--color-danger); font-size: 13px; display: grid; gap: 8px; }
+.feedback p { margin: 0; }
+.linkButton, .deleteButton {
+    width: fit-content;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.linkButton { color: var(--color-primary); }
+.deleteButton { color: var(--color-danger); }
+.linkButton:disabled, .deleteButton:disabled { opacity: .5; cursor: default; }

@@ -56,7 +56,7 @@ export function HomePage() {
                     page: 1,
                     hasMore: false,
                     loadingMore: false,
-                    error: cause.message || "Не вдалося завантажити стрічку.",
+                    error: cause.message || "Could not load the feed.",
                 });
             });
 
@@ -94,27 +94,49 @@ export function HomePage() {
                 ? {
                     ...current,
                     loadingMore: false,
-                    error: cause.message || "Не вдалося завантажити наступну сторінку.",
+                    error: cause.message || "Could not load more posts.",
                 }
                 : current);
         }
     }
 
+    /** Обновляет отдельный пост, не сбрасывая остальные элементы ленты. */
+    function updatePost(postId, changes) {
+        setFeed((current) => {
+            if (current.feedKey !== feedKey) return current;
+            return {
+                ...current,
+                posts: current.posts.map((post) => {
+                    if (post.id !== postId) return post;
+                    const patch = typeof changes === "function" ? changes(post) : changes;
+                    return { ...post, ...patch };
+                }),
+            };
+        });
+    }
+
+    /** Убирает подтверждённый сервером удалённый пост из текущей ленты. */
+    function deletePost(postId) {
+        setFeed((current) => current.feedKey === feedKey
+            ? { ...current, posts: current.posts.filter((post) => post.id !== postId) }
+            : current);
+    }
+
     return (
         <div className={styles.page}>
-            <section className={styles.feed} aria-label="Стрічка публікацій">
+            <section className={styles.feed} aria-label="Post feed">
                 <h1 className={styles.heading}>Home</h1>
 
-                {loading && <p className={styles.message} role="status">Завантаження публікацій...</p>}
+                {loading && <p className={styles.message} role="status">Loading posts...</p>}
                 {!loading && posts.length === 0 && !error && (
                     <div className={styles.empty}>
-                        <h2>Публікацій ще немає</h2>
-                        <p>Коли користувачі додадуть фотографії, вони з’являться тут.</p>
+                        <h2>No posts yet</h2>
+                        <p>Photos shared by users will appear here.</p>
                     </div>
                 )}
 
                 <div className={styles.posts}>
-                    {posts.map((post) => <PostCard key={post.id} post={post} />)}
+                    {posts.map((post) => <PostCard key={post.id} post={post} onPostUpdate={updatePost} onPostDelete={deletePost} />)}
                 </div>
 
                 {error && <p className={styles.error} role="alert">{error}</p>}
@@ -125,16 +147,16 @@ export function HomePage() {
                         onClick={loadMore}
                         disabled={loadingMore}
                     >
-                        {loadingMore ? "Завантаження..." : "Показати більше"}
+                        {loadingMore ? "Loading..." : "Load more"}
                     </button>
                 )}
                 {!loading && posts.length > 0 && !hasMore && (
-                    <p className={styles.message}>Ви переглянули всі публікації.</p>
+                    <p className={styles.message}>You have seen all posts.</p>
                 )}
             </section>
 
-            <aside className={styles.side} aria-label="Поточний користувач">
-                <p className={styles.sideTitle}>Ваш профіль</p>
+            <aside className={styles.side} aria-label="Current user">
+                <p className={styles.sideTitle}>Your profile</p>
                 <p className={styles.sideName}>@{user?.username}</p>
                 <p className={styles.sideDescription}>{user?.fullName}</p>
             </aside>
