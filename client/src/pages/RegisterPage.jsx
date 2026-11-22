@@ -1,6 +1,23 @@
-import { FeatureNotice } from "../components/ui/FeatureNotice";
+import { Link, Navigate } from "react-router";
+import { RegisterForm } from "../components/auth/RegisterForm";
+import { useAuth } from "../hooks/useAuth";
 import styles from "./RegisterPage.module.css";
-/** Отображает страницу регистрации; данные API будут подключены на следующих этапах. */
+
+/** Показывает регистрацию гостю и отправляет вошедшего пользователя на главную. */
 export function RegisterPage() {
-    return <div className={styles.page}><FeatureNotice title="Sign up" description="Форма реєстрації та перевірка duplicate username/email будуть підключені на етапі auth." /></div>;
+    const { token } = useAuth();
+
+    if (token) {
+        return <Navigate to="/" replace />;
+    }
+
+    return (
+        <div className={styles.page}>
+            <RegisterForm />
+
+            <div className={styles.loginBox}>
+                Have an account? <Link to="/login">Log in</Link>
+            </div>
+        </div>
+    );
 }
