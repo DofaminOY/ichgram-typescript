@@ -1,6 +1,20 @@
-import { FeatureNotice } from "../components/ui/FeatureNotice";
+
+import { Navigate } from "react-router";
+import { LoginForm } from "../components/auth/LoginForm";
+import { useAuth } from "../hooks/useAuth";
 import styles from "./LoginPage.module.css";
-/** Отображает страницу входа; данные API будут подключены на следующих этапах. */
+
+/** Показывает форму входа гостю и перенаправляет авторизованного пользователя домой. */
 export function LoginPage() {
-    return <div className={styles.page}><FeatureNotice title="Log in" description="Авторизація буде підключена до реального API на етапі auth." /></div>;
+    const { token } = useAuth();
+
+    if (token) {
+        return <Navigate to="/" replace />;
+    }
+
+    return (
+        <div className={styles.page}>
+            <LoginForm />
+        </div>
+    );
 }

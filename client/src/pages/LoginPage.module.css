@@ -1,10 +1,14 @@
+
 .page {
-    padding: 56px 24px 64px;
+    display: grid;
+    justify-items: center;
     width: 100%;
     min-width: 0;
+    padding: 16px 0 64px;
 }
-@media (max-width:767px) {
+
+@media (max-width: 767px) {
     .page {
-        padding: 24px 16px 40px;
+        padding: 24px 0 40px;
     }
 }
