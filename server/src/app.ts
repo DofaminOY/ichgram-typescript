@@ -19,7 +19,7 @@ export function createApp(clientOrigin = "http://localhost:5173"): Express {
     app.use(express.json({ limit: "1mb" }));
     // Обработчик health-check доступен без авторизации и обращения к MongoDB.
     app.get("/api/health", (_req, res) => { res.json({ data: { status: "ok" } }); });
-    // Пока контроллеры не готовы, маршруты возвращают HTTP 501.
+    // Основные API-маршруты реализованы; чат остаётся необязательным расширением.
     app.use("/api/auth", authRoutes);
     app.use("/api/search", searchRoutes);
     app.use("/api/notifications", notificationRoutes);

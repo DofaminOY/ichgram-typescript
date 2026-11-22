@@ -32,3 +32,13 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
     res.locals.userId = userId;
     next();
 };
+
+/** Разрешает публичный просмотр, но проверяет JWT, если он передан. */
+export const optionalAuthMiddleware: RequestHandler = (req, res, next) => {
+    if (req.get("authorization") === undefined) {
+        next();
+        return;
+    }
+
+    authMiddleware(req, res, next);
+};
