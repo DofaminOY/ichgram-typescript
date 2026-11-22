@@ -333,7 +333,7 @@ export const listUserPosts: RequestHandler = async (req, res) => {
     ]);
 
     res.status(200).json({
-        data: { posts: await serializePosts(posts as unknown as PopulatedPost[], null) },
+        data: { posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)) },
         meta: { page, limit, total, hasMore: page * limit < total },
     });
 };

@@ -2,7 +2,6 @@ import type { RequestHandler } from "express";
 import { followModel } from "../models/followModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
-import { notImplemented } from "../utils/notImplemented.js";
 import { serializeUser } from "../utils/serializeUser.js";
 import { validateProfileUpdate } from "../validators/userValidators.js";
 import { imageToDataUrl } from "../utils/imageToDataUrl.js";
@@ -116,5 +115,3 @@ export const updateMe: RequestHandler = async (req, res) => {
     }
 };
 
-/** Список публикаций пользователя добавим вместе с Posts API. */
-export const listUserPosts = notImplemented("listUserPosts");
