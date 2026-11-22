@@ -1,7 +1,26 @@
+
 import { httpClient } from "./httpClient";
-// Транспортный модуль: реальные методы и DTO появятся при реализации функции.
-/** Хранит будущие вызовы API; текущий метод нужен только для проверки соединения. */
+
+/** Содержит запросы к серверному API регистрации и авторизации. */
 export const authApi = {
-    /** Отправляет пробный запрос к заглушке API; реальный метод ещё не реализован. */
-    checkConnection: () => httpClient("/auth/login"),
+    /** Регистрирует пользователя и получает его публичные данные вместе с JWT. */
+    register({ email, username, fullName, password }) {
+        return httpClient("/auth/register", {
+            method: "POST",
+            data: { email, username, fullName, password },
+        });
+    },
+
+    /** Выполняет вход по email или username и паролю. */
+    login({ identifier, password }) {
+        return httpClient("/auth/login", {
+            method: "POST",
+            data: { identifier, password },
+        });
+    },
+
+    /** Получает текущего пользователя по проверяемому сервером Bearer JWT. */
+    getMe(token) {
+        return httpClient("/auth/me", { method: "GET" }, token);
+    },
 };

@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const apiBase = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
@@ -6,18 +7,16 @@ const apiClient = axios.create({
     baseURL: apiBase,
 });
 
-/** Представляет ошибку HTTP-запроса в едином формате приложения. */
 export class ApiError extends Error {
-    /** Сохраняет HTTP-статус, код ошибки API и сообщение. */
-    constructor(status, code, message) {
+    constructor(status, code, message, fields = {}) {
         super(message);
         this.name = "ApiError";
         this.status = status;
         this.code = code;
+        this.fields = fields;
     }
 }
 
-/** Отправляет запрос через Axios и возвращает поле data из успешного ответа API. */
 export async function httpClient(path, options = {}, token) {
     try {
         const response = await apiClient.request({
@@ -37,10 +36,12 @@ export async function httpClient(path, options = {}, token) {
 
         const status = error.response?.status ?? 0;
         const details = error.response?.data?.error;
+
         throw new ApiError(
             status,
             details?.code ?? "HTTP_ERROR",
             details?.message ?? (status ? "Request failed" : "Network error"),
+            details?.fields ?? {},
         );
     }
 }
