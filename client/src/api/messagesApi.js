@@ -1,7 +1,18 @@
 import { httpClient } from "./httpClient";
-// Транспортный модуль: реальные методы и DTO появятся при реализации функции.
-/** Хранит будущие вызовы API; текущий метод нужен только для проверки соединения. */
+
+/** Читает список диалогов текущего пользователя. */
 export const messagesApi = {
-    /** Отправляет пробный запрос к заглушке API; реальный метод ещё не реализован. */
-    checkConnection: () => httpClient("/messages"),
+    getConversations: (page = 1, limit = 20, token) =>
+        httpClient(`/messages/conversations?page=${page}&limit=${limit}`, {}, token),
+    /** Загружает историю с конкретным пользователем, начиная с новых сообщений. */
+    getHistory: (userId, page = 1, limit = 30, token) =>
+        httpClient(`/messages/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`, {}, token),
+    /** Резервный HTTP-способ отправки при отсутствии соединения Socket.io. */
+    send: (userId, text, clientMessageId, token) =>
+        httpClient(`/messages/${encodeURIComponent(userId)}`, {
+            method: "POST", data: { text, clientMessageId },
+        }, token),
+    /** Ищет контакты, не раскрывая приватные поля пользователей. */
+    searchUsers: (query, token) =>
+        httpClient(`/search/users?q=${encodeURIComponent(query)}&limit=10`, {}, token),
 };

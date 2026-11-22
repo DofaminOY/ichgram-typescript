@@ -1,5 +1,8 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
-}
+.list { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.list li { display: flex; flex-direction: column; gap: 4px; max-width: min(80%, 440px); }
+.own { align-self: flex-end; align-items: flex-end; }
+.received { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: 10px 14px; border-radius: 17px; background: var(--color-surface-alt); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+.own .bubble { background: #4d00ff; color: #fff; }
+.time { font-size: 11px; color: var(--color-muted); }
+.empty { text-align: center; color: var(--color-muted); margin: auto; padding: 24px; font-size: 14px; }
