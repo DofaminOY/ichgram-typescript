@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
+import { userModel } from "../models/userModel.js";
 import { createNotification } from "../services/notificationService.js";
 
 /** Проверяет ObjectId поста без неявного преобразования значения. */
@@ -41,7 +42,8 @@ export const addLike: RequestHandler = async (req, res) => {
     if (!postId) return;
 
     const userId: unknown = res.locals.userId;
-    if (typeof userId !== "string") {
+    // Проверяем не только подпись JWT, но и существование учётной записи.
+    if (typeof userId !== "string" || !await userModel.exists({ _id: userId })) {
         res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
         return;
     }
@@ -81,7 +83,8 @@ export const removeLike: RequestHandler = async (req, res) => {
     if (!postId) return;
 
     const userId: unknown = res.locals.userId;
-    if (typeof userId !== "string") {
+    // Проверяем не только подпись JWT, но и существование учётной записи.
+    if (typeof userId !== "string" || !await userModel.exists({ _id: userId })) {
         res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
         return;
     }

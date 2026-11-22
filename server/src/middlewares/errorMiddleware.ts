@@ -10,8 +10,12 @@ function getRequestErrorType(error: unknown): string | null {
 }
 
 /** Возвращает корректные 4xx для плохого JSON и общий 500 для внутренних ошибок. */
-export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
-    if (res.headersSent) return;
+export const errorMiddleware: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+    // После отправки заголовков обработку ошибки должен завершить Express.
+    if (res.headersSent) {
+        next(error);
+        return;
+    }
 
     const type = getRequestErrorType(error);
     if (type === "entity.parse.failed") {
