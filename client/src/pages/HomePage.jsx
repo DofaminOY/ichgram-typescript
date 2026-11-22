@@ -1,6 +1,143 @@
-import { FeatureNotice } from "../components/ui/FeatureNotice";
+import { useEffect, useState } from "react";
+import { useOutletContext } from "react-router";
+import { postsApi } from "../api/postsApi";
+import { PostCard } from "../components/posts/PostCard";
+import { useAuth } from "../hooks/useAuth";
 import styles from "./HomePage.module.css";
-/** Отображает главную страницу с лентой; данные API будут подключены на следующих этапах. */
+
+const PAGE_SIZE = 10;
+
+/** Загружает ленту публикаций и не показывает данные предыдущей сессии. */
 export function HomePage() {
-    return <div className={styles.page}><FeatureNotice title="Home" description="Майбутній двоколонковий feed. Публікації з MongoDB, без фіктивних постів." /></div>;
+    const { user, token } = useAuth();
+    const { feedRevision } = useOutletContext();
+    // После создания поста revision меняется, и Home заново читает первую страницу.
+    const feedKey = `${token}:${feedRevision}`;
+    const [feed, setFeed] = useState({
+        feedKey: null,
+        posts: [],
+        page: 1,
+        hasMore: false,
+        loadingMore: false,
+        error: "",
+    });
+
+    // Пока данные для текущего токена не получены, показываем загрузку.
+    const isCurrentFeed = feed.feedKey === feedKey;
+    const loading = !isCurrentFeed;
+    const posts = isCurrentFeed ? feed.posts : [];
+    const hasMore = isCurrentFeed && feed.hasMore;
+    const loadingMore = isCurrentFeed && feed.loadingMore;
+    const error = isCurrentFeed ? feed.error : "";
+
+    useEffect(() => {
+        let active = true;
+
+        postsApi.getFeed(1, PAGE_SIZE, token)
+            .then((result) => {
+                if (!active) return;
+
+                // Асинхронно обновляем состояние только после ответа API.
+                setFeed({
+                    feedKey,
+                    posts: result.posts,
+                    page: 1,
+                    hasMore: result.posts.length === PAGE_SIZE,
+                    loadingMore: false,
+                    error: "",
+                });
+            })
+            .catch((cause) => {
+                if (!active) return;
+
+                setFeed({
+                    feedKey,
+                    posts: [],
+                    page: 1,
+                    hasMore: false,
+                    loadingMore: false,
+                    error: cause.message || "Не вдалося завантажити стрічку.",
+                });
+            });
+
+        // Не используем результат старого запроса после смены токена.
+        return () => { active = false; };
+    }, [token, feedKey]);
+
+    /** Загружает следующую страницу без повторов и без смешивания с другой сессией. */
+    async function loadMore() {
+        if (loading || loadingMore || !hasMore) return;
+
+        const nextPage = feed.page + 1;
+        setFeed((current) => current.feedKey === feedKey
+            ? { ...current, loadingMore: true, error: "" }
+            : current);
+
+        try {
+            const result = await postsApi.getFeed(nextPage, PAGE_SIZE, token);
+            setFeed((current) => {
+                if (current.feedKey !== feedKey) return current;
+
+                const known = new Set(current.posts.map((post) => post.id));
+                const uniquePosts = result.posts.filter((post) => !known.has(post.id));
+
+                return {
+                    ...current,
+                    posts: [...current.posts, ...uniquePosts],
+                    page: nextPage,
+                    hasMore: result.posts.length === PAGE_SIZE,
+                    loadingMore: false,
+                };
+            });
+        } catch (cause) {
+            setFeed((current) => current.feedKey === feedKey
+                ? {
+                    ...current,
+                    loadingMore: false,
+                    error: cause.message || "Не вдалося завантажити наступну сторінку.",
+                }
+                : current);
+        }
+    }
+
+    return (
+        <div className={styles.page}>
+            <section className={styles.feed} aria-label="Стрічка публікацій">
+                <h1 className={styles.heading}>Home</h1>
+
+                {loading && <p className={styles.message} role="status">Завантаження публікацій...</p>}
+                {!loading && posts.length === 0 && !error && (
+                    <div className={styles.empty}>
+                        <h2>Публікацій ще немає</h2>
+                        <p>Коли користувачі додадуть фотографії, вони з’являться тут.</p>
+                    </div>
+                )}
+
+                <div className={styles.posts}>
+                    {posts.map((post) => <PostCard key={post.id} post={post} />)}
+                </div>
+
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                {!loading && hasMore && (
+                    <button
+                        className={styles.more}
+                        type="button"
+                        onClick={loadMore}
+                        disabled={loadingMore}
+                    >
+                        {loadingMore ? "Завантаження..." : "Показати більше"}
+                    </button>
+                )}
+                {!loading && posts.length > 0 && !hasMore && (
+                    <p className={styles.message}>Ви переглянули всі публікації.</p>
+                )}
+            </section>
+
+            <aside className={styles.side} aria-label="Поточний користувач">
+                <p className={styles.sideTitle}>Ваш профіль</p>
+                <p className={styles.sideName}>@{user?.username}</p>
+                <p className={styles.sideDescription}>{user?.fullName}</p>
+            </aside>
+        </div>
+    );
 }

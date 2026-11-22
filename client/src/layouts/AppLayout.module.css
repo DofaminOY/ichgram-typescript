@@ -46,6 +46,8 @@
     width: min(912px,calc(100vw - 32px));
     margin: auto;
     min-height: 300px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
 }
 .overlayHeader {
     display: flex;
@@ -82,5 +84,8 @@
         max-width: 100%;
         min-height: 100%;
         border-radius: 0;
+    }
+    .dialog {
+        max-height: 100dvh;
     }
 }
