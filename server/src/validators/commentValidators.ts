@@ -1,2 +1,30 @@
-// Реализовать валидацию по docs/source/01-project-specification.md (раздел 8).
-export { };
+/** Проверенные поля нового комментария. */
+export interface CommentInput {
+    text: string;
+}
+
+type ValidationResult =
+    | { valid: true; data: CommentInput }
+    | { valid: false; fields: Record<string, string> };
+
+/** Ограничивает комментарий 1–1000 символами и запрещает лишние поля. */
+export function validateCommentInput(body: unknown): ValidationResult {
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+        return { valid: false, fields: { text: "Comment text is required" } };
+    }
+
+    const input = body as Record<string, unknown>;
+    const fields: Record<string, string> = {};
+    if (Object.keys(input).some((key) => key !== "text")) {
+        fields.body = "Only text can be provided";
+    }
+
+    const text = typeof input.text === "string" ? input.text.trim() : "";
+    const length = Array.from(text).length;
+    if (length < 1 || length > 1000) {
+        fields.text = "Comment must contain 1-1000 characters";
+    }
+
+    if (Object.keys(fields).length > 0) return { valid: false, fields };
+    return { valid: true, data: { text } };
+}
