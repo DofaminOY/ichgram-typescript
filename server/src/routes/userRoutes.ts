@@ -8,4 +8,4 @@ import { avatarUpload } from "../middlewares/uploadMiddleware.js";
 export const userRoutes = Router();
 userRoutes.patch("/me", authMiddleware, avatarUpload, updateMe);
 userRoutes.get("/:userId/posts", optionalAuthMiddleware, listUserPosts);
-userRoutes.get("/:userId", getUser);
+userRoutes.get("/:userId", optionalAuthMiddleware, getUser);

@@ -26,17 +26,26 @@ export const getUser: RequestHandler = async (req, res) => {
         return;
     }
 
-    // Получаем счётчики из отдельных коллекций, не дублируя их в User.
-    const [posts, followers, following] = await Promise.all([
+    // Публичный просмотр остаётся доступным без JWT; флаги зрителя определяем только по проверенному токену.
+    const viewerId: unknown = res.locals.userId;
+    const isSelf = typeof viewerId === "string" && viewerId.toLowerCase() === user._id.toString();
+
+    // Счётчики и факт подписки берём из базы, не доверяя данным клиента.
+    const [posts, followers, following, relation] = await Promise.all([
         postModel.countDocuments({ author: user._id }),
         followModel.countDocuments({ following: user._id }),
         followModel.countDocuments({ follower: user._id }),
+        typeof viewerId === "string" && !isSelf
+            ? followModel.exists({ follower: viewerId, following: user._id })
+            : Promise.resolve(null),
     ]);
 
     res.status(200).json({
         data: {
             user: serializeUser(user),
             counts: { posts, followers, following },
+            isSelf,
+            isFollowing: relation !== null,
         },
     });
 };

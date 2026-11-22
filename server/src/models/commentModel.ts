@@ -5,6 +5,8 @@ const commentModelSchema = new Schema({
     post: { type: Schema.Types.ObjectId, ref: "Post", required: true },
     text: { type: String, required: true },
 }, { timestamps: true });
+// Ускоряем хронологический вывод комментариев отдельной публикации.
+commentModelSchema.index({ post: 1, createdAt: 1, _id: 1 });
 
 /** Экспортирует модель Mongoose для работы с соответствующей коллекцией. */
 export const commentModel = model("Comment", commentModelSchema);
