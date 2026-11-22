@@ -11,7 +11,7 @@ type ValidationResult =
     | { valid: false; fields: Record<string, string> };
 
 /** Проверяет только разрешённые поля и нормализует введённые данные. */
-export function validateProfileUpdate(body: unknown): ValidationResult {
+export function validateProfileUpdate(body: unknown, allowEmpty = false): ValidationResult {
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
         return { valid: false, fields: { body: "Enter profile data" } };
     }
@@ -21,7 +21,7 @@ export function validateProfileUpdate(body: unknown): ValidationResult {
     const fields: Record<string, string> = {};
     const allowed = new Set(["username", "fullName", "bio", "website"]);
 
-    if (Object.keys(input).length === 0) {
+    if (Object.keys(input).length === 0 && !allowEmpty) {
         fields.body = "Provide at least one field";
     }
 
@@ -30,8 +30,9 @@ export function validateProfileUpdate(body: unknown): ValidationResult {
     }
 
     if ("username" in input) {
-        const username =
-            typeof input.username === "string" ? input.username.trim().toLowerCase() : "";
+        const username = typeof input.username === "string"
+            ? input.username.trim().toLowerCase()
+            : "";
 
         if (!/^[a-z0-9._]{3,30}$/.test(username)) {
             fields.username = "Username must contain 3-30 letters, digits, dots or underscores";
@@ -76,7 +77,6 @@ export function validateProfileUpdate(body: unknown): ValidationResult {
             } else {
                 try {
                     const url = new URL(website);
-
                     if (!["http:", "https:"].includes(url.protocol) || !url.hostname) {
                         fields.website = "Enter a valid http or https URL";
                     } else {
