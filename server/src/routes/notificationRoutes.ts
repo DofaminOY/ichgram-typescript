@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { listNotifications, markNotificationRead } from "../controllers/notificationController.js";
+import { authMiddleware } from "../middlewares/authMiddleware.js";
 
-/** Группирует HTTP-маршруты и передаёт запросы контроллерам. */
+/** Защищает чтение и изменение уведомлений проверенным JWT. */
 export const notificationRoutes = Router();
-notificationRoutes.get("/", listNotifications);
-notificationRoutes.patch("/:id/read", markNotificationRead);
+notificationRoutes.get("/", authMiddleware, listNotifications);
+notificationRoutes.patch("/:id/read", authMiddleware, markNotificationRead);

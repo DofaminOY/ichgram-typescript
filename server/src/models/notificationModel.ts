@@ -9,5 +9,9 @@ const notificationModelSchema = new Schema({
     readAt: { type: Date, default: null },
 }, { timestamps: true });
 
+// Индексы ускоряют выдачу активности и подсчёт непрочитанных записей.
+notificationModelSchema.index({ recipient: 1, createdAt: -1 });
+notificationModelSchema.index({ recipient: 1, readAt: 1 });
+
 /** Экспортирует модель Mongoose для работы с соответствующей коллекцией. */
 export const notificationModel = model("Notification", notificationModelSchema);

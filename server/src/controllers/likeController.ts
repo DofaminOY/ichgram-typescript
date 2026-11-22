@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
+import { createNotification } from "../services/notificationService.js";
 
 /** Проверяет ObjectId поста без неявного преобразования значения. */
 function validPostId(value: unknown): value is string {
@@ -45,17 +46,28 @@ export const addLike: RequestHandler = async (req, res) => {
         return;
     }
 
+    let created = false;
     try {
         // Уникальный индекс { user, post } исключает повторный лайк.
-        await likeModel.updateOne(
+        const result = await likeModel.updateOne(
             { user: userId, post: postId },
             { $setOnInsert: { user: userId, post: postId } },
             { upsert: true },
         );
+        created = result.upsertedCount === 1;
     } catch (error) {
         // Параллельные одинаковые запросы могут столкнуться на уникальном индексе.
         if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) {
             throw error;
+        }
+    }
+
+    if (created) {
+        const post = await postModel.findById(postId).select("author");
+        if (post) {
+            await createNotification({
+                recipientId: post.author.toString(), actorId: userId, type: "like", postId,
+            });
         }
     }
 

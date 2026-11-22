@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { commentModel } from "../models/commentModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
+import { createNotification } from "../services/notificationService.js";
 import { validateCommentInput } from "../validators/commentValidators.js";
 
 /** Проверяет правильность MongoDB ObjectId. */
@@ -120,6 +121,14 @@ export const createComment: RequestHandler = async (req, res) => {
         author: userId,
         text: validation.data.text,
     });
+    const post = await postModel.findById(postId).select("author");
+    if (post) {
+        await createNotification({
+            recipientId: post.author.toString(), actorId: userId, type: "comment",
+            postId, commentId: created._id.toString(),
+        });
+    }
+
     const populated = await commentModel.findById(created._id)
         .populate("author", "username fullName profileImage").lean();
 

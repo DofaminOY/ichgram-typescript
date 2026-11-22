@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { followModel } from "../models/followModel.js";
 import { userModel } from "../models/userModel.js";
+import { createNotification } from "../services/notificationService.js";
 
 /** Проверяет ObjectId пользователя до передачи значения в Mongoose. */
 function validUserId(value: unknown): value is string {
@@ -73,17 +74,23 @@ export const followUser: RequestHandler = async (req, res) => {
         return;
     }
 
+    let created = false;
     try {
         // Уникальный индекс защищает от повторных и параллельных подписок.
-        await followModel.updateOne(
+        const result = await followModel.updateOne(
             { follower: actorId, following: targetId },
             { $setOnInsert: { follower: actorId, following: targetId } },
             { upsert: true },
         );
+        created = result.upsertedCount === 1;
     } catch (error) {
         if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) {
             throw error;
         }
+    }
+
+    if (created) {
+        await createNotification({ recipientId: targetId, actorId, type: "follow" });
     }
 
     const followersCount = await followModel.countDocuments({ following: targetId });
