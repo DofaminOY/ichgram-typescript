@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { getUser, listUserPosts, updateMe } from "../controllers/userController.js";
+import { getUser, updateMe } from "../controllers/userController.js";
+import { listUserPosts } from "../controllers/postController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { avatarUpload } from "../middlewares/uploadMiddleware.js";
 
-/** Группирует маршруты профиля и защищает изменение собственных данных. */
+/** Публичные профили, посты автора и защищённое редактирование своего профиля. */
 export const userRoutes = Router();
 userRoutes.patch("/me", authMiddleware, avatarUpload, updateMe);
 userRoutes.get("/:userId/posts", listUserPosts);
