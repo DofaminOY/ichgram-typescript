@@ -1,5 +1,21 @@
 import styles from "./ProfileStats.module.css";
-/** Отображает статистику профиля; текущая реализация служит каркасом интерфейса. */
-export function ProfileStats() {
-    return <div className={styles.root} data-scaffold="ProfileStats">ProfileStats: not implemented yet</div>;
+
+/** Отображает счётчики, полученные от сервера, без демонстрационных чисел. */
+export function ProfileStats({ counts }) {
+    const items = [
+        { label: "posts", value: counts?.posts ?? 0 },
+        { label: "followers", value: counts?.followers ?? 0 },
+        { label: "following", value: counts?.following ?? 0 },
+    ];
+
+    return (
+        <dl className={styles.root} aria-label="Profile statistics">
+            {items.map(({ label, value }) => (
+                <div key={label} className={styles.item}>
+                    <dt className={styles.label}>{label}</dt>
+                    <dd className={styles.value}>{new Intl.NumberFormat("en-US").format(value)}</dd>
+                </div>
+            ))}
+        </dl>
+    );
 }

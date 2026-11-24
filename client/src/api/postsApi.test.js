@@ -1,0 +1,41 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./httpClient", () => ({ httpClient: vi.fn() }));
+
+import { httpClient } from "./httpClient";
+import { postsApi } from "./postsApi";
+
+describe("postsApi.getExplore", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        httpClient.mockResolvedValue({ data: { posts: [] }, meta: { hasMore: false } });
+    });
+
+    it("requests server metadata and serializes excluded IDs", async () => {
+        const excluded = ["507f1f77bcf86cd799439011", "507f1f77bcf86cd799439012"];
+        await postsApi.getExplore(20, excluded, "jwt");
+        expect(httpClient).toHaveBeenCalledWith(
+            "/posts/explore",
+            { method: "GET", params: { limit: 20, exclude: excluded.join(",") } },
+            "jwt",
+            { includeMeta: true },
+        );
+    });
+
+    it("omits the exclude parameter on the first request", async () => {
+        await postsApi.getExplore(20, [], "jwt");
+        expect(httpClient).toHaveBeenCalledWith(
+            "/posts/explore",
+            { method: "GET", params: { limit: 20 } },
+            "jwt",
+            { includeMeta: true },
+        );
+    });
+
+    it("refuses more than 100 excluded IDs before making a request", () => {
+        const ids = Array.from({ length: 101 }, (_, index) => index.toString(16).padStart(24, "0"));
+        expect(() => postsApi.getExplore(20, ids, "jwt"))
+            .toThrow("Explore exclude limit exceeded");
+        expect(httpClient).not.toHaveBeenCalled();
+    });
+});

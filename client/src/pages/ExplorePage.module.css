@@ -3,7 +3,50 @@
     width: 100%;
     min-width: 0;
 }
-@media (max-width:767px) {
+
+.content {
+    width: min(100%, 960px);
+    margin: 0 auto;
+}
+
+.heading {
+    margin: 0 0 24px;
+    font-size: var(--font-page);
+}
+
+.message,
+.error {
+    margin: 24px 0;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.error {
+    color: var(--color-danger);
+}
+
+.empty {
+    padding: 48px 16px;
+    text-align: center;
+}
+
+.more {
+    display: block;
+    margin: 24px auto 0;
+    padding: 8px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.more:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 767px) {
     .page {
         padding: 24px 16px 40px;
     }

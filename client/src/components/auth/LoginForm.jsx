@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
+import logo from "../../assets/brand/ichgram-logo.png";
 import styles from "./LoginForm.module.css";
 
 /** Отправляет данные входа на сервер, сохраняет сессию и открывает нужную страницу. */
@@ -68,77 +69,57 @@ export function LoginForm() {
 
     return (
         <section className={styles.root} aria-labelledby="login-title">
-            <h1 id="login-title" className={styles.title}>
-                Log in
-            </h1>
+            <h1 id="login-title" className={styles.srOnly}>Log in to ICHgram</h1>
+            <img className={styles.logo} src={logo} alt="ICHgram" />
 
             <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className={styles.field}>
-                    <label className={styles.label} htmlFor="login-identifier">
-                        Email or username
-                    </label>
-
+                    <label className={styles.srOnly} htmlFor="login-identifier">Username or email</label>
                     <input
                         id="login-identifier"
                         className={styles.input}
                         type="text"
+                        placeholder="Username, or email"
                         autoComplete="username"
                         aria-invalid={Boolean(errors.identifier)}
                         aria-describedby={errors.identifier ? "login-identifier-error" : undefined}
                         {...register("identifier", {
                             required: "Enter your email or username",
-                            maxLength: {
-                                value: 254,
-                                message: "Maximum 254 characters",
-                            },
+                            maxLength: { value: 254, message: "Maximum 254 characters" },
                         })}
                     />
-
                     {errors.identifier && (
                         <p id="login-identifier-error" className={styles.error} role="alert">
                             {errors.identifier.message}
                         </p>
                     )}
                 </div>
-
                 <div className={styles.field}>
-                    <label className={styles.label} htmlFor="login-password">
-                        Password
-                    </label>
-
+                    <label className={styles.srOnly} htmlFor="login-password">Password</label>
                     <input
                         id="login-password"
                         className={styles.input}
                         type="password"
+                        placeholder="Password"
                         autoComplete="current-password"
                         aria-invalid={Boolean(errors.password)}
                         aria-describedby={errors.password ? "login-password-error" : undefined}
-                        {...register("password", {
-                            required: "Enter your password",
-                        })}
+                        {...register("password", { required: "Enter your password" })}
                     />
-
                     {errors.password && (
                         <p id="login-password-error" className={styles.error} role="alert">
                             {errors.password.message}
                         </p>
                     )}
                 </div>
-
-                {serverError && (
-                    <p className={styles.formError} role="alert">
-                        {serverError}
-                    </p>
-                )}
-
+                {serverError && <p className={styles.formError} role="alert">{serverError}</p>}
                 <button className={styles.submit} type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Logging in..." : "Log in"}
                 </button>
             </form>
-
+            <div className={styles.separator} aria-hidden="true"><span>OR</span></div>
             <div className={styles.links}>
                 <Link to="/reset-password">Forgot password?</Link>
-                <Link to="/register">Sign up</Link>
             </div>
         </section>
     );

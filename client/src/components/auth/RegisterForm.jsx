@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
+import logo from "../../assets/brand/ichgram-logo.png";
 import styles from "./RegisterForm.module.css";
 
 /** Регистрирует пользователя, показывает ошибки полей и сохраняет новую сессию. */
@@ -60,9 +61,8 @@ export function RegisterForm() {
 
     return (
         <section className={styles.root} aria-labelledby="register-title">
-            <h1 id="register-title" className={styles.brand}>
-                ICHgram
-            </h1>
+            <h1 id="register-title" className={styles.srOnly}>Sign up for ICHgram</h1>
+            <img className={styles.brand} src={logo} alt="ICHgram" />
 
             <p className={styles.intro}>Sign up to see photos and videos from your friends.</p>
 
@@ -192,6 +192,15 @@ export function RegisterForm() {
                     )}
                 </div>
 
+                <p className={styles.notice}>
+                    People who use our service may have uploaded your contact information to Instagram.
+                    <span className={styles.policyName}> Learn More</span>
+                </p>
+                <p className={styles.notice}>
+                    By signing up, you agree to our <span className={styles.policyName}>Terms</span>,
+                    <span className={styles.policyName}> Privacy Policy</span> and
+                    <span className={styles.policyName}> Cookies Policy</span>.
+                </p>
                 {serverError && (
                     <p className={styles.formError} role="alert">
                         {serverError}

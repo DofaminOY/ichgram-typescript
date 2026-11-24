@@ -1,62 +1,49 @@
-
+/* Карточка Login: размеры нормализованы по странице 1 Figma PDF. */
 .root {
-    width: min(352px, 100%);
-    padding: 32px 40px;
-    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 412px;
+    min-width: 0;
+    padding: 20px 40px 24px;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
+    background: var(--color-bg);
 }
-
-.title {
-    margin: 0 0 24px;
-    font-size: 24px;
-    line-height: 32px;
-    text-align: center;
+.logo {
+    display: block;
+    width: min(192px, 100%);
+    height: 108px;
+    margin: 0 auto 12px;
+    object-fit: contain;
 }
-
-.form,
-.field {
-    display: grid;
-}
-
-.form {
-    gap: 16px;
-}
-
-.field {
-    gap: 4px;
-}
-
-.label {
-    font-size: 14px;
-    line-height: 20px;
-}
-
+.form, .field { display: grid; min-width: 0; }
+.form { gap: 8px; }
+.field { gap: 4px; }
 .input {
     width: 100%;
-    min-height: 40px;
+    min-width: 0;
+    height: 40px;
     padding: 8px 12px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-input);
     background: var(--color-surface);
     color: var(--color-text);
-    font: inherit;
+    font: 400 14px/20px var(--font-family);
 }
-
-.input[aria-invalid="true"] {
-    border-color: var(--color-danger);
+.input::placeholder { color: var(--color-muted); }
+.input[aria-invalid="true"] { border-color: var(--color-danger); }
+.input:focus-visible, .submit:focus-visible, .links a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
-
-.error,
-.formError {
+.error, .formError {
     margin: 0;
     color: var(--color-danger);
-    font-size: 14px;
-    line-height: 20px;
+    font: 400 14px/20px var(--font-family);
 }
-
 .submit {
-    min-height: 40px;
+    min-height: 32px;
+    margin-top: 4px;
     border: 0;
     border-radius: var(--radius-button);
     background: var(--color-primary);
@@ -64,33 +51,37 @@
     font: 600 14px/20px var(--font-family);
     cursor: pointer;
 }
-
-.submit:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.submit:disabled { opacity: .6; cursor: not-allowed; }
+.separator {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    color: var(--color-muted);
+    font: 600 12px/16px var(--font-family);
 }
-
+.separator::before,.separator::after { content: ""; height: 1px; background: var(--color-border); flex: 1; }
 .links {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-    font-size: 14px;
-    line-height: 20px;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 36px;
+    font: 400 12px/16px var(--font-family);
 }
-
-.links a {
-    color: var(--color-primary);
-    text-decoration: none;
+.links a { color: #00376b; text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
-
-.links a:hover {
-    text-decoration: underline;
-}
-
 @media (max-width: 767px) {
-    .root {
-        padding: 24px;
-    }
+    .root { min-height: 0; padding: 20px 24px 28px; }
+    .submit { min-height: 40px; }
 }

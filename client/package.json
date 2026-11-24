@@ -13,7 +13,9 @@
         "check": "eslint .",
         "lint": "eslint .",
         "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"vite.config.js\"",
-        "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"vite.config.js\""
+        "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"vite.config.js\"",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "axios": "^1.20.0",
@@ -25,12 +27,15 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@testing-library/react": "^16.3.3",
         "@vitejs/plugin-react": "^6.3.0",
         "eslint": "^10.9.0",
         "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-refresh": "^0.5.4",
         "globals": "^17.11.0",
+        "jsdom": "^31.0.1",
         "prettier": "^3.6.2",
-        "vite": "^8.3.8"
+        "vite": "^8.3.8",
+        "vitest": "^5.1.1"
     }
 }

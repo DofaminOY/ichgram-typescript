@@ -1,7 +1,8 @@
 
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { LoginForm } from "../components/auth/LoginForm";
 import { useAuth } from "../hooks/useAuth";
+import authPhones from "../assets/images/auth-phones.webp";
 import styles from "./LoginPage.module.css";
 
 /** Показывает форму входа гостю и перенаправляет авторизованного пользователя домой. */
@@ -14,7 +15,15 @@ export function LoginPage() {
 
     return (
         <div className={styles.page}>
-            <LoginForm />
+            <div className={styles.phones} aria-hidden="true">
+                <img src={authPhones} alt="" />
+            </div>
+            <div className={styles.column}>
+                <LoginForm />
+                <div className={styles.signupBox}>
+                    Don&apos;t have an account? <Link to="/register">Sign up</Link>
+                </div>
+            </div>
         </div>
     );
 }

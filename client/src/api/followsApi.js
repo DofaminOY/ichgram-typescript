@@ -1,7 +1,17 @@
 import { httpClient } from "./httpClient";
-// Транспортный модуль: реальные методы и DTO появятся при реализации функции.
-/** Хранит будущие вызовы API; текущий метод нужен только для проверки соединения. */
+
+/** Отправляет действия подписки только от текущего JWT-пользователя. */
 export const followsApi = {
-    /** Отправляет пробный запрос к заглушке API; реальный метод ещё не реализован. */
-    checkConnection: () => httpClient("/users"),
+    follow(userId, token) {
+        return httpClient(`/users/${userId}/follow`, { method: "PUT" }, token);
+    },
+
+    unfollow(userId, token) {
+        return httpClient(`/users/${userId}/follow`, { method: "DELETE" }, token);
+    },
+
+    /** Оставлен для обратной совместимости со старым клиентом. */
+    checkConnection() {
+        return httpClient("/users");
+    },
 };

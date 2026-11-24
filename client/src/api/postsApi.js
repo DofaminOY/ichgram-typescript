@@ -2,6 +2,22 @@ import { httpClient } from "./httpClient";
 
 /** Содержит запросы к API публикаций. */
 export const postsApi = {
+    /** РџРѕР»СѓС‡Р°РµС‚ СЃР»СѓС‡Р°Р№РЅС‹Рµ РїСѓР±Р»РёРєР°С†РёРё Explore СЃ СЃРµСЂРІРµСЂРЅРѕР№ РјРµС‚Р°РёРЅС„РѕСЂРјР°С†РёРµР№. */
+    getExplore(limit, exclude = [], token) {
+        if (exclude.length > 100) {
+            throw new Error("Explore exclude limit exceeded");
+        }
+
+        const params = { limit };
+        if (exclude.length > 0) params.exclude = exclude.join(",");
+
+        return httpClient(
+            "/posts/explore",
+            { method: "GET", params },
+            token,
+            { includeMeta: true },
+        );
+    },
     /** Получает одну страницу общей ленты с правами текущего пользователя. */
     getFeed(page, limit, token) {
         return httpClient(

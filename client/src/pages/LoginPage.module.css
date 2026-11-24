@@ -1,14 +1,57 @@
-
+/* Композиция Login: телефоны слева, форма и регистрация справа. */
 .page {
     display: grid;
-    justify-items: center;
+    grid-template-columns: minmax(0, 392px) 352px;
+    align-items: start;
+    justify-content: center;
+    gap: 24px;
+    width: min(100%, 768px);
+    min-width: 0;
+}
+.phones {
+    display: block;
     width: 100%;
     min-width: 0;
-    padding: 16px 0 64px;
 }
-
+.phones img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+.column {
+    display: grid;
+    align-content: start;
+    width: 100%;
+    min-width: 0;
+    gap: 12px;
+    padding-top: 16px;
+}
+.signupBox {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    font: 400 14px/20px var(--font-family);
+    text-align: center;
+}
+.signupBox a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+.signupBox a:hover { text-decoration: underline; }
 @media (max-width: 767px) {
     .page {
-        padding: 24px 0 40px;
+        display: block;
+        width: min(100%, 352px);
     }
+    .phones { display: none; }
+    .column { padding-top: 0; }
+    .signupBox { min-height: 64px; }
 }

@@ -1,5 +1,16 @@
 import styles from "./FollowButton.module.css";
-/** Отображает кнопку подписки; текущая реализация служит каркасом интерфейса. */
-export function FollowButton() {
-    return <div className={styles.root} data-scaffold="FollowButton">FollowButton: not implemented yet</div>;
+
+/** Передаёт действие подписки родительской странице, не дублируя API-запрос. */
+export function FollowButton({ isFollowing, pending = false, onClick }) {
+    return (
+        <button
+            className={isFollowing ? styles.following : styles.follow}
+            type="button"
+            disabled={pending}
+            onClick={onClick}
+            aria-pressed={isFollowing}
+        >
+            {pending ? "Updating..." : isFollowing ? "Following" : "Follow"}
+        </button>
+    );
 }

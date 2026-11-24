@@ -17,7 +17,7 @@ export class ApiError extends Error {
     }
 }
 
-export async function httpClient(path, options = {}, token) {
+export async function httpClient(path, options = {}, token, { includeMeta = false } = {}) {
     try {
         const response = await apiClient.request({
             url: path,
@@ -27,6 +27,13 @@ export async function httpClient(path, options = {}, token) {
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
         });
+
+        if (includeMeta) {
+            return {
+                data: response.data.data,
+                meta: response.data.meta ?? null,
+            };
+        }
 
         return response.data.data;
     } catch (error) {
