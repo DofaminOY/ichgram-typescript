@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Avatar } from "../ui/Avatar";
+import { ProfileStoryPortrait } from "../stories/StorySurfaces";
 import { FollowButton } from "./FollowButton";
 import { ProfileConnectionsDialog } from "./ProfileConnectionsDialog";
 import { ProfileStats } from "./ProfileStats";
@@ -25,7 +25,7 @@ export function ProfileHeader({ profile, counts, isSelf, isFollowing, followPend
         <>
         <header className={styles.root}>
             <div className={styles.portrait}>
-                <Avatar src={profile.profileImage} username={profile.username} size={152} className={styles.avatar} loading="eager" />
+                <ProfileStoryPortrait key={profile.id} profile={profile} isSelf={isSelf} avatarClassName={styles.avatar} />
             </div>
             <div className={styles.details}>
                 <div className={styles.topline}>

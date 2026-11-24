@@ -1,0 +1,447 @@
+/* Панель историй */
+.traySection {
+    min-width: 0;
+    margin-bottom: 24px;
+}
+
+.tray {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 8px 4px 12px;
+    scrollbar-width: thin;
+}
+
+.trayItem {
+    flex: 0 0 76px;
+    min-width: 0;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+}
+
+.trayItem > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 400 12px/16px var(--font-family);
+}
+
+/* Контейнер аватара и кольца истории */
+.avatarWrap {
+    --story-avatar-size: 58px;
+    --story-avatar-inset: 4px;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    width: 66px;
+    aspect-ratio: 1;
+    flex: none;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* Увеличенный аватар на странице профиля */
+.avatarWrap.large {
+    --story-avatar-size: 150px;
+    --story-avatar-inset: 14px;
+
+    width: 100%;
+    height: 100%;
+    max-width: 168px;
+    aspect-ratio: 1;
+}
+
+/* Кольцо истории с симметричным центрированием */
+.ring {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+}
+
+button.ring {
+    cursor: pointer;
+}
+
+/* Аватар всегда расположен точно по центру кольца */
+.avatarWrap .ring > span {
+    display: flex;
+    justify-self: center;
+    align-self: center;
+    width: min(var(--story-avatar-size), calc(100% - var(--story-avatar-inset)));
+    height: auto;
+    aspect-ratio: 1;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Фотография сохраняет круглую форму */
+.avatarWrap .ring > span > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+}
+
+/* Кольцо непросмотренной истории */
+.ring.unseen {
+    background:
+        linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+        linear-gradient(35deg, #ffcc38, #f00085, #b000f0) border-box;
+}
+
+/* Кольцо просмотренной истории */
+.ring.seen {
+    border-color: #a8a8a8;
+}
+
+/* Кнопка добавления истории */
+.add {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0;
+    line-height: 0;
+    cursor: pointer;
+}
+
+/* Геометрическое центрирование символа плюса */
+.add::before,
+.add::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    border-radius: 1px;
+    pointer-events: none;
+}
+
+/* Горизонтальная линия плюса */
+.add::before {
+    width: 55%;
+    height: 3px;
+}
+
+/* Вертикальная линия плюса */
+.add::after {
+    width: 3px;
+    height: 55%;
+}
+
+/* Кнопка добавления истории в профиле */
+.large .add {
+    width: 34px;
+    height: 34px;
+    right: 6%;
+    bottom: 6%;
+}
+
+/* Базовое модальное окно */
+.dialog {
+    width: min(420px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow: auto;
+    margin: auto;
+}
+
+.dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+/* Модальное окно просмотра истории */
+.viewerDialog {
+    width: min(440px, calc(100% - 24px), calc((100dvh - 24px) * 0.62));
+    max-width: 100%;
+    background: #151515;
+    color: white;
+    overflow: hidden;
+}
+
+.viewer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: min(760px, calc(100dvh - 24px));
+    min-height: 0;
+}
+
+/* Заголовок просмотрщика истории */
+.viewerHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding: 8px 12px;
+}
+
+.viewerIdentity {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.viewerIdentity span {
+    color: #c7c7c7;
+    font-size: 12px;
+}
+
+.viewerHeader button,
+.viewerControls button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+}
+
+.viewerHeader button:last-child {
+    font-size: 28px;
+}
+
+.viewerControls button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* Область отображения фотографии */
+.media {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #111;
+}
+
+.media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center;
+}
+
+.media p {
+    padding: 12px;
+    text-align: center;
+}
+
+.viewerError {
+    position: absolute;
+    inset: auto 8px 8px;
+    background: #262626;
+    border-radius: 8px;
+}
+
+/* Управление просмотром истории */
+.viewerControls {
+    display: flex;
+    justify-content: space-between;
+    flex: none;
+    padding-inline: 8px;
+}
+
+.viewerControls button:first-child,
+.viewerControls button:last-child {
+    font-size: 28px;
+}
+
+/* Индикатор времени просмотра */
+.progress {
+    display: flex;
+    gap: 4px;
+    padding: 0 12px 12px;
+    flex: none;
+}
+
+.progressTrack {
+    height: 4px;
+    flex: 1;
+    background: #555;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progressTrack > span {
+    display: block;
+    height: 100%;
+    background: #d3d3d3;
+}
+
+/* Редактор новой истории */
+.composer {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+}
+
+.composer header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.composer h2 {
+    margin: 0;
+    font: 600 18px/24px var(--font-family);
+}
+
+.composer header button {
+    border: 0;
+    background: transparent;
+    font-size: 28px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+/* Предварительный просмотр фотографии */
+.preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--color-surface-alt);
+    height: min(45dvh, 340px);
+    border-radius: 8px;
+    overflow: hidden;
+    text-align: center;
+    padding: 8px;
+}
+
+.preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    min-height: 0;
+}
+
+/* Поле выбора фотографии */
+.fileLabel {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.fileLabel input {
+    max-width: 100%;
+    min-width: 0;
+    font: inherit;
+}
+
+/* Кнопка публикации истории */
+.publish {
+    min-height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: white;
+    font: 600 14px/20px var(--font-family);
+    cursor: pointer;
+}
+
+.publish:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Сообщения об ошибках */
+.error {
+    color: var(--color-danger);
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Адаптация для мобильных устройств */
+@media (max-width: 767px) {
+    .tray {
+        padding-inline: 12px;
+    }
+
+    .traySection {
+        margin-bottom: 16px;
+    }
+
+    .avatarWrap.large {
+        --story-avatar-inset: 4px;
+
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .large .add {
+        width: 28px;
+        height: 28px;
+        right: 0;
+        bottom: 0;
+    }
+
+    .viewerDialog {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+    }
+
+    .viewer {
+        height: 100%;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 import { postsApi } from "../api/postsApi";
+import { StoriesTray } from "../components/stories/StorySurfaces";
 import { PostCard } from "../components/posts/PostCard";
 import { useAuth } from "../hooks/useAuth";
 import styles from "./HomePage.module.css";
@@ -126,6 +127,7 @@ export function HomePage() {
         <div className={styles.page}>
             <section className={styles.feed} aria-label="Post feed">
                 <h1 className={styles.heading}>Home</h1>
+                <StoriesTray />
 
                 {loading && <p className={styles.message} role="status">Loading posts...</p>}
                 {!loading && posts.length === 0 && !error && (

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ getConnections: vi.fn() }));
 vi.mock("../../api/followsApi", () => ({ followsApi: mocks }));
 vi.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ token: "jwt" }) }));
+vi.mock("../../api/storiesApi", () => ({ storiesApi: { list: vi.fn().mockResolvedValue({ groups: [] }) } }));
 import { ProfileHeader } from "./ProfileHeader";
 
 describe("Profile details", () => {

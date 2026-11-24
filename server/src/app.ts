@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import { authRoutes } from "./routes/authRoutes.js";
 import { userRoutes } from "./routes/userRoutes.js";
+import { storyRoutes } from "./routes/storyRoutes.js";
 import { postRoutes } from "./routes/postRoutes.js";
 import { likeRoutes } from "./routes/likeRoutes.js";
 import { commentRoutes } from "./routes/commentRoutes.js";
@@ -35,6 +36,7 @@ export function createApp(clientOrigin = "http://localhost:5173"): Express {
     app.use("/api/notifications", notificationRoutes);
     app.use("/api/users", followRoutes);
     app.use("/api/users", userRoutes);
+    app.use("/api/stories", storyRoutes);
     app.use("/api/posts", likeRoutes);
     app.use("/api/posts", commentRoutes);
     app.use("/api/posts", postRoutes);

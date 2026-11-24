@@ -1,4 +1,3 @@
-
 import { httpClient } from "./httpClient";
 
 /** Содержит запросы к серверному API регистрации и авторизации. */
@@ -21,16 +20,25 @@ export const authApi = {
 
     /** Восстанавливает JWT через HttpOnly cookie; active означает явное действие пользователя. */
     refresh(token, active = false, sessionId = null) {
-        return httpClient("/auth/refresh", {
-            method: "POST", data: { active, sessionId }, timeout: 10000,
-            headers: { "X-Session-Request": "1" },
-        }, token, { retry: false });
+        return httpClient(
+            "/auth/refresh",
+            {
+                method: "POST",
+                data: { active, sessionId },
+                timeout: 10000,
+                headers: { "X-Session-Request": "1" },
+            },
+            token,
+            { retry: false },
+        );
     },
 
     /** Отзывает серверную сессию и удаляет cookie. */
     logout() {
         return httpClient("/auth/logout", {
-            method: "POST", timeout: 10000, headers: { "X-Session-Request": "1" },
+            method: "POST",
+            timeout: 10000,
+            headers: { "X-Session-Request": "1" },
         });
     },
 

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../ui/Avatar";
+import { AvatarCropDialog } from "./AvatarCropDialog";
 import styles from "./EditProfileForm.module.css";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGES = ["image/jpeg", "image/png", "image/webp"];
 
-/** Редактирует поля из Figma и передаёт необработанный файл существующему API. */
+/** Редактирует поля из Figma и передаёт кадрированный аватар существующему API. */
 export function EditProfileForm({ profile, onSave }) {
     const fileInput = useRef(null);
     const [fields, setFields] = useState({
@@ -14,6 +15,7 @@ export function EditProfileForm({ profile, onSave }) {
         bio: profile.bio ?? "",
     });
     const [fileData, setFileData] = useState({ file: null, preview: null });
+    const [cropSource, setCropSource] = useState(null);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
 
@@ -21,31 +23,42 @@ export function EditProfileForm({ profile, onSave }) {
         if (fileData.preview) URL.revokeObjectURL(fileData.preview);
     }, [fileData.preview]);
 
+    useEffect(() => () => {
+        if (cropSource) URL.revokeObjectURL(cropSource);
+    }, [cropSource]);
+
     /** Проверяет выбранный файл до отправки; сервер сохраняет окончательную проверку. */
     function selectImage(event) {
         const file = event.target.files?.[0];
-        if (!file) return;
+        event.target.value = "";
+        if (!file || pending) return;
         if (!ACCEPTED_IMAGES.includes(file.type)) {
             // Сбрасываем ранее выбранный файл, чтобы не отправить его незаметно.
             setFileData({ file: null, preview: null });
             setError("Choose a JPEG, PNG or WebP image.");
-            event.target.value = "";
+            setCropSource(null);
             return;
         }
         if (file.size > MAX_IMAGE_SIZE) {
             setFileData({ file: null, preview: null });
             setError("Photo must be 5 MB or smaller.");
-            event.target.value = "";
+            setCropSource(null);
             return;
         }
         setError("");
+        setCropSource(URL.createObjectURL(file));
+    }
+
+    /** Применяет кадр локально; загрузка произойдёт только после Save. */
+    function applyCrop(file) {
         setFileData({ file, preview: URL.createObjectURL(file) });
+        setCropSource(null);
     }
 
     /** Сохраняет изменения один раз и отображает ошибки сервера без перезагрузки. */
     async function submit(event) {
         event.preventDefault();
-        if (pending) return;
+        if (pending || cropSource) return;
         const username = fields.username.trim();
         const website = fields.website.trim();
         if (!/^[a-z0-9._]{3,30}$/i.test(username)) {
@@ -94,7 +107,7 @@ export function EditProfileForm({ profile, onSave }) {
                     onChange={selectImage}
                     aria-label="Choose profile photo"
                 />
-                <button className={styles.newPhoto} type="button" onClick={() => fileInput.current?.click()}>
+                <button className={styles.newPhoto} type="button" disabled={pending || Boolean(cropSource)} onClick={() => fileInput.current?.click()}>
                     New photo
                 </button>
             </div>
@@ -133,9 +146,10 @@ export function EditProfileForm({ profile, onSave }) {
                 </span>
             </label>
             {error && <p role="alert" className={styles.error}>{error}</p>}
-            <button className={styles.save} type="submit" disabled={pending}>
+            <button className={styles.save} type="submit" disabled={pending || Boolean(cropSource)}>
                 {pending ? "Saving..." : "Save"}
             </button>
+            {cropSource && <AvatarCropDialog key={cropSource} src={cropSource} onCancel={() => setCropSource(null)} onApply={applyCrop} />}
         </form>
     );
 }

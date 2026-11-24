@@ -22,6 +22,7 @@ vi.mock("../components/posts/PostDetailsDialog", () => ({
     PostDetailsDialog: ({ open, post }) => open && post ? <div role="dialog">{post.id}</div> : null,
 }));
 
+vi.mock("../api/storiesApi", () => ({ storiesApi: { list: vi.fn().mockResolvedValue({ groups: [] }) } }));
 import { ProfilePage } from "./ProfilePage";
 
 const otherId = "507f1f77bcf86cd799439012";
