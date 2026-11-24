@@ -39,3 +39,16 @@ describe("postsApi.getExplore", () => {
         expect(httpClient).not.toHaveBeenCalled();
     });
 });
+
+
+describe("post details and editing", () => {
+    it("uses the existing GET and PATCH contracts", async () => {
+        await postsApi.getPost("post-a", "jwt");
+        expect(httpClient).toHaveBeenCalledWith("/posts/post-a", { method: "GET" }, "jwt");
+        await postsApi.editPost("post-a", { caption: "edited", image: null }, "jwt");
+        const [url, options, token] = httpClient.mock.calls.at(-1);
+        expect([url, options.method, token]).toEqual(["/posts/post-a", "PATCH", "jwt"]);
+        expect(options.data.get("caption")).toBe("edited");
+        expect(options.data.has("image")).toBe(false);
+    });
+});

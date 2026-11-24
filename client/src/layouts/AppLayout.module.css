@@ -42,7 +42,7 @@
     z-index: 1;
     background: var(--color-bg);
     border-radius: 12px;
-    padding: 24px;
+    padding: 0;
     width: min(912px,calc(100vw - 32px));
     margin: auto;
     min-height: 300px;
@@ -88,4 +88,28 @@
     .dialog {
         max-height: 100dvh;
     }
+}
+
+/* Боковое меню остаётся открытым, затемняется только содержимое страницы. */
+.notificationsOverlay { pointer-events: none; }
+.notificationsOverlay .backdrop { left: var(--sidebar-width); pointer-events: auto; }
+.notificationsPanel {
+    box-sizing: border-box;
+    width: 400px;
+    max-width: calc(100vw - var(--sidebar-width));
+    border-radius: 0 16px 16px 0;
+    overflow-y: auto;
+    pointer-events: auto;
+}
+.notificationsHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.notificationsHeader h2 { font: 700 24px/32px var(--font-family); }
+.notificationsClose { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; font-size: 24px; color: var(--color-muted); }
+.notificationsClose:hover { background: var(--color-surface-alt); }
+@media (min-width: 768px) and (max-width: 1023px) {
+    .notificationsOverlay .backdrop { left: var(--icon-sidebar-width); }
+    .notificationsPanel { max-width: calc(100vw - var(--icon-sidebar-width)); }
+}
+@media (max-width: 767px) {
+    .notificationsOverlay .backdrop { left: 0; }
+    .notificationsPanel { width: 100%; max-width: 100%; border-radius: 0; padding: 16px; }
 }

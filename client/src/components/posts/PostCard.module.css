@@ -45,9 +45,12 @@
 .media {
     width: 100%;
     aspect-ratio: 4 / 5;
-    max-height: 620px;
-    display: grid;
-    place-items: center;
+    /* Размер превью не зависит от исходных размеров фотографии. */
+    max-height: min(560px, 75dvh);
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: 4px;
@@ -57,8 +60,13 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+    object-position: center;
 }
+.mediaLink { cursor: zoom-in; }
+.mediaLink:focus-visible { outline-offset: -3px; }
 .content { padding-top: 10px; }
 .actions { display: flex; align-items: center; gap: 16px; margin: 0 0 8px; }
 .action {
@@ -99,3 +107,21 @@
     cursor: pointer;
 }
 .menuButton:hover, .menuButton:focus-visible { background: var(--color-surface-alt, #f1f1f1); }
+
+/* Подробный пост: 576 px медиа и 424 px справа при ширине 1000 px. */
+.detail { display: grid; grid-template-columns: minmax(0, 576fr) minmax(0, 424fr); grid-template-rows: auto minmax(0, 1fr); height: min(720px, calc(100dvh - 64px)); min-height: 0; max-height: calc(100dvh - 48px); border: 0; padding: 0; background: var(--color-bg); }
+.detail .header { grid-column: 2; grid-row: 1; margin: 0; padding: 12px 48px 12px 16px; border-bottom: 1px solid var(--color-border); }
+.detail .media { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; height: 100%; max-height: none; border: 0; border-radius: 0; background: #111; }
+.detail .photo { min-height: 0; object-fit: contain; object-position: center; }
+.detail .content { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; padding: 0; min-height: 0; overflow: auto; }
+.detail .caption { order: 0; padding: 16px; }
+.detail .comments { display: contents; }
+.detail .commentList { order: 1; flex: 1; min-height: 80px; overflow: auto; padding: 0 16px 12px; }
+.detail .actions { order: 2; margin: 0; padding: 12px 16px 4px; border-top: 1px solid var(--color-border); }
+.detail .counts { order: 3; padding: 4px 16px; margin: 0; }
+.detail .commentComposer { order: 4; padding: 12px 16px; border-top: 1px solid var(--color-border); }
+.detail .actionText { display: none; }
+.editorOverlay { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; padding: 16px; }
+.editorBackdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 62%); border: 0; }
+.editorDialog { position: relative; width: min(912px, 100%); max-height: calc(100dvh - 32px); overflow: auto; border-radius: 12px; background: var(--color-bg); }
+@media (max-width: 767px) { .detail { display: flex; flex-direction: column; height: auto; max-height: none; min-height: 0; } .detail .header { padding: 12px 48px 12px 16px; } .detail .media { display: flex; align-items: center; justify-content: center; height: auto; aspect-ratio: auto; max-height: none; } .detail .photo { position: static; width: auto; height: auto; max-width: 100%; max-height: 65dvh; } .detail .commentList { flex: none; max-height: 320px; } .editorOverlay { padding: 0; } .editorDialog { max-height: 100dvh; border-radius: 0; } }

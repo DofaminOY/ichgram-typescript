@@ -17,6 +17,7 @@ export function PostGrid({ posts, onPostSelect }) {
                         src={post.image}
                         alt={post.caption?.trim() || `Post by @${post.author.username}`}
                         loading="lazy"
+                        decoding="async"
                     />
                 </button>
             ))}

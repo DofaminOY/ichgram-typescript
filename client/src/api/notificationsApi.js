@@ -1,7 +1,14 @@
 import { httpClient } from "./httpClient";
-// Транспортный модуль: реальные методы и DTO появятся при реализации функции.
-/** Хранит будущие вызовы API; текущий метод нужен только для проверки соединения. */
+
+/** Получает только уведомления текущего пользователя с метаданными страницы. */
 export const notificationsApi = {
-    /** Отправляет пробный запрос к заглушке API; реальный метод ещё не реализован. */
-    checkConnection: () => httpClient("/notifications"),
+    getList(page, token) {
+        return httpClient("/notifications", {
+            method: "GET", params: { page, limit: 8, includePreviews: true },
+        }, token, { includeMeta: true });
+    },
+    /** Сохраняет время первого прочтения на сервере. */
+    markRead(id, token) {
+        return httpClient(`/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" }, token);
+    },
 };

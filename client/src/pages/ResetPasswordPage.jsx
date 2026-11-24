@@ -1,6 +1,7 @@
-import { FeatureNotice } from "../components/ui/FeatureNotice";
+import { ResetPasswordForm } from "../components/auth/ResetPasswordForm";
 import styles from "./ResetPasswordPage.module.css";
-/** Отображает экран восстановления пароля; данные API будут подключены на следующих этапах. */
+
+/** Отображает страницу восстановления доступа по макету Figma. */
 export function ResetPasswordPage() {
-    return <div className={styles.page}><FeatureNotice title="Reset password" description="Password recovery by email is not available yet." /></div>;
+    return <div className={styles.page}><ResetPasswordForm /></div>;
 }

@@ -153,6 +153,7 @@ export function ProfilePage() {
                 {!loading && profile && (
                     <>
                         <ProfileHeader
+                            key={profile.id}
                             profile={profile}
                             counts={view.counts}
                             isSelf={isSelf}

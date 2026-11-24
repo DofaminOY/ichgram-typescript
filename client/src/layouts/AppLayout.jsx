@@ -13,7 +13,7 @@ export function AppLayout() {
     const [feedRevision, setFeedRevision] = useState(0);
     const navigate = useNavigate();
     useEffect(() => {
-        if (overlay === null)
+        if (overlay === null || overlay === "create")
             return;
         /** Закрывает открытую панель или диалог по клавише Escape. */
         const onKeyDown = (event) => {
@@ -26,7 +26,7 @@ export function AppLayout() {
     /** Закрывает текущую боковую панель или диалог. */
     const close = () => setOverlay(null);
     /** Открывает запрошенную панель или диалог. */
-    const open = (next) => setOverlay(next);
+    const open = (next) => setOverlay((current) => current === next ? null : next);
     /** Закрывает редактор, обновляет ленту и открывает Home после сохранения. */
     const handlePostCreated = () => {
         setOverlay(null);
@@ -34,22 +34,28 @@ export function AppLayout() {
         navigate("/");
     };
     return (<div className={styles.shell}>
-        <Sidebar onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
-        <div className={styles.content}>
+        <Sidebar activeOverlay={overlay} onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
+        <div className={styles.content} inert={overlay === "notifications"}>
             <main className={styles.main} id="main-content"><Outlet context={{ feedRevision }} /></main>
             <Footer />
         </div>
-        <MobileNavigation onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
-        {overlay && (<div className={styles.overlayRoot}>
+        <MobileNavigation activeOverlay={overlay} onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
+        {overlay && (<div className={`${styles.overlayRoot} ${overlay === "notifications" ? styles.notificationsOverlay : ""}`}>
             <button className={styles.backdrop} aria-label="Close panel" onClick={close} />
-            <section className={overlay === "create" ? styles.dialog : styles.drawer} role="dialog" aria-modal="true" aria-label={overlay === "create" ? "Create post" : `${overlay} preview`}>
-                <div className={styles.overlayHeader}>
-                    <strong>{overlay === "create" ? "Create post" : overlay === "search" ? "Search" : "Notifications"}</strong>
+            <section className={overlay === "create" ? styles.dialog : `${styles.drawer} ${overlay === "notifications" ? styles.notificationsPanel : ""}`} role="dialog" aria-modal={overlay !== "notifications" ? true : undefined} aria-label={overlay === "create" ? "Create post" : overlay === "notifications" ? "Notifications" : "Search"}>
+                {overlay === "search" && <div className={styles.overlayHeader}>
+                    <strong>{overlay === "search" ? "Search" : "Notifications"}</strong>
                     <button type="button" className={styles.close} onClick={close}>Close</button>
-                </div>
+                </div>}
                 {overlay === "search" && <SearchDrawer />}
-                {overlay === "notifications" && <NotificationsDrawer />}
-                {overlay === "create" && <PostEditorDialog onCreated={handlePostCreated} />}
+                {overlay === "notifications" && <>
+                    <div className={styles.notificationsHeader}>
+                        <h2>Notifications</h2>
+                        <button type="button" className={styles.notificationsClose} aria-label="Close notifications" onClick={close}>×</button>
+                    </div>
+                    <NotificationsDrawer onClose={close} />
+                </>}
+                {overlay === "create" && <PostEditorDialog onCreated={handlePostCreated} onClose={close} />}
             </section>
         </div>)}
     </div>);

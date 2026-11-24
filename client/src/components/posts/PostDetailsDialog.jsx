@@ -13,7 +13,7 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
         closeRef.current?.focus();
 
         function handleEscape(event) {
-            if (event.key === "Escape") onClose();
+            if (event.key === "Escape" && !document.querySelector("[data-post-child]")) onClose();
         }
 
         document.addEventListener("keydown", handleEscape);
@@ -55,7 +55,10 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
                     ×
                 </button>
                 <PostCard
+                    key={post.id}
                     post={post}
+                    detail
+                    onNavigate={onClose}
                     onPostUpdate={onPostUpdate}
                     onPostDelete={deletePost}
                 />

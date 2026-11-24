@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { notificationModel } from "../models/notificationModel.js";
+import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 
 type PublicActor = {
@@ -74,6 +75,12 @@ export const listNotifications: RequestHandler = async (req, res) => {
     }
 
     const { page, limit } = pagination;
+    // Изображения хранятся в Base64, поэтому ограничиваем расширенную выдачу восемью событиями.
+    const includePreviews = req.query.includePreviews === "true";
+    if (includePreviews && limit > 8) {
+        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Preview limit must not exceed 8" } });
+        return;
+    }
     const filter = { recipient: userId };
     const [total, unreadCount, records] = await Promise.all([
         notificationModel.countDocuments(filter),
@@ -83,9 +90,18 @@ export const listNotifications: RequestHandler = async (req, res) => {
             .populate("actor", "username fullName profileImage").lean(),
     ]);
 
+    const notifications = (records as unknown as PopulatedNotification[]).map(serializeNotification);
+    const postIds = [...new Set(notifications.flatMap((item) => item.postId ? [item.postId] : []))];
+    // Один запрос для всех превью страницы; не выдаём чужие изображения по произвольному ID.
+    const previews = includePreviews && postIds.length > 0
+        ? await postModel.find({ _id: { $in: postIds }, author: userId }).select("image").lean()
+        : [];
+    const images = new Map(previews.map((post) => [post._id.toString(), post.image]));
     res.status(200).json({
         data: {
-            notifications: (records as unknown as PopulatedNotification[]).map(serializeNotification),
+            notifications: includePreviews ? notifications.map((item) => ({
+                ...item, postImage: item.postId ? images.get(item.postId) ?? null : null,
+            })) : notifications,
             unreadCount,
         },
         meta: { page, limit, total, hasMore: page * limit < total },

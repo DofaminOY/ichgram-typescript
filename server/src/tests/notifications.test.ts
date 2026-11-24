@@ -92,6 +92,16 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         const types = all.body.data.notifications.map((item: { type: string }) => item.type).sort();
         assert.deepEqual(types, ["comment", "follow", "like"]);
 
+        // Расширенная выдача содержит реальные изображения только связанных постов.
+        const withPreviews = await request(app).get("/api/notifications?limit=8&includePreviews=true").set(ownerHeaders);
+        assert.equal(withPreviews.status, 200);
+        for (const item of withPreviews.body.data.notifications) {
+            assert.equal(item.postImage, item.type === "follow" ? null : post.image);
+        }
+        assert.equal((await request(app).get("/api/notifications?limit=9&includePreviews=true").set(ownerHeaders)).status, 400);
+        const foreignPreviews = await request(app).get("/api/notifications?limit=8&includePreviews=true").set(actorHeaders);
+        assert.equal(foreignPreviews.body.data.notifications.length, 0);
+
         const commentNotification = all.body.data.notifications.find(
             (item: { type: string }) => item.type === "comment",
         );

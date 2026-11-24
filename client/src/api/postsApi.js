@@ -2,7 +2,7 @@ import { httpClient } from "./httpClient";
 
 /** Содержит запросы к API публикаций. */
 export const postsApi = {
-    /** РџРѕР»СѓС‡Р°РµС‚ СЃР»СѓС‡Р°Р№РЅС‹Рµ РїСѓР±Р»РёРєР°С†РёРё Explore СЃ СЃРµСЂРІРµСЂРЅРѕР№ РјРµС‚Р°РёРЅС„РѕСЂРјР°С†РёРµР№. */
+    /** Получает случайные публикации Explore с серверными метаданными. */
     getExplore(limit, exclude = [], token) {
         if (exclude.length > 100) {
             throw new Error("Explore exclude limit exceeded");
@@ -34,6 +34,19 @@ export const postsApi = {
         data.append("caption", caption);
 
         return httpClient("/posts", { method: "POST", data }, token);
+    },
+
+    /** Получает отдельную публикацию по постоянной ссылке. */
+    getPost(postId, token) {
+        return httpClient(`/posts/${postId}`, { method: "GET" }, token);
+    },
+
+    /** Изменяет подпись и при необходимости фотографию своего поста. */
+    editPost(postId, { image, caption }, token) {
+        const data = new FormData();
+        data.append("caption", caption);
+        if (image) data.append("image", image);
+        return httpClient(`/posts/${postId}`, { method: "PATCH", data }, token);
     },
 
     /** Удаляет только собственную публикацию после проверки авторства на сервере. */

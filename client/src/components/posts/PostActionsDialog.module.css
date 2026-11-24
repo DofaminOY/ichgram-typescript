@@ -22,7 +22,7 @@
     width: min(100%, 400px);
     border-radius: 12px;
     overflow: hidden;
-    background: var(--color-surface, #fff);
+    background: var(--color-bg, #fff);
     color: var(--color-text, #111);
     box-shadow: 0 10px 45px rgba(0, 0, 0, .22);
     text-align: center;
@@ -42,8 +42,11 @@
 }
 .options { display: grid; }
 .delete, .cancel {
-    display: block;
-    min-height: 50px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     padding: 12px 20px;
     border: 0;
     border-top: 1px solid var(--color-border, #ddd);
@@ -60,3 +63,6 @@
     font-size: 13px;
     overflow-wrap: anywhere;
 }
+
+.options > :first-child { border-top: 0; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

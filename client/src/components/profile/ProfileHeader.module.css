@@ -13,8 +13,8 @@
     height: 168px;
     flex: 0 0 168px;
     border-radius: 50%;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg);
+    border: 2px solid transparent;
+    background: transparent;
 }
 .details {
     flex: 1;
@@ -69,3 +69,5 @@
     .info { grid-column: 1 / -1; }
     .root dl { grid-column: 1 / -1; order: 3; }
 }
+
+.bioToggle { border: 0; padding: 0 4px; color: var(--color-muted); background: transparent; cursor: pointer; font: inherit; }

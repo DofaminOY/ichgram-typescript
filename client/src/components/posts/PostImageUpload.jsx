@@ -1,51 +1,26 @@
 import { useImagePreview } from "../../hooks/useImagePreview";
 import styles from "./PostImageUpload.module.css";
 
-/** Позволяет выбрать одну фотографию и показывает её перед публикацией. */
-export function PostImageUpload({ file, onSelect, disabled, error }) {
+/** Выбор фото и предпросмотр; при редактировании сохраняет текущее фото. */
+export function PostImageUpload({ file, existingImage, onSelect, disabled, error }) {
     const preview = useImagePreview(file);
-
-    /** Передаёт новый файл и сбрасывает input для повторного выбора того же файла. */
+    const source = file ? preview : existingImage;
     function handleChange(event) {
         onSelect(event.target.files?.[0] ?? null);
         event.target.value = "";
     }
-
-    return (
-        <div className={styles.root}>
-            <div className={styles.preview}>
-                {file && preview ? (
-                    <img className={styles.image} src={preview} alt="Photo preview" />
-                ) : (
-                    <div className={styles.placeholder}>
-                        <span aria-hidden="true" className={styles.symbol}>▧</span>
-                        <span>{file ? "Loading preview..." : "Your photo will appear here"}</span>
-                    </div>
-                )}
-            </div>
-
-            <div className={styles.controls}>
-                <label className={styles.choose}>
-                    <input
-                        className={styles.input}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleChange}
-                        disabled={disabled}
-                        aria-label={file ? "Replace photo" : "Choose a photo"}
-                    />
-                    {file ? "Replace photo" : "Choose photo"}
-                </label>
-                {file && (
-                    <button className={styles.remove} type="button" onClick={() => onSelect(null)} disabled={disabled}>
-                        Remove
-                    </button>
-                )}
-            </div>
-
-            {file && <p className={styles.fileName}>{file.name}</p>}
-            <p className={styles.hint}>JPEG, PNG or WebP · up to 5 MiB</p>
+    return <div className={styles.root}>
+        <label className={styles.preview}>
+            <input className={styles.input} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleChange} disabled={disabled} aria-label={source ? "Replace photo" : "Choose a photo"} />
+            {source ? <img className={styles.image} src={source} alt="Photo preview" decoding="async" /> : <span className={styles.placeholder}>
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 43H13a10 10 0 0 1-2-19.8A17 17 0 0 1 43 23a10 10 0 0 1 0 20h-4M28 20v24m-9-15 9-9 9 9"/></svg>
+                <span>{file ? "Loading preview..." : "Choose photo"}</span>
+            </span>}
+        </label>
+        <div className={styles.controls}>
+            <span>JPEG, PNG or WebP · up to 5 MiB</span>
+            {file && <button type="button" className={styles.remove} onClick={() => onSelect(null)} disabled={disabled}>{existingImage ? "Keep original" : "Remove"}</button>}
             {error && <p className={styles.error} role="alert">{error}</p>}
         </div>
-    );
+    </div>;
 }
