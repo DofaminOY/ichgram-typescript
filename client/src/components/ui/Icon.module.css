@@ -1,5 +1,10 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
+.icon {
+    display: inline-block;
+    flex: none;
+    width: var(--icon-size, 24px);
+    height: var(--icon-size, 24px);
+    background-color: currentColor;
+    -webkit-mask: var(--icon-mask) center / contain no-repeat;
+    mask: var(--icon-mask) center / contain no-repeat;
+    vertical-align: middle;
 }

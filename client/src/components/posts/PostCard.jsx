@@ -9,6 +9,7 @@ import { useNow } from "../../hooks/useNow";
 import { CommentForm } from "./CommentForm";
 import { CommentList } from "./CommentList";
 import { PostActionsDialog } from "./PostActionsDialog";
+import { Icon } from "../ui/Icon";
 import styles from "./PostCard.module.css";
 
 const COMMENTS_PAGE_SIZE = 20;
@@ -174,7 +175,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete }) {
                             title="Post actions"
                             onClick={() => { setDeleteError(""); setPostActionsOpen(true); }}
                         >
-                            ⋯
+                            <Icon name="more" />
                         </button>
                     )}
                 </div>
@@ -200,7 +201,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete }) {
                         aria-label={post.isLiked ? "Unlike" : "Like this post"}
                         title={post.isLiked ? "Unlike" : "Like"}
                     >
-                        <span className={styles.heart} aria-hidden="true">{post.isLiked ? "♥" : "♡"}</span>
+                        <Icon name={post.isLiked ? "post-heart-filled" : "post-heart"} />
                     </button>
                     <button
                         className={styles.action}
@@ -210,7 +211,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete }) {
                         aria-controls={`post-comments-${post.id}`}
                         aria-label={commentsOpen ? "Hide comments" : "View comments"}
                     >
-                        <span className={styles.bubble} aria-hidden="true">💬</span>
+                        <Icon name="comment" />
                         <span className={styles.actionText}>Comments</span>
                     </button>
                 </div>
