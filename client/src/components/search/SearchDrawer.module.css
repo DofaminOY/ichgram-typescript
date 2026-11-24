@@ -1,5 +1,14 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
-}
+.root { min-width: 0; display: flex; flex-direction: column; color: var(--color-text); }
+.inputRow { position: relative; margin: 19px -8px 24px; }
+.inputRow input { display: block; box-sizing: border-box; width: 100%; min-width: 0; height: 40px; padding: 0 48px 0 16px; border: 0; border-radius: 8px; background: var(--color-surface-alt); color: var(--color-text); font: 400 16px/20px var(--font-family); }
+.inputRow input::placeholder { color: var(--color-muted); font-weight: 300; }
+.inputRow input::-webkit-search-cancel-button { display: none; }
+.inputRow button { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: transparent; color: var(--color-muted); font-size: 22px; cursor: pointer; }
+.body { min-width: 0; border-top: 1px solid var(--color-border); margin: 0 -24px; padding: 22px 24px 16px; }
+.heading { display: flex; align-items: center; justify-content: space-between; min-height: 24px; gap: 8px; margin-bottom: 12px; }
+.heading h3 { margin: 0; font: 600 16px/20px var(--font-family); }
+.list { list-style: none; margin: 0; padding: 0; }
+.message { color: var(--color-muted); font: 400 14px/20px var(--font-family); margin: 16px 0; overflow-wrap: anywhere; }
+.action { border: 0; background: transparent; color: var(--color-primary); font: 600 14px/20px var(--font-family); padding: 8px 0; cursor: pointer; }
+.action:focus-visible, .inputRow button:focus-visible, .inputRow input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 767px) { .inputRow { margin: 8px 0 20px; } .inputRow input { height: 44px; } .body { margin: 0 -16px; padding: 16px; } .action { min-height: 44px; } }

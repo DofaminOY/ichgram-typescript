@@ -1,5 +1,9 @@
-.root {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
-}
+.root { display: flex; align-items: center; min-height: 56px; gap: 4px; min-width: 0; }
+.profile { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 56px; padding: 4px 0; color: var(--color-text); text-decoration: none; border-radius: 8px; }
+.profile:hover, .remove:hover { background: var(--color-surface-alt); }
+.labels { display: flex; flex-direction: column; min-width: 0; font: 400 14px/18px var(--font-family); }
+.labels strong, .labels span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.labels strong { font-weight: 700; }
+.labels span { color: var(--color-muted); }
+.remove { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); font: 400 24px/1 var(--font-family); cursor: pointer; }
+.profile:focus-visible, .remove:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }

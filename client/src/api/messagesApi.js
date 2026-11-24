@@ -1,4 +1,5 @@
 import { httpClient } from "./httpClient";
+import { searchApi } from "./searchApi";
 
 /** Читает список диалогов текущего пользователя. */
 export const messagesApi = {
@@ -14,5 +15,5 @@ export const messagesApi = {
         }, token),
     /** Ищет контакты, не раскрывая приватные поля пользователей. */
     searchUsers: (query, token) =>
-        httpClient(`/search/users?q=${encodeURIComponent(query)}&limit=10`, {}, token),
+        searchApi.searchUsers(query, token, { limit: 10 }).then(({ data }) => data),
 };

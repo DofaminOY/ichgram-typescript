@@ -35,19 +35,19 @@ export function AppLayout() {
     };
     return (<div className={styles.shell}>
         <Sidebar activeOverlay={overlay} onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
-        <div className={styles.content} inert={overlay === "notifications"}>
+        <div className={styles.content} inert={overlay === "notifications" || overlay === "search"}>
             <main className={styles.main} id="main-content"><Outlet context={{ feedRevision }} /></main>
             <Footer />
         </div>
         <MobileNavigation activeOverlay={overlay} onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
-        {overlay && (<div className={`${styles.overlayRoot} ${overlay === "notifications" ? styles.notificationsOverlay : ""}`}>
+        {overlay && (<div className={`${styles.overlayRoot} ${overlay === "notifications" || overlay === "search" ? styles.notificationsOverlay : ""}`}>
             <button className={styles.backdrop} aria-label="Close panel" onClick={close} />
-            <section className={overlay === "create" ? styles.dialog : `${styles.drawer} ${overlay === "notifications" ? styles.notificationsPanel : ""}`} role="dialog" aria-modal={overlay !== "notifications" ? true : undefined} aria-label={overlay === "create" ? "Create post" : overlay === "notifications" ? "Notifications" : "Search"}>
+            <section className={overlay === "create" ? styles.dialog : `${styles.drawer} ${overlay === "notifications" || overlay === "search" ? styles.notificationsPanel : ""}`} role="dialog" aria-modal={overlay === "create" ? true : undefined} aria-label={overlay === "create" ? "Create post" : overlay === "notifications" ? "Notifications" : "Search"}>
                 {overlay === "search" && <div className={styles.overlayHeader}>
                     <strong>{overlay === "search" ? "Search" : "Notifications"}</strong>
                     <button type="button" className={styles.close} onClick={close}>Close</button>
                 </div>}
-                {overlay === "search" && <SearchDrawer />}
+                {overlay === "search" && <SearchDrawer onClose={close} />}
                 {overlay === "notifications" && <>
                     <div className={styles.notificationsHeader}>
                         <h2>Notifications</h2>
