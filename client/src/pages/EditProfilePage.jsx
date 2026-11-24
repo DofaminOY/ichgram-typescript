@@ -7,7 +7,8 @@ import styles from "./EditProfilePage.module.css";
 
 /** Отображает форму из Figma, сохраняя существующий контракт загрузки аватара. */
 export function EditProfilePage() {
-    const { user, token, setSession } = useAuth();
+    const { user, token, setSession, clearSession } = useAuth();
+    const [logoutState, setLogoutState] = useState({ pending: false, error: "" });
     const navigate = useNavigate();
     const profileId = user?.id;
     const key = `${token ?? ""}:${profileId ?? ""}`;
@@ -40,6 +41,13 @@ export function EditProfilePage() {
         navigate("/profile/me");
     }
 
+    /** Завершает серверную сессию, не маскируя сбой сети под успешный выход. */
+    async function logout() {
+        setLogoutState({ pending: true, error: "" });
+        try { await clearSession(); }
+        catch (cause) { setLogoutState({ pending: false, error: cause.message || "Could not log out. Try again." }); }
+    }
+
     return (
         <div className={styles.page}>
             <section className={styles.content} aria-label="Edit profile">
@@ -47,6 +55,12 @@ export function EditProfilePage() {
                 {loading && <p role="status">Loading profile...</p>}
                 {!loading && state.error && <p role="alert" className={styles.error}>{state.error}</p>}
                 {!loading && state.profile && <EditProfileForm profile={state.profile} onSave={save} />}
+                {clearSession && <div className={styles.sessionActions}>
+                    <button type="button" disabled={logoutState.pending} onClick={logout}>
+                        {logoutState.pending ? "Logging out..." : "Log out"}
+                    </button>
+                    {logoutState.error && <p className={styles.error} role="alert">{logoutState.error}</p>}
+                </div>}
             </section>
         </div>
     );

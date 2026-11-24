@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { commentModel } from "../models/commentModel.js";
 import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
@@ -48,8 +48,8 @@ test("only comment author can edit or delete, and editedAt is persisted", { time
         });
         const postUrl = `/api/posts/${post._id}`;
         const app = createApp();
-        const asAuthor = { Authorization: `Bearer ${signAccessToken(author._id.toString())}` };
-        const asOwner = { Authorization: `Bearer ${signAccessToken(owner._id.toString())}` };
+        const asAuthor = { Authorization: `Bearer ${await testAccessToken(author._id.toString())}` };
+        const asOwner = { Authorization: `Bearer ${await testAccessToken(owner._id.toString())}` };
 
         const created = await request(app).post(`${postUrl}/comments`)
             .set(asAuthor).send({ text: "Original comment" });

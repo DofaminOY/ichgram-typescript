@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { commentModel } from "../models/commentModel.js";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
@@ -65,8 +65,8 @@ test("likes are idempotent and comments persist with safe author data", { timeou
             author: owner._id, caption: "Photo", image: "data:image/png;base64,AA==",
         });
         const app = createApp();
-        const token = signAccessToken(owner._id.toString());
-        const otherToken = signAccessToken(other._id.toString());
+        const token = await testAccessToken(owner._id.toString());
+        const otherToken = await testAccessToken(other._id.toString());
         const postUrl = `/api/posts/${post._id}`;
 
         const invalidId = await request(app).get("/api/posts/bad/likes")

@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { userModel } from "../models/userModel.js";
 import { postModel } from "../models/postModel.js";
 import { likeModel } from "../models/likeModel.js";
@@ -61,14 +61,14 @@ test("profile posts return correct viewer flags", { timeout: 20000 }, async () =
         assert.equal(guest.body.data.posts[0].isOwner, false);
         assert.equal(guest.body.data.posts[0].isLiked, false);
 
-        const ownerToken = signAccessToken(owner._id.toString());
+        const ownerToken = await testAccessToken(owner._id.toString());
         const ownerResult = await request(app).get(url)
             .set("Authorization", `Bearer ${ownerToken}`);
         assert.equal(ownerResult.status, 200);
         assert.equal(ownerResult.body.data.posts[0].isOwner, true);
         assert.equal(ownerResult.body.data.posts[0].isLiked, false);
 
-        const visitorToken = signAccessToken(visitor._id.toString());
+        const visitorToken = await testAccessToken(visitor._id.toString());
         const visitorResult = await request(app).get(url)
             .set("Authorization", `Bearer ${visitorToken}`);
         assert.equal(visitorResult.status, 200);

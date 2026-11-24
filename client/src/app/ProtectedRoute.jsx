@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth";
-// Защиту маршрута включим после реализации входа через сервер.
-/** Резервирует проверку доступа к закрытым страницам; реальная авторизация ещё не подключена. */
+/** Проверяет доступ после завершения восстановления сессии в AuthProvider. */
 export function ProtectedRoute() {
     const { token } = useAuth();
     const location = useLocation();

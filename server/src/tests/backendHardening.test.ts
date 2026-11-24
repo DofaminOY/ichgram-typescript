@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import request from "supertest";
 import type { Request, Response } from "express";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { errorMiddleware } from "../middlewares/errorMiddleware.js";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
@@ -48,7 +48,7 @@ test("removed account cannot like or unlike posts with an old JWT", { timeout: 2
             author: owner._id, caption: "Test post", image: "data:image/png;base64,AA==",
         });
 
-        const token = signAccessToken(actor._id.toString());
+        const token = await testAccessToken(actor._id.toString());
         const url = `/api/posts/${post._id}/like`;
         const app = createApp();
         await userModel.deleteOne({ _id: actor._id });

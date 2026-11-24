@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { likeModel } from "../models/likeModel.js";
@@ -61,8 +61,8 @@ test("posts CRUD, Home Feed, Explore and author list", { timeout: 20000 }, async
         const stranger = await userModel.create({
             email: "postother@example.com", username: "post_other", fullName: "Post Other", passwordHash,
         });
-        const token = signAccessToken(owner._id.toString());
-        const otherToken = signAccessToken(stranger._id.toString());
+        const token = await testAccessToken(owner._id.toString());
+        const otherToken = await testAccessToken(stranger._id.toString());
         const app = createApp();
 
         const missingImage = await request(app).post("/api/posts")

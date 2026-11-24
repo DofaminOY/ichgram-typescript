@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import type { RequestHandler, Response } from "express";
-import { signAccessToken } from "../config/jwt.js";
+import { loadEnv } from "../config/env.js";
+import { startBrowserSession, refreshBrowserSession, revokeBrowserSession, clearSessionCookie } from "../services/sessionService.js";
 import { userModel } from "../models/userModel.js";
 import { serializeUser } from "../utils/serializeUser.js";
 import { validateLoginData, validateRegistrationData } from "../validators/authValidators.js";
@@ -64,10 +65,11 @@ export const register: RequestHandler = async (req, res) => {
 
     // Проверяем конфигурацию JWT до записи пользователя в базу.
     const user = new userModel({ email, username, fullName, passwordHash });
-    const token = signAccessToken(user._id.toString());
+    loadEnv();
 
     try {
         await user.save();
+        const token = await startBrowserSession(req, res, user._id.toString());
         res.status(201).json({ data: { user: serializeUser(user), token } });
     } catch (error) {
         const duplicateField = getDuplicateField(error);
@@ -113,7 +115,7 @@ export const login: RequestHandler = async (req, res) => {
         return;
     }
 
-    const token = signAccessToken(user._id.toString());
+    const token = await startBrowserSession(req, res, user._id.toString());
 
     res.status(200).json({
         data: {
@@ -154,4 +156,22 @@ export const me: RequestHandler = async (_req, res) => {
             user: serializeUser(user),
         },
     });
+};
+
+/** Восстанавливает сессию по HttpOnly cookie без повторного ввода пароля. */
+export const refresh: RequestHandler = async (req, res) => {
+    const session = await refreshBrowserSession(req);
+    if (!session) {
+        // Не отправляем Set-Cookie на ошибке refresh: ответ из другой вкладки может быть устаревшим.
+        res.status(401).json({ error: { code: "SESSION_EXPIRED", message: "Session expired" } });
+        return;
+    }
+    res.json({ data: session });
+};
+
+/** Отзывает сессию на сервере и удаляет cookie браузера. */
+export const logout: RequestHandler = async (req, res) => {
+    await revokeBrowserSession(req);
+    clearSessionCookie(res);
+    res.json({ data: { success: true } });
 };

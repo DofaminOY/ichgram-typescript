@@ -19,6 +19,21 @@ export const authApi = {
         });
     },
 
+    /** Восстанавливает JWT через HttpOnly cookie; active означает явное действие пользователя. */
+    refresh(token, active = false, sessionId = null) {
+        return httpClient("/auth/refresh", {
+            method: "POST", data: { active, sessionId }, timeout: 10000,
+            headers: { "X-Session-Request": "1" },
+        }, token, { retry: false });
+    },
+
+    /** Отзывает серверную сессию и удаляет cookie. */
+    logout() {
+        return httpClient("/auth/logout", {
+            method: "POST", timeout: 10000, headers: { "X-Session-Request": "1" },
+        });
+    },
+
     /** Получает текущего пользователя по проверяемому сервером Bearer JWT. */
     getMe(token) {
         return httpClient("/auth/me", { method: "GET" }, token);

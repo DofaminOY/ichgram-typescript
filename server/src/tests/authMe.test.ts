@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
 import { signAccessToken, verifyAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { userModel } from "../models/userModel.js";
 
 /** Проверяет подпись JWT и защиту от подделки без подключения к базе. */
@@ -18,7 +19,7 @@ test("JWT verifies a valid subject and rejects malformed tokens", () => {
     process.env.JWT_EXPIRES_IN = "1d";
 
     const userId = "507f1f77bcf86cd799439011";
-    const token = signAccessToken(userId);
+    const token = signAccessToken(userId, "507f1f77bcf86cd799439012");
 
     assert.equal(verifyAccessToken(token), userId);
     assert.equal(verifyAccessToken("invalid.token.value"), null);
@@ -68,7 +69,7 @@ test(
                 passwordHash: await bcrypt.hash("Test password 123", 12),
             });
 
-            const token = signAccessToken(user._id.toString());
+            const token = await testAccessToken(user._id.toString());
             const app = createApp();
 
             const response = await request(app)

@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { userModel } from "../models/userModel.js";
 import { imageToDataUrl } from "../utils/imageToDataUrl.js";
 
@@ -42,7 +42,7 @@ test("PATCH /users/me uploads an avatar securely", { timeout: 20000 }, async () 
             passwordHash,
         });
 
-        const token = signAccessToken(user._id.toString());
+        const token = await testAccessToken(user._id.toString());
         const app = createApp();
 
         const success = await request(app)

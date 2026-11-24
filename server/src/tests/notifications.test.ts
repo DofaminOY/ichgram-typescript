@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { commentModel } from "../models/commentModel.js";
 import { followModel } from "../models/followModel.js";
 import { likeModel } from "../models/likeModel.js";
@@ -49,8 +49,8 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         });
 
         const app = createApp();
-        const ownerHeaders = { Authorization: `Bearer ${signAccessToken(owner._id.toString())}` };
-        const actorHeaders = { Authorization: `Bearer ${signAccessToken(actor._id.toString())}` };
+        const ownerHeaders = { Authorization: `Bearer ${await testAccessToken(owner._id.toString())}` };
+        const actorHeaders = { Authorization: `Bearer ${await testAccessToken(actor._id.toString())}` };
         const postUrl = `/api/posts/${post._id}`;
         const followUrl = `/api/users/${owner._id}/follow`;
 

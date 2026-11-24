@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { userModel } from "../models/userModel.js";
 import { validateProfileUpdate } from "../validators/userValidators.js";
 
@@ -87,7 +87,7 @@ test(
                 passwordHash,
             });
 
-            const token = signAccessToken(owner._id.toString());
+            const token = await testAccessToken(owner._id.toString());
             const app = createApp();
 
             const success = await request(app)
@@ -144,7 +144,7 @@ test(
                 .set("Authorization", `Bearer ${token}`)
                 .send({ bio: "Updated" });
 
-            assert.equal(missing.status, 404);
+            assert.equal(missing.status, 401);
         } finally {
             // Удаляем только временную базу теста.
             await mongoose.connection.dropDatabase();

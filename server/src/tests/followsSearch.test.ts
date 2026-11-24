@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../app.js";
-import { signAccessToken } from "../config/jwt.js";
+import { testAccessToken } from "./sessionTestHelper.js";
 import { followModel } from "../models/followModel.js";
 import { userModel } from "../models/userModel.js";
 
@@ -50,9 +50,9 @@ test("follows and search users use safe profiles and correct counts", { timeout:
 
         const app = createApp();
         const ownerId = owner._id.toString();
-        const ownerToken = signAccessToken(ownerId);
-        const firstToken = signAccessToken(first._id.toString());
-        const secondToken = signAccessToken(second._id.toString());
+        const ownerToken = await testAccessToken(ownerId);
+        const firstToken = await testAccessToken(first._id.toString());
+        const secondToken = await testAccessToken(second._id.toString());
         const bearerOwner = { Authorization: `Bearer ${ownerToken}` };
         const bearerFirst = { Authorization: `Bearer ${firstToken}` };
         const bearerSecond = { Authorization: `Bearer ${secondToken}` };

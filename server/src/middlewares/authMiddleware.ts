@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
-import { verifyAccessToken } from "../config/jwt.js";
+import { validateSessionToken } from "../services/sessionService.js";
 
 /** Проверяет Bearer JWT и передаёт идентификатор пользователя следующему обработчику. */
-export const authMiddleware: RequestHandler = (req, res, next) => {
+export const authMiddleware: RequestHandler = async (req, res, next) => {
     const authorization = req.get("authorization");
     const match = authorization?.match(/^Bearer ([^\s]+)$/i);
 
@@ -16,9 +16,9 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
         return;
     }
 
-    const userId = verifyAccessToken(match[1]!);
+    const claims = await validateSessionToken(match[1]!);
 
-    if (!userId) {
+    if (!claims) {
         res.status(401).json({
             error: {
                 code: "INVALID_TOKEN",
@@ -29,7 +29,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
     }
 
     // res.locals относится только к текущему HTTP-запросу.
-    res.locals.userId = userId;
+    res.locals.userId = claims.userId;
     next();
 };
 
@@ -40,5 +40,5 @@ export const optionalAuthMiddleware: RequestHandler = (req, res, next) => {
         return;
     }
 
-    authMiddleware(req, res, next);
+    return authMiddleware(req, res, next);
 };
