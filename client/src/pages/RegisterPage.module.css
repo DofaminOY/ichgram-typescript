@@ -1,8 +1,8 @@
 .page {
     display: grid;
-    width: min(352px, 100%);
+    width: min(350px, 100%);
     min-width: 0;
-    gap: 12px;
+    gap: 15px;
 }
 
 .loginBox {
@@ -23,3 +23,5 @@
 .loginBox a:hover {
     text-decoration: underline;
 }
+
+.loginBox { min-height: 70px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }

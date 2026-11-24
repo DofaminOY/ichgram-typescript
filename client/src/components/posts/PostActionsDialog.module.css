@@ -12,7 +12,7 @@
     width: 100%;
     height: 100%;
     border: 0;
-    background: rgba(0, 0, 0, .62);
+    background: var(--overlay-color);
     cursor: pointer;
 }
 .dialog {
@@ -66,3 +66,7 @@
 
 .options > :first-child { border-top: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Диалог подтверждения может быть выше пятистрочного меню. */
+.dialog { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) { .overlay { padding: 12px; } .dialog { max-height: calc(100dvh - 24px); } }

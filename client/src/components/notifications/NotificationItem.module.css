@@ -1,8 +1,8 @@
 .root {
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 48px;
+    gap: 14px;
+    min-height: 60px;
     padding: 4px 0;
     list-style: none;
 }
@@ -13,7 +13,7 @@
     color: var(--color-text);
 }
 .avatar { display: flex; flex: none; border-radius: 50%; }
-.text { flex: 1; min-width: 0; text-align: left; font: 400 14px/20px var(--font-family); overflow-wrap: anywhere; }
+.text { flex: 1; min-width: 0; text-align: left; font: 400 14px/18px var(--font-family); overflow-wrap: anywhere; }
 .text strong { font-weight: 600; }
 .text:hover strong { text-decoration: underline; }
 .time { color: var(--color-muted); white-space: normal; }

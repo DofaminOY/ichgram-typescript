@@ -1,6 +1,7 @@
 .shell {
     display: flex;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 .content {
     margin-left: var(--sidebar-width);
@@ -25,17 +26,20 @@
     inset: 0;
     border: 0;
     padding: 0;
-    background: rgba(0,0,0,.65);
+    background: var(--overlay-color);
 }
 .drawer {
     position: relative;
     z-index: 1;
     margin-left: var(--sidebar-width);
-    width: 400px;
+    width: var(--drawer-width);
     max-width: calc(100vw - var(--sidebar-width));
     background: var(--color-bg);
     box-shadow: 4px 0 16px rgba(0,0,0,.12);
-    padding: 24px;
+    padding: 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 16px 16px 0;
 }
 .dialog {
     position: relative;
@@ -43,7 +47,7 @@
     background: var(--color-bg);
     border-radius: 12px;
     padding: 0;
-    width: min(912px,calc(100vw - 32px));
+    width: min(var(--post-editor-width),calc(100vw - 32px));
     margin: auto;
     min-height: 300px;
     max-height: calc(100dvh - 32px);
@@ -95,14 +99,14 @@
 .notificationsOverlay .backdrop { left: var(--sidebar-width); pointer-events: auto; }
 .notificationsPanel {
     box-sizing: border-box;
-    width: 400px;
+    width: var(--drawer-width);
     max-width: calc(100vw - var(--sidebar-width));
     border-radius: 0 16px 16px 0;
     overflow-y: auto;
     pointer-events: auto;
 }
 .notificationsHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.notificationsHeader h2 { font: 700 24px/32px var(--font-family); }
+.notificationsHeader h2 { font: 700 24px/30px var(--font-family); }
 .notificationsClose { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; font-size: 24px; color: var(--color-muted); }
 .notificationsClose:hover { background: var(--color-surface-alt); }
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -112,4 +116,13 @@
 @media (max-width: 767px) {
     .notificationsOverlay .backdrop { left: 0; }
     .notificationsPanel { width: 100%; max-width: 100%; border-radius: 0; padding: 16px; }
+}
+
+/* На узких экранах панель и редактор используют динамический viewport. */
+.overlayHeader strong { font: 700 24px/30px var(--font-family); }
+@media (max-width: 767px) {
+    .drawer, .dialog { min-height: 0; height: 100dvh; max-height: 100dvh; overflow-y: auto; }
+    .drawer { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .close, .notificationsClose { min-height: 44px; min-width: 44px; }
+    .notificationsPanel { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }

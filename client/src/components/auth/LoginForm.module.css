@@ -11,24 +11,24 @@
 }
 .logo {
     display: block;
-    width: min(192px, 100%);
-    height: 108px;
+    width: min(190px, 100%);
+    height: 107px;
     margin: 0 auto 12px;
     object-fit: contain;
 }
 .form, .field { display: grid; min-width: 0; }
-.form { gap: 8px; }
+.form { gap: 6px; }
 .field { gap: 4px; }
 .input {
     width: 100%;
     min-width: 0;
-    height: 40px;
+    height: 38px;
     padding: 8px 12px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-input);
     background: var(--color-surface);
     color: var(--color-text);
-    font: 400 14px/20px var(--font-family);
+    font: 400 12px/18px var(--font-family);
 }
 .input::placeholder { color: var(--color-muted); }
 .input[aria-invalid="true"] { border-color: var(--color-danger); }
@@ -48,7 +48,7 @@
     border-radius: var(--radius-button);
     background: var(--color-primary);
     color: #fff;
-    font: 600 14px/20px var(--font-family);
+    font: 600 14px/18px var(--font-family);
     cursor: pointer;
 }
 .submit:disabled { opacity: .6; cursor: not-allowed; }
@@ -83,5 +83,7 @@
 }
 @media (max-width: 767px) {
     .root { min-height: 0; padding: 20px 24px 28px; }
-    .submit { min-height: 40px; }
+    .submit { min-height: 38px; }
 }
+
+@media (max-width: 767px) { .input { height: 44px; font-size: 16px; } .submit { min-height: 44px; } }

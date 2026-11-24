@@ -9,4 +9,6 @@
     }
 }
 
-.post { width: min(100%, 1000px); margin-inline: auto; border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; }
+.post { width: min(100%, var(--post-detail-width)); margin-inline: auto; border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; }
+
+@media (max-width: 767px) { .page { padding: 0 0 32px; } .post { border: 0; border-radius: 0; } }

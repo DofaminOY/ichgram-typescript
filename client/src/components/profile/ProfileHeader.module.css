@@ -1,8 +1,8 @@
 .root {
     display: flex;
     align-items: flex-start;
-    gap: 86px;
-    padding-inline-start: 18px;
+    gap: 68px;
+    padding-inline-start: 16px;
     width: 100%;
     min-width: 0;
 }
@@ -13,7 +13,7 @@
     height: 168px;
     flex: 0 0 168px;
     border-radius: 50%;
-    border: 2px solid transparent;
+    border: 0;
     background: transparent;
 }
 .details {
@@ -71,3 +71,15 @@
 }
 
 .bioToggle { border: 0; padding: 0 4px; color: var(--color-muted); background: transparent; cursor: pointer; font: inherit; }
+
+.info { overflow-wrap: anywhere; }
+.portrait .avatar { width: min(150px, 100%); height: auto; aspect-ratio: 1; }
+@media (min-width: 1024px) { .root { min-height: 205px; } .portrait { margin-top: 23px; } }
+@media (max-width: 767px) {
+    .root { grid-template-columns: clamp(64px, 21vw, 88px) minmax(0, 1fr); gap: 12px; }
+    .portrait { width: 100%; height: auto; aspect-ratio: 1; }
+    .actions { gap: 6px; }
+    .actions > * { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 10px; white-space: normal; text-align: center; }
+    .topline { gap: 8px; }
+    .info { overflow-wrap: anywhere; }
+}

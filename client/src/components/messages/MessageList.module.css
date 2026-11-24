@@ -6,3 +6,5 @@
 .own .bubble { background: #4d00ff; color: #fff; }
 .time { font-size: 11px; color: var(--color-muted); }
 .empty { text-align: center; color: var(--color-muted); margin: auto; padding: 24px; font-size: 14px; }
+
+@media (max-width: 767px) { .list { padding: 12px; } .list li { max-width: 85%; min-width: 0; } }

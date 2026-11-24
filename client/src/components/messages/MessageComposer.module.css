@@ -5,3 +5,5 @@
 .send { color: var(--color-primary); border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .send:disabled { opacity: .5; cursor: default; }
 .error { color: var(--color-danger); margin: 7px 0 0; font-size: 12px; }
+
+@media (max-width: 767px) { .form { padding: 8px 12px; } .input { font-size: 16px; } .send { min-height: 44px; } }

@@ -7,7 +7,7 @@
     --color-border: #dbdbdb;
     --color-primary: #0095f6;
     --color-danger: #ed4956;
-    --font-family: Inter, Arial, sans-serif;
+    --font-family: Roboto, Arial, sans-serif;
     --font-caption: 0.75rem;
     --font-body: 0.875rem;
     --font-input: 1rem;
@@ -23,11 +23,19 @@
     --space-8: 32px;
     --space-10: 40px;
     --space-14: 56px;
-    --radius-input: 4px;
+    --radius-input: 3px;
     --radius-button: 8px;
     --radius-card: 8px;
     --radius-dialog: 12px;
     --sidebar-width: 244px;
     --icon-sidebar-width: 72px;
-    --bottom-nav-height: 64px;
+    --bottom-nav-height: 56px;
+    --drawer-width: 397px;
+    --feed-card-width: 404px;
+    --feed-gap: 39px;
+    --profile-grid-width: 931px;
+    --explore-grid-width: 959px;
+    --post-editor-width: 913px;
+    --post-detail-width: 1001px;
+    --overlay-color: rgb(0 0 0 / 65%);
 }

@@ -17,11 +17,11 @@
     margin: 0;
     font-weight: 600;
     font-size: 16px;
-    line-height: 24px;
+    line-height: 18px;
 }
 .label {
     font-size: 16px;
-    line-height: 24px;
+    line-height: 18px;
 }
 @media (max-width: 767px) {
     .root {
@@ -43,3 +43,5 @@
 .item { position: relative; }
 .hit { position: absolute; inset: -4px; background: transparent; border: 0; border-radius: 4px; cursor: pointer; }
 .item:has(.hit):hover { text-decoration: underline; }
+
+@media (max-width: 767px) { .root { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .item { min-height: 44px; justify-content: center; white-space: normal; text-align: center; } .value { overflow-wrap: anywhere; } }

@@ -1,11 +1,11 @@
 /* Композиция Login: телефоны слева, форма и регистрация справа. */
 .page {
     display: grid;
-    grid-template-columns: minmax(0, 392px) 352px;
+    grid-template-columns: minmax(0, 380px) 350px;
     align-items: start;
     justify-content: center;
-    gap: 24px;
-    width: min(100%, 768px);
+    gap: 32px;
+    width: min(100%, 762px);
     min-width: 0;
 }
 .phones {
@@ -24,11 +24,11 @@
     align-content: start;
     width: 100%;
     min-width: 0;
-    gap: 12px;
-    padding-top: 16px;
+    gap: 10px;
+    padding-top: 14px;
 }
 .signupBox {
-    min-height: 64px;
+    min-height: 63px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,9 +49,9 @@
 @media (max-width: 767px) {
     .page {
         display: block;
-        width: min(100%, 352px);
+        width: min(100%, 350px);
     }
     .phones { display: none; }
     .column { padding-top: 0; }
-    .signupBox { min-height: 64px; }
+    .signupBox { min-height: 63px; }
 }

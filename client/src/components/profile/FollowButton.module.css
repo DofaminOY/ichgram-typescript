@@ -1,5 +1,5 @@
 .follow, .following {
-    min-width: 92px;
+    min-width: 132px;
     min-height: 32px;
     border-radius: var(--radius-button);
     border: none;
@@ -10,3 +10,5 @@
 .follow { color: white; background: var(--color-primary); }
 .following { color: var(--color-text); background: var(--color-surface-alt); }
 .follow:disabled, .following:disabled { opacity: .65; cursor: wait; }
+
+@media (max-width: 767px) { .follow, .following { min-width: 0; min-height: 44px; } }

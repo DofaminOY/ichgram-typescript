@@ -1,17 +1,17 @@
 .page {
-    padding: 56px 24px 64px;
+    padding: 89px 24px 64px;
     width: 100%;
     min-width: 0;
 }
 
 .content {
-    width: min(100%, 960px);
-    margin: 0 auto;
+    width: min(100%, var(--explore-grid-width));
+    margin-inline-start: min(99px, max(0px, calc(100% - var(--explore-grid-width))));
+    container-type: inline-size;
 }
 
 .heading {
-    margin: 0 0 24px;
-    font-size: var(--font-page);
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
 .message,
@@ -48,6 +48,17 @@
 
 @media (max-width: 767px) {
     .page {
-        padding: 24px 16px 40px;
+        padding: 12px 0 40px;
     }
+}
+
+/* Мозаика только в Explore; профиль сохраняет равномерную сетку 1:1. */
+.content > [aria-label="Explore photo grid"] { grid-auto-rows: calc((100cqw - 8px) / 3); }
+.content > [aria-label="Explore photo grid"] > :nth-child(10n + 3):not(:nth-last-child(-n + 2)) { grid-column: 3; grid-row: span 2; aspect-ratio: auto; }
+.content > [aria-label="Explore photo grid"] > :nth-child(10n + 6):not(:nth-last-child(-n + 4)) { grid-column: 1; grid-row: span 2; aspect-ratio: auto; }
+@media (max-width: 1199px) { .page { padding-top: 40px; } .content { margin-inline: auto; } }
+@media (max-width: 767px) {
+    .page { padding-top: 12px; }
+    .heading { position: static; width: auto; height: auto; clip-path: none; padding: 8px 16px 16px; font: 700 20px/24px var(--font-family); }
+    .content > [aria-label="Explore photo grid"] { grid-auto-rows: calc((100cqw - 4px) / 3); }
 }

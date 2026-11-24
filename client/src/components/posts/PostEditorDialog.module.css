@@ -1,12 +1,12 @@
-/* Геометрия Figma: 912 = 572 + 340, шапка 44, рабочая область 520. */
-.root { display: grid; grid-template-columns: minmax(0, 572fr) minmax(0, 340fr); min-width: 0; }
-.header { grid-column: 1 / -1; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--color-border); padding: 0 12px; }
+/* Геометрия Figma: 913 = 573 + 340, шапка 43, рабочая область 521. */
+.root { display: grid; grid-template-columns: minmax(0, 573fr) minmax(0, 340fr); min-width: 0; }
+.header { grid-column: 1 / -1; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; min-height: 43px; border-bottom: 1px solid var(--color-border); padding: 0 12px; }
 .header h2 { text-align: center; font-size: 16px; line-height: 20px; margin: 0; font-weight: 600; }
 .close, .submit { border: 0; background: transparent; color: var(--color-text); padding: 8px; cursor: pointer; }
 .close { justify-self: start; font-size: 24px; line-height: 24px; }
 .submit { justify-self: end; color: var(--color-primary); font-weight: 600; }
 .close:disabled, .submit:disabled { opacity: .5; }
-.details { display: flex; flex-direction: column; min-width: 0; min-height: 520px; border-left: 1px solid var(--color-border); padding: 16px; gap: 8px; }
+.details { display: flex; flex-direction: column; min-width: 0; min-height: 521px; border-left: 1px solid var(--color-border); padding: 16px; gap: 8px; }
 .author { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
 .label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .textarea { width: 100%; min-height: 144px; border: 0; background: var(--color-bg); color: var(--color-text); font: 400 14px/20px var(--font-family); resize: vertical; }
@@ -18,3 +18,11 @@
 .emojiButton, .emojis button { display: grid; place-items: center; border: 0; padding: 4px; background: transparent; cursor: pointer; color: var(--color-muted); }
 .emojis { display: flex; flex-wrap: wrap; gap: 4px; }
 .emojis button { font-size: 20px; }
+
+@media (max-width: 767px) {
+    .header { min-height: 48px; position: sticky; top: 0; z-index: 2; background: var(--color-bg); }
+    .close, .submit { min-height: 44px; }
+    .details { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .textarea { font-size: 16px; min-height: 112px; }
+    .emojiButton, .emojis button { min-width: 44px; min-height: 44px; }
+}

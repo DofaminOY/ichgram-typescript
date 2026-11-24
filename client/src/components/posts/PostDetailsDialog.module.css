@@ -5,12 +5,12 @@
     display: grid;
     place-items: center;
     padding: 24px;
-    background: rgb(0 0 0 / 60%);
+    background: var(--overlay-color);
 }
 
 .dialog {
     position: relative;
-    width: min(100%, 1000px);
+    width: min(100%, var(--post-detail-width));
     min-width: 0;
     min-height: 0;
     max-height: calc(100dvh - 48px);
@@ -45,4 +45,10 @@
         max-height: 100dvh;
         border-radius: 0;
     }
+}
+
+@media (max-width: 767px) {
+    .backdrop { align-items: start; }
+    .dialog { max-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
+    .close { width: 44px; height: 44px; top: 4px; right: 4px; }
 }
