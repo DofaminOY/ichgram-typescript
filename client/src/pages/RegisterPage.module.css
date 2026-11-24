@@ -24,4 +24,11 @@
     text-decoration: underline;
 }
 
-.loginBox { min-height: 70px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.loginBox {
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}

@@ -18,14 +18,28 @@ const post = {
 /** Проверяет переход из обрезанного превью к полной публикации. */
 describe("Post photo presentation", () => {
     it("links the feed photo to the full post and keeps its original source", () => {
-        render(<MemoryRouter><PostCard post={post} onPostUpdate={vi.fn()} onPostDelete={vi.fn()} /></MemoryRouter>);
-        expect(screen.getByRole("link", { name: "Open full photo by @testuser" }).getAttribute("href")).toBe("/posts/post-a");
-        expect(screen.getByRole("img", { name: "Original photo" }).getAttribute("src")).toBe(post.image);
+        render(
+            <MemoryRouter>
+                <PostCard post={post} onPostUpdate={vi.fn()} onPostDelete={vi.fn()} />
+            </MemoryRouter>,
+        );
+        expect(
+            screen.getByRole("link", { name: "Open full photo by @testuser" }).getAttribute("href"),
+        ).toBe("/posts/post-a");
+        expect(screen.getByRole("img", { name: "Original photo" }).getAttribute("src")).toBe(
+            post.image,
+        );
     });
 
     it("shows the original image without a self-link in the detailed view", () => {
-        render(<MemoryRouter><PostCard post={post} detail onPostUpdate={vi.fn()} onPostDelete={vi.fn()} /></MemoryRouter>);
+        render(
+            <MemoryRouter>
+                <PostCard post={post} detail onPostUpdate={vi.fn()} onPostDelete={vi.fn()} />
+            </MemoryRouter>,
+        );
         expect(screen.queryByRole("link", { name: "Open full photo by @testuser" })).toBeNull();
-        expect(screen.getByRole("img", { name: "Original photo" }).getAttribute("src")).toBe(post.image);
+        expect(screen.getByRole("img", { name: "Original photo" }).getAttribute("src")).toBe(
+            post.image,
+        );
     });
 });

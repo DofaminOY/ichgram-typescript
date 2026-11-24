@@ -23,8 +23,14 @@ function pagination(query: Record<string, unknown>): { page: number; limit: numb
 /** Проверяет, что JWT относится к существующему пользователю. */
 async function ownerId(res: Parameters<RequestHandler>[1]): Promise<string | null> {
     const userId: unknown = res.locals.userId;
-    if (typeof userId !== "string" || !ID.test(userId) || !await userModel.exists({ _id: userId })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+    if (
+        typeof userId !== "string" ||
+        !ID.test(userId) ||
+        !(await userModel.exists({ _id: userId }))
+    ) {
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Authorization is required" },
+        });
         return null;
     }
     return userId;
@@ -36,42 +42,63 @@ export const listConversations: RequestHandler = async (req, res) => {
     if (!userId) return;
     const range = pagination(req.query);
     if (!range) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
     const me = new Types.ObjectId(userId);
     type Aggregated = {
         count: { total: number }[];
-        rows: { _id: Types.ObjectId; lastMessage: {
-            _id: Types.ObjectId; sender: Types.ObjectId; recipient: Types.ObjectId;
-            text: string; clientMessageId: string; createdAt: Date;
-        } }[];
+        rows: {
+            _id: Types.ObjectId;
+            lastMessage: {
+                _id: Types.ObjectId;
+                sender: Types.ObjectId;
+                recipient: Types.ObjectId;
+                text: string;
+                clientMessageId: string;
+                createdAt: Date;
+            };
+        }[];
     };
     const [result] = await messageModel.aggregate<Aggregated>([
         { $match: { $or: [{ sender: me }, { recipient: me }] } },
         { $sort: { createdAt: -1, _id: -1 } },
-        { $addFields: { otherUser: { $cond: [{ $eq: ["$sender", me] }, "$recipient", "$sender"] } } },
+        {
+            $addFields: {
+                otherUser: { $cond: [{ $eq: ["$sender", me] }, "$recipient", "$sender"] },
+            },
+        },
         { $group: { _id: "$otherUser", lastMessage: { $first: "$$ROOT" } } },
         { $sort: { "lastMessage.createdAt": -1, "lastMessage._id": -1 } },
-        { $facet: {
-            count: [{ $count: "total" }],
-            rows: [{ $skip: (range.page - 1) * range.limit }, { $limit: range.limit }],
-        } },
+        {
+            $facet: {
+                count: [{ $count: "total" }],
+                rows: [{ $skip: (range.page - 1) * range.limit }, { $limit: range.limit }],
+            },
+        },
     ]);
     const rows = result?.rows ?? [];
-    const users = await userModel.find({ _id: { $in: rows.map((row) => row._id) } })
-        .select("username fullName profileImage").lean();
+    const users = await userModel
+        .find({ _id: { $in: rows.map((row) => row._id) } })
+        .select("username fullName profileImage")
+        .lean();
     const byId = new Map(users.map((user) => [user._id.toString(), user]));
     const conversations = rows.flatMap((row) => {
         const user = byId.get(row._id.toString());
         if (!user) return [];
-        return [{
-            user: {
-                id: user._id.toString(), username: user.username,
-                fullName: user.fullName, profileImage: user.profileImage ?? null,
+        return [
+            {
+                user: {
+                    id: user._id.toString(),
+                    username: user.username,
+                    fullName: user.fullName,
+                    profileImage: user.profileImage ?? null,
+                },
+                lastMessage: serializeMessage(row.lastMessage),
             },
-            lastMessage: serializeMessage(row.lastMessage),
-        }];
+        ];
     });
     const total = result?.count[0]?.total ?? 0;
     res.status(200).json({
@@ -86,12 +113,16 @@ export const listMessages: RequestHandler = async (req, res) => {
     if (!userId) return;
     const peerId = req.params.userId;
     if (typeof peerId !== "string" || !ID.test(peerId) || peerId === userId) {
-        res.status(400).json({ error: { code: "INVALID_RECIPIENT", message: "Invalid recipient ID" } });
+        res.status(400).json({
+            error: { code: "INVALID_RECIPIENT", message: "Invalid recipient ID" },
+        });
         return;
     }
     const range = pagination(req.query);
     if (!range) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
     const peer = await userModel.findById(peerId).select("username fullName profileImage").lean();
@@ -99,18 +130,29 @@ export const listMessages: RequestHandler = async (req, res) => {
         res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "User not found" } });
         return;
     }
-    const filter = { $or: [
-        { sender: userId, recipient: peerId }, { sender: peerId, recipient: userId },
-    ] };
+    const filter = {
+        $or: [
+            { sender: userId, recipient: peerId },
+            { sender: peerId, recipient: userId },
+        ],
+    };
     const [total, records] = await Promise.all([
         messageModel.countDocuments(filter),
-        messageModel.find(filter).sort({ createdAt: -1, _id: -1 })
-            .skip((range.page - 1) * range.limit).limit(range.limit).lean(),
+        messageModel
+            .find(filter)
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((range.page - 1) * range.limit)
+            .limit(range.limit)
+            .lean(),
     ]);
     res.status(200).json({
         data: {
-            user: { id: peer._id.toString(), username: peer.username, fullName: peer.fullName,
-                profileImage: peer.profileImage ?? null },
+            user: {
+                id: peer._id.toString(),
+                username: peer.username,
+                fullName: peer.fullName,
+                profileImage: peer.profileImage ?? null,
+            },
             messages: records.reverse().map(serializeMessage),
         },
         meta: { ...range, total, hasMore: range.page * range.limit < total },
@@ -124,9 +166,15 @@ export const createMessage: RequestHandler = async (req, res) => {
     const recipientId = req.params.userId;
     // Получатель определяется URL, а не произвольным идентификатором из body.
     const body: unknown = req.body;
-    if (!body || typeof body !== "object" || Array.isArray(body) ||
-        Object.keys(body).some((key) => !["text", "clientMessageId"].includes(key))) {
-        res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Unexpected message fields" } });
+    if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        Object.keys(body).some((key) => !["text", "clientMessageId"].includes(key))
+    ) {
+        res.status(400).json({
+            error: { code: "VALIDATION_ERROR", message: "Unexpected message fields" },
+        });
         return;
     }
     const fields = body as Record<string, unknown>;
@@ -138,7 +186,9 @@ export const createMessage: RequestHandler = async (req, res) => {
     }
     const io = req.app.get("socketIo") as Server | undefined;
     if (result.isNew && io) {
-        io.to(`user:${userId}`).to(`user:${result.message.recipientId}`).emit("receiveMessage", result.message);
+        io.to(`user:${userId}`)
+            .to(`user:${result.message.recipientId}`)
+            .emit("receiveMessage", result.message);
     }
     res.status(result.isNew ? 201 : 200).json({ data: { message: result.message } });
 };

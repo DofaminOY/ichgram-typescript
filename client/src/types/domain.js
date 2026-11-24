@@ -31,4 +31,4 @@
  * @typedef {{ id: string, actor: SafeUser, type: "like" | "comment" | "follow", postId?: string, readAt?: string | null, createdAt: string }} Notification
  */
 
-export { };
+export {};

@@ -1,11 +1,6 @@
 /** Определяет поддерживаемый формат изображения по сигнатуре байтов. */
 function detectImageMime(buffer: Buffer): string | null {
-    if (
-        buffer.length >= 3 &&
-        buffer[0] === 0xff &&
-        buffer[1] === 0xd8 &&
-        buffer[2] === 0xff
-    ) {
+    if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
         return "image/jpeg";
     }
 

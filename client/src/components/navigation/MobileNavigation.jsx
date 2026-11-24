@@ -5,39 +5,93 @@ import { Icon } from "../ui/Icon";
 import styles from "./MobileNavigation.module.css";
 
 /** Сохраняет доступное название при отображении только иконки. */
-function MobileLink({ to, label, icon, selectedIcon = icon, end = false, children, onNavigate, activeOverlay }) {
+function MobileLink({
+    to,
+    label,
+    icon,
+    selectedIcon = icon,
+    end = false,
+    children,
+    onNavigate,
+    activeOverlay,
+}) {
     return (
         <NavLink
             to={to}
             end={end}
             onClick={onNavigate}
             aria-label={label}
-            className={({ isActive }) => isActive && !activeOverlay ? styles.active : styles.item}
+            className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
         >
-            {({ isActive }) => children || <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />}
+            {({ isActive }) =>
+                children || <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+            }
         </NavLink>
     );
 }
 
 /** Показывает мобильную навигацию с теми же SVG и без текстовых заглушек. */
-export function MobileNavigation({ onSearch, onNotifications, onCreate, activeOverlay, onNavigate }) {
+export function MobileNavigation({
+    onSearch,
+    onNotifications,
+    onCreate,
+    activeOverlay,
+    onNavigate,
+}) {
     const { user } = useAuth();
 
     return (
         <nav className={styles.nav} aria-label="Mobile navigation">
-            <MobileLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/" end label="Home" icon="home" selectedIcon="home-filled" />
+            <MobileLink
+                activeOverlay={activeOverlay}
+                onNavigate={onNavigate}
+                to="/"
+                end
+                label="Home"
+                icon="home"
+                selectedIcon="home-filled"
+            />
             <button type="button" className={styles.item} onClick={onSearch} aria-label="Search">
                 <Icon name="search" />
             </button>
-            <MobileLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/explore" label="Explore" icon="explore" selectedIcon="explore-filled" />
-            <MobileLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/messages" label="Messages" icon="messages" />
-            <button type="button" className={activeOverlay === "notifications" ? styles.active : styles.item} aria-expanded={activeOverlay === "notifications"} onClick={onNotifications} aria-label="Notifications">
+            <MobileLink
+                activeOverlay={activeOverlay}
+                onNavigate={onNavigate}
+                to="/explore"
+                label="Explore"
+                icon="explore"
+                selectedIcon="explore-filled"
+            />
+            <MobileLink
+                activeOverlay={activeOverlay}
+                onNavigate={onNavigate}
+                to="/messages"
+                label="Messages"
+                icon="messages"
+            />
+            <button
+                type="button"
+                className={activeOverlay === "notifications" ? styles.active : styles.item}
+                aria-expanded={activeOverlay === "notifications"}
+                onClick={onNotifications}
+                aria-label="Notifications"
+            >
                 <Icon name={activeOverlay === "notifications" ? "post-heart-filled" : "heart"} />
             </button>
-            <button type="button" className={styles.item} onClick={onCreate} aria-label="Create post">
+            <button
+                type="button"
+                className={styles.item}
+                onClick={onCreate}
+                aria-label="Create post"
+            >
                 <Icon name="create" />
             </button>
-            <MobileLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/profile/me" label="Profile">
+            <MobileLink
+                activeOverlay={activeOverlay}
+                onNavigate={onNavigate}
+                to="/profile/me"
+                label="Profile"
+            >
                 <Avatar src={user?.profileImage} username={user?.username} size={24} decorative />
             </MobileLink>
         </nav>

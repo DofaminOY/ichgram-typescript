@@ -34,7 +34,8 @@ export function HomePage() {
     useEffect(() => {
         let active = true;
 
-        postsApi.getFeed(1, PAGE_SIZE, token)
+        postsApi
+            .getFeed(1, PAGE_SIZE, token)
             .then((result) => {
                 if (!active) return;
 
@@ -62,7 +63,9 @@ export function HomePage() {
             });
 
         // Не используем результат старого запроса после смены токена.
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [token, feedKey]);
 
     /** Загружает следующую страницу без повторов и без смешивания с другой сессией. */
@@ -70,9 +73,9 @@ export function HomePage() {
         if (loading || loadingMore || !hasMore) return;
 
         const nextPage = feed.page + 1;
-        setFeed((current) => current.feedKey === feedKey
-            ? { ...current, loadingMore: true, error: "" }
-            : current);
+        setFeed((current) =>
+            current.feedKey === feedKey ? { ...current, loadingMore: true, error: "" } : current,
+        );
 
         try {
             const result = await postsApi.getFeed(nextPage, PAGE_SIZE, token);
@@ -91,13 +94,15 @@ export function HomePage() {
                 };
             });
         } catch (cause) {
-            setFeed((current) => current.feedKey === feedKey
-                ? {
-                    ...current,
-                    loadingMore: false,
-                    error: cause.message || "Could not load more posts.",
-                }
-                : current);
+            setFeed((current) =>
+                current.feedKey === feedKey
+                    ? {
+                          ...current,
+                          loadingMore: false,
+                          error: cause.message || "Could not load more posts.",
+                      }
+                    : current,
+            );
         }
     }
 
@@ -118,9 +123,11 @@ export function HomePage() {
 
     /** Убирает подтверждённый сервером удалённый пост из текущей ленты. */
     function deletePost(postId) {
-        setFeed((current) => current.feedKey === feedKey
-            ? { ...current, posts: current.posts.filter((post) => post.id !== postId) }
-            : current);
+        setFeed((current) =>
+            current.feedKey === feedKey
+                ? { ...current, posts: current.posts.filter((post) => post.id !== postId) }
+                : current,
+        );
     }
 
     return (
@@ -129,7 +136,11 @@ export function HomePage() {
                 <h1 className={styles.heading}>Home</h1>
                 <StoriesTray />
 
-                {loading && <p className={styles.message} role="status">Loading posts...</p>}
+                {loading && (
+                    <p className={styles.message} role="status">
+                        Loading posts...
+                    </p>
+                )}
                 {!loading && posts.length === 0 && !error && (
                     <div className={styles.empty}>
                         <h2>No posts yet</h2>
@@ -138,10 +149,21 @@ export function HomePage() {
                 )}
 
                 <div className={styles.posts}>
-                    {posts.map((post) => <PostCard key={post.id} post={post} onPostUpdate={updatePost} onPostDelete={deletePost} />)}
+                    {posts.map((post) => (
+                        <PostCard
+                            key={post.id}
+                            post={post}
+                            onPostUpdate={updatePost}
+                            onPostDelete={deletePost}
+                        />
+                    ))}
                 </div>
 
-                {error && <p className={styles.error} role="alert">{error}</p>}
+                {error && (
+                    <p className={styles.error} role="alert">
+                        {error}
+                    </p>
+                )}
                 {!loading && hasMore && (
                     <button
                         className={styles.more}

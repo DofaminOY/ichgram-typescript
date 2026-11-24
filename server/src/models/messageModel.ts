@@ -1,11 +1,14 @@
 import { model, Schema } from "mongoose";
 
-const messageModelSchema = new Schema({
-    sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    recipient: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    text: { type: String, required: true, trim: true, maxlength: 2000 },
-    clientMessageId: { type: String, required: true, maxlength: 80 },
-}, { timestamps: true });
+const messageModelSchema = new Schema(
+    {
+        sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        recipient: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        text: { type: String, required: true, trim: true, maxlength: 2000 },
+        clientMessageId: { type: String, required: true, maxlength: 80 },
+    },
+    { timestamps: true },
+);
 
 // Повторная доставка одного clientMessageId не создаёт второе сообщение.
 messageModelSchema.index({ sender: 1, clientMessageId: 1 }, { unique: true });

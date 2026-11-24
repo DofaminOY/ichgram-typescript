@@ -7,12 +7,21 @@ export const messagesApi = {
         httpClient(`/messages/conversations?page=${page}&limit=${limit}`, {}, token),
     /** Загружает историю с конкретным пользователем, начиная с новых сообщений. */
     getHistory: (userId, page = 1, limit = 30, token) =>
-        httpClient(`/messages/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`, {}, token),
+        httpClient(
+            `/messages/${encodeURIComponent(userId)}?page=${page}&limit=${limit}`,
+            {},
+            token,
+        ),
     /** Резервный HTTP-способ отправки при отсутствии соединения Socket.io. */
     send: (userId, text, clientMessageId, token) =>
-        httpClient(`/messages/${encodeURIComponent(userId)}`, {
-            method: "POST", data: { text, clientMessageId },
-        }, token),
+        httpClient(
+            `/messages/${encodeURIComponent(userId)}`,
+            {
+                method: "POST",
+                data: { text, clientMessageId },
+            },
+            token,
+        ),
     /** Ищет контакты, не раскрывая приватные поля пользователей. */
     searchUsers: (query, token) =>
         searchApi.searchUsers(query, token, { limit: 10 }).then(({ data }) => data),

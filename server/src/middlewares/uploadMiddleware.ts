@@ -3,9 +3,10 @@ import multer from "multer";
 
 const maximumFileBytes = 5 * 1024 * 1024;
 const configuredLimit = Number(process.env.MAX_UPLOAD_BYTES ?? maximumFileBytes);
-const fileSize = Number.isFinite(configuredLimit) && configuredLimit > 0
-    ? Math.min(configuredLimit, maximumFileBytes)
-    : maximumFileBytes;
+const fileSize =
+    Number.isFinite(configuredLimit) && configuredLimit > 0
+        ? Math.min(configuredLimit, maximumFileBytes)
+        : maximumFileBytes;
 
 /** Хранит один файл в памяти до проверки типа и записи в MongoDB. */
 export const upload = multer({

@@ -2,7 +2,12 @@ import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { postImageUpload } from "../middlewares/postUploadMiddleware.js";
 import {
-    createPost, deletePost, editPost, explorePosts, getPost, listPosts,
+    createPost,
+    deletePost,
+    editPost,
+    explorePosts,
+    getPost,
+    listPosts,
 } from "../controllers/postController.js";
 
 /** Группирует публикации и проверяет JWT для всех действий в приложении. */

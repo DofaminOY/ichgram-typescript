@@ -34,12 +34,10 @@ describe("postsApi.getExplore", () => {
 
     it("refuses more than 100 excluded IDs before making a request", () => {
         const ids = Array.from({ length: 101 }, (_, index) => index.toString(16).padStart(24, "0"));
-        expect(() => postsApi.getExplore(20, ids, "jwt"))
-            .toThrow("Explore exclude limit exceeded");
+        expect(() => postsApi.getExplore(20, ids, "jwt")).toThrow("Explore exclude limit exceeded");
         expect(httpClient).not.toHaveBeenCalled();
     });
 });
-
 
 describe("post details and editing", () => {
     it("uses the existing GET and PATCH contracts", async () => {

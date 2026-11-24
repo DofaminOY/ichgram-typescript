@@ -50,41 +50,58 @@ test("posts CRUD, Home Feed, Explore and author list", { timeout: 20000 }, async
 
     try {
         await Promise.all([
-            userModel.init(), postModel.init(), likeModel.init(),
-            commentModel.init(), notificationModel.init(),
+            userModel.init(),
+            postModel.init(),
+            likeModel.init(),
+            commentModel.init(),
+            notificationModel.init(),
         ]);
 
         const passwordHash = await bcrypt.hash("TestPassword123!", 4);
         const owner = await userModel.create({
-            email: "postowner@example.com", username: "post_owner", fullName: "Post Owner", passwordHash,
+            email: "postowner@example.com",
+            username: "post_owner",
+            fullName: "Post Owner",
+            passwordHash,
         });
         const stranger = await userModel.create({
-            email: "postother@example.com", username: "post_other", fullName: "Post Other", passwordHash,
+            email: "postother@example.com",
+            username: "post_other",
+            fullName: "Post Other",
+            passwordHash,
         });
         const token = await testAccessToken(owner._id.toString());
         const otherToken = await testAccessToken(stranger._id.toString());
         const app = createApp();
 
-        const missingImage = await request(app).post("/api/posts")
+        const missingImage = await request(app)
+            .post("/api/posts")
             .set("Authorization", `Bearer ${token}`)
             .send({ caption: "No image" });
         assert.equal(missingImage.status, 400);
         assert.equal(missingImage.body.error.code, "IMAGE_REQUIRED");
 
-        const fakeImage = await request(app).post("/api/posts")
+        const fakeImage = await request(app)
+            .post("/api/posts")
             .set("Authorization", `Bearer ${token}`)
             .field("caption", "Don't save me")
-            .attach("image", Buffer.from("fake image"), { filename: "fake.png", contentType: "image/png" });
+            .attach("image", Buffer.from("fake image"), {
+                filename: "fake.png",
+                contentType: "image/png",
+            });
         assert.equal(fakeImage.status, 415);
 
-        const hugeImage = await request(app).post("/api/posts")
+        const hugeImage = await request(app)
+            .post("/api/posts")
             .set("Authorization", `Bearer ${token}`)
             .attach("image", Buffer.alloc(5 * 1024 * 1024 + 1), {
-                filename: "huge.png", contentType: "image/png",
+                filename: "huge.png",
+                contentType: "image/png",
             });
         assert.equal(hugeImage.status, 413);
 
-        const created = await request(app).post("/api/posts")
+        const created = await request(app)
+            .post("/api/posts")
             .set("Authorization", `Bearer ${token}`)
             .field("caption", "  My first photo  ")
             .attach("image", tinyPng, { filename: "post.png", contentType: "image/png" });
@@ -97,24 +114,28 @@ test("posts CRUD, Home Feed, Explore and author list", { timeout: 20000 }, async
         assert.ok(created.body.data.post.image.startsWith("data:image/png;base64,"));
         assert.equal(created.body.data.post.author.email, undefined);
 
-        const read = await request(app).get(`/api/posts/${postId}`)
+        const read = await request(app)
+            .get(`/api/posts/${postId}`)
             .set("Authorization", `Bearer ${token}`);
         assert.equal(read.status, 200);
         assert.equal(read.body.data.post.id, postId);
 
-        const feed = await request(app).get("/api/posts?page=1&limit=20")
+        const feed = await request(app)
+            .get("/api/posts?page=1&limit=20")
             .set("Authorization", `Bearer ${token}`);
         assert.equal(feed.status, 200);
         assert.equal(feed.body.data.posts.length, 1);
         assert.equal(feed.body.meta.total, 1);
         assert.equal(feed.body.meta.hasMore, false);
 
-        const explore = await request(app).get("/api/posts/explore?limit=20")
+        const explore = await request(app)
+            .get("/api/posts/explore?limit=20")
             .set("Authorization", `Bearer ${token}`);
         assert.equal(explore.status, 200);
         assert.equal(explore.body.data.posts.length, 1);
 
-        const excluded = await request(app).get(`/api/posts/explore?exclude=${postId}`)
+        const excluded = await request(app)
+            .get(`/api/posts/explore?exclude=${postId}`)
             .set("Authorization", `Bearer ${token}`);
         assert.equal(excluded.status, 200);
         assert.equal(excluded.body.data.posts.length, 0);
@@ -124,22 +145,26 @@ test("posts CRUD, Home Feed, Explore and author list", { timeout: 20000 }, async
         assert.equal(userPosts.body.data.posts.length, 1);
         assert.equal(userPosts.body.data.posts[0].isLiked, false);
 
-        const invalidId = await request(app).get("/api/posts/not-an-id")
+        const invalidId = await request(app)
+            .get("/api/posts/not-an-id")
             .set("Authorization", `Bearer ${token}`);
         assert.equal(invalidId.status, 400);
 
-        const forbiddenUpdate = await request(app).patch(`/api/posts/${postId}`)
+        const forbiddenUpdate = await request(app)
+            .patch(`/api/posts/${postId}`)
             .set("Authorization", `Bearer ${otherToken}`)
             .send({ caption: "Stolen" });
         assert.equal(forbiddenUpdate.status, 403);
 
-        const updated = await request(app).patch(`/api/posts/${postId}`)
+        const updated = await request(app)
+            .patch(`/api/posts/${postId}`)
             .set("Authorization", `Bearer ${token}`)
             .send({ caption: "Updated caption" });
         assert.equal(updated.status, 200);
         assert.equal(updated.body.data.post.caption, "Updated caption");
 
-        const another = await request(app).post("/api/posts")
+        const another = await request(app)
+            .post("/api/posts")
             .set("Authorization", `Bearer ${token}`)
             .field("caption", "Second post")
             .attach("image", tinyPng, { filename: "post.png", contentType: "image/png" });
@@ -148,25 +173,33 @@ test("posts CRUD, Home Feed, Explore and author list", { timeout: 20000 }, async
         const secondPostId = another.body.data.post.id;
         await likeModel.create({ user: stranger._id, post: secondPostId });
         const comment = await commentModel.create({
-            author: stranger._id, post: secondPostId, text: "Nice!",
+            author: stranger._id,
+            post: secondPostId,
+            text: "Nice!",
         });
         await notificationModel.create({
-            recipient: owner._id, actor: stranger._id, type: "comment",
-            post: secondPostId, comment: comment._id,
+            recipient: owner._id,
+            actor: stranger._id,
+            type: "comment",
+            post: secondPostId,
+            comment: comment._id,
         });
 
-        const withCounters = await request(app).get(`/api/posts/${secondPostId}`)
+        const withCounters = await request(app)
+            .get(`/api/posts/${secondPostId}`)
             .set("Authorization", `Bearer ${otherToken}`);
         assert.equal(withCounters.body.data.post.likesCount, 1);
         assert.equal(withCounters.body.data.post.commentsCount, 1);
         assert.equal(withCounters.body.data.post.isLiked, true);
         assert.equal(withCounters.body.data.post.isOwner, false);
 
-        const forbiddenDelete = await request(app).delete(`/api/posts/${secondPostId}`)
+        const forbiddenDelete = await request(app)
+            .delete(`/api/posts/${secondPostId}`)
             .set("Authorization", `Bearer ${otherToken}`);
         assert.equal(forbiddenDelete.status, 403);
 
-        const deleted = await request(app).delete(`/api/posts/${secondPostId}`)
+        const deleted = await request(app)
+            .delete(`/api/posts/${secondPostId}`)
             .set("Authorization", `Bearer ${token}`);
         assert.equal(deleted.status, 200);
         assert.equal(deleted.body.data.deleted, true);

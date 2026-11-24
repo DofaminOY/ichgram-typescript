@@ -1,9 +1,13 @@
 import { model, Schema } from "mongoose";
 
-const postModelSchema = new Schema({
-    author: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    caption: { type: String, default: "" }, image: { type: String, required: true },
-}, { timestamps: true });
+const postModelSchema = new Schema(
+    {
+        author: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        caption: { type: String, default: "" },
+        image: { type: String, required: true },
+    },
+    { timestamps: true },
+);
 
 // Ускоряем общую ленту и список публикаций конкретного автора.
 postModelSchema.index({ createdAt: -1, _id: -1 });

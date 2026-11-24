@@ -4,7 +4,6 @@ import { useAuth } from "../hooks/useAuth";
 export function ProtectedRoute() {
     const { token } = useAuth();
     const location = useLocation();
-    if (!token)
-        return <Navigate to="/login" state={{ from: location }} replace />;
+    if (!token) return <Navigate to="/login" state={{ from: location }} replace />;
     return <Outlet />;
 }

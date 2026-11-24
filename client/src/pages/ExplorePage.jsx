@@ -27,28 +27,32 @@ export function ExplorePage() {
     const hasMore = isCurrent && explore.hasMore;
     const loadingMore = isCurrent && explore.loadingMore;
     const error = isCurrent ? explore.error : "";
-    const selectedPost = selection.token === token
-        ? posts.find((post) => post.id === selection.postId) ?? null
-        : null;
+    const selectedPost =
+        selection.token === token
+            ? (posts.find((post) => post.id === selection.postId) ?? null)
+            : null;
 
     useEffect(() => {
         let active = true;
-        postsApi.getExplore(PAGE_SIZE, [], token)
+        postsApi
+            .getExplore(PAGE_SIZE, [], token)
             .then((result) => {
                 if (!active) return;
 
                 const known = new Set();
-                const uniquePosts = (result.data?.posts ?? []).filter((post) => {
-                    if (known.has(post.id)) return false;
-                    known.add(post.id);
-                    return true;
-                }).slice(0, MAX_EXPLORE_POSTS);
+                const uniquePosts = (result.data?.posts ?? [])
+                    .filter((post) => {
+                        if (known.has(post.id)) return false;
+                        known.add(post.id);
+                        return true;
+                    })
+                    .slice(0, MAX_EXPLORE_POSTS);
 
                 setExplore({
                     sessionToken: token,
                     posts: uniquePosts,
-                    hasMore: Boolean(result.meta?.hasMore)
-                        && uniquePosts.length < MAX_EXPLORE_POSTS,
+                    hasMore:
+                        Boolean(result.meta?.hasMore) && uniquePosts.length < MAX_EXPLORE_POSTS,
                     loadingMore: false,
                     error: "",
                 });
@@ -65,7 +69,9 @@ export function ExplorePage() {
             });
 
         // Игнорируем ответы, относящиеся к предыдущему токену.
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [token]);
 
     /** Догружает случайные публикации, исключая все уже показанные идентификаторы. */
@@ -75,9 +81,11 @@ export function ExplorePage() {
         const requestToken = token;
         const exclude = posts.map((post) => post.id);
 
-        setExplore((current) => current.sessionToken === requestToken
-            ? { ...current, loadingMore: true, error: "" }
-            : current);
+        setExplore((current) =>
+            current.sessionToken === requestToken
+                ? { ...current, loadingMore: true, error: "" }
+                : current,
+        );
 
         try {
             const result = await postsApi.getExplore(PAGE_SIZE, exclude, requestToken);
@@ -95,39 +103,50 @@ export function ExplorePage() {
                 return {
                     ...current,
                     posts: combined,
-                    hasMore: Boolean(result.meta?.hasMore)
-                        && unique.length > 0
-                        && combined.length < MAX_EXPLORE_POSTS,
+                    hasMore:
+                        Boolean(result.meta?.hasMore) &&
+                        unique.length > 0 &&
+                        combined.length < MAX_EXPLORE_POSTS,
                     loadingMore: false,
                     error: "",
                 };
             });
         } catch (cause) {
-            setExplore((current) => current.sessionToken === requestToken
-                ? { ...current, loadingMore: false, error: cause.message || "Could not load more posts." }
-                : current);
+            setExplore((current) =>
+                current.sessionToken === requestToken
+                    ? {
+                          ...current,
+                          loadingMore: false,
+                          error: cause.message || "Could not load more posts.",
+                      }
+                    : current,
+            );
         }
     }
 
     /** Синхронизирует лайки, комментарии и изменение поста с сеткой. */
     function updatePost(postId, changes) {
-        setExplore((current) => current.sessionToken !== token
-            ? current
-            : {
-                ...current,
-                posts: current.posts.map((post) => {
-                    if (post.id !== postId) return post;
-                    const patch = typeof changes === "function" ? changes(post) : changes;
-                    return { ...post, ...patch };
-                }),
-            });
+        setExplore((current) =>
+            current.sessionToken !== token
+                ? current
+                : {
+                      ...current,
+                      posts: current.posts.map((post) => {
+                          if (post.id !== postId) return post;
+                          const patch = typeof changes === "function" ? changes(post) : changes;
+                          return { ...post, ...patch };
+                      }),
+                  },
+        );
     }
 
     /** Удаляет плитку только после подтверждённого удаления на сервере. */
     function deletePost(postId) {
-        setExplore((current) => current.sessionToken !== token
-            ? current
-            : { ...current, posts: current.posts.filter((post) => post.id !== postId) });
+        setExplore((current) =>
+            current.sessionToken !== token
+                ? current
+                : { ...current, posts: current.posts.filter((post) => post.id !== postId) },
+        );
         setSelection({ token, postId: null });
     }
 
@@ -136,7 +155,11 @@ export function ExplorePage() {
             <section className={styles.content} aria-label="Explore posts">
                 <h1 className={styles.heading}>Explore</h1>
 
-                {loading && <p role="status" className={styles.message}>Loading posts...</p>}
+                {loading && (
+                    <p role="status" className={styles.message}>
+                        Loading posts...
+                    </p>
+                )}
 
                 {!loading && posts.length === 0 && !error && (
                     <div className={styles.empty}>
@@ -146,10 +169,17 @@ export function ExplorePage() {
                 )}
 
                 {!loading && posts.length > 0 && (
-                    <PostGrid posts={posts} onPostSelect={(post) => setSelection({ token, postId: post.id })} />
+                    <PostGrid
+                        posts={posts}
+                        onPostSelect={(post) => setSelection({ token, postId: post.id })}
+                    />
                 )}
 
-                {error && <p role="alert" className={styles.error}>{error}</p>}
+                {error && (
+                    <p role="alert" className={styles.error}>
+                        {error}
+                    </p>
+                )}
 
                 {!loading && hasMore && (
                     <button

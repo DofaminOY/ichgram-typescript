@@ -10,8 +10,16 @@ describe("avatar crop geometry", () => {
         expect(cropGeometry(1000, 1000, 2)).toMatchObject({ x: 250, y: 250, size: 500 });
     });
     it("clamps the crop to the image edges", () => {
-        expect(cropGeometry(1200, 800, 2, { x: -1, y: 2 })).toMatchObject({ x: 0, y: 400, size: 400 });
-        expect(cropGeometry(1200, 800, 2, { x: 2, y: -1 })).toMatchObject({ x: 800, y: 0, size: 400 });
+        expect(cropGeometry(1200, 800, 2, { x: -1, y: 2 })).toMatchObject({
+            x: 0,
+            y: 400,
+            size: 400,
+        });
+        expect(cropGeometry(1200, 800, 2, { x: 2, y: -1 })).toMatchObject({
+            x: 800,
+            y: 0,
+            size: 400,
+        });
     });
     it("clamps zoom to its allowed range", () => {
         expect(cropGeometry(800, 800, 0).size).toBe(800);

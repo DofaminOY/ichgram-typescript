@@ -15,19 +15,53 @@ export function PostPage() {
     useEffect(() => {
         if (!token) return undefined;
         let active = true;
-        postsApi.getPost(postId, token).then(({ post }) => {
-            if (active) setView({ key, post, error: "" });
-        }).catch((cause) => {
-            if (active) setView({ key, post: null, error: cause.message || "Post not found." });
-        });
-        return () => { active = false; };
+        postsApi
+            .getPost(postId, token)
+            .then(({ post }) => {
+                if (active) setView({ key, post, error: "" });
+            })
+            .catch((cause) => {
+                if (active) setView({ key, post: null, error: cause.message || "Post not found." });
+            });
+        return () => {
+            active = false;
+        };
     }, [postId, token, key]);
     function updatePost(id, patch) {
-        setView((old) => old.key === key && old.post?.id === id ? { ...old, post: { ...old.post, ...(typeof patch === "function" ? patch(old.post) : patch) } } : old);
+        setView((old) =>
+            old.key === key && old.post?.id === id
+                ? {
+                      ...old,
+                      post: {
+                          ...old.post,
+                          ...(typeof patch === "function" ? patch(old.post) : patch),
+                      },
+                  }
+                : old,
+        );
     }
-    return <div className={styles.page}>
-        {view.key !== key ? <p role="status">Loading post...</p> : view.error ? <><p role="alert">{view.error}</p><Link to="/">Back to Home</Link></> : view.post && <div className={styles.post}>
-            <PostCard key={view.post.id} post={view.post} detail onPostUpdate={updatePost} onPostDelete={() => navigate("/")} />
-        </div>}
-    </div>;
+    return (
+        <div className={styles.page}>
+            {view.key !== key ? (
+                <p role="status">Loading post...</p>
+            ) : view.error ? (
+                <>
+                    <p role="alert">{view.error}</p>
+                    <Link to="/">Back to Home</Link>
+                </>
+            ) : (
+                view.post && (
+                    <div className={styles.post}>
+                        <PostCard
+                            key={view.post.id}
+                            post={view.post}
+                            detail
+                            onPostUpdate={updatePost}
+                            onPostDelete={() => navigate("/")}
+                        />
+                    </div>
+                )
+            )}
+        </div>
+    );
 }

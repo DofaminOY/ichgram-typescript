@@ -5,13 +5,22 @@ import { Icon } from "../ui/Icon";
 import styles from "./Sidebar.module.css";
 
 /** Отрисовывает ссылку с векторной иконкой и правильным активным состоянием. */
-function SidebarLink({ to, label, icon, selectedIcon = icon, end = false, children, onNavigate, activeOverlay }) {
+function SidebarLink({
+    to,
+    label,
+    icon,
+    selectedIcon = icon,
+    end = false,
+    children,
+    onNavigate,
+    activeOverlay,
+}) {
     return (
         <NavLink
             to={to}
             end={end}
             onClick={onNavigate}
-            className={({ isActive }) => isActive && !activeOverlay ? styles.active : styles.item}
+            className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
             aria-label={label}
         >
             {({ isActive }) => (
@@ -32,23 +41,72 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
         <aside className={styles.sidebar} aria-label="Primary navigation">
             <div className={styles.logo}>ICHgram</div>
             <nav className={styles.nav}>
-                <SidebarLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/" end label="Home" icon="home" selectedIcon="home-filled" />
-                <button type="button" className={styles.item} onClick={onSearch} aria-label="Search">
+                <SidebarLink
+                    activeOverlay={activeOverlay}
+                    onNavigate={onNavigate}
+                    to="/"
+                    end
+                    label="Home"
+                    icon="home"
+                    selectedIcon="home-filled"
+                />
+                <button
+                    type="button"
+                    className={styles.item}
+                    onClick={onSearch}
+                    aria-label="Search"
+                >
                     <Icon name="search" />
                     <span className={styles.label}>Search</span>
                 </button>
-                <SidebarLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/explore" label="Explore" icon="explore" selectedIcon="explore-filled" />
-                <SidebarLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/messages" label="Messages" icon="messages" />
-                <button type="button" className={activeOverlay === "notifications" ? styles.active : styles.item} aria-expanded={activeOverlay === "notifications"} onClick={onNotifications} aria-label="Notifications">
-                    <Icon name={activeOverlay === "notifications" ? "post-heart-filled" : "heart"} />
+                <SidebarLink
+                    activeOverlay={activeOverlay}
+                    onNavigate={onNavigate}
+                    to="/explore"
+                    label="Explore"
+                    icon="explore"
+                    selectedIcon="explore-filled"
+                />
+                <SidebarLink
+                    activeOverlay={activeOverlay}
+                    onNavigate={onNavigate}
+                    to="/messages"
+                    label="Messages"
+                    icon="messages"
+                />
+                <button
+                    type="button"
+                    className={activeOverlay === "notifications" ? styles.active : styles.item}
+                    aria-expanded={activeOverlay === "notifications"}
+                    onClick={onNotifications}
+                    aria-label="Notifications"
+                >
+                    <Icon
+                        name={activeOverlay === "notifications" ? "post-heart-filled" : "heart"}
+                    />
                     <span className={styles.label}>Notifications</span>
                 </button>
-                <button type="button" className={styles.item} onClick={onCreate} aria-label="Create post">
+                <button
+                    type="button"
+                    className={styles.item}
+                    onClick={onCreate}
+                    aria-label="Create post"
+                >
                     <Icon name="create" />
                     <span className={styles.label}>Create</span>
                 </button>
-                <SidebarLink activeOverlay={activeOverlay} onNavigate={onNavigate} to="/profile/me" label="Profile">
-                    <Avatar src={user?.profileImage} username={user?.username} size={24} decorative />
+                <SidebarLink
+                    activeOverlay={activeOverlay}
+                    onNavigate={onNavigate}
+                    to="/profile/me"
+                    label="Profile"
+                >
+                    <Avatar
+                        src={user?.profileImage}
+                        username={user?.username}
+                        size={24}
+                        decorative
+                    />
                 </SidebarLink>
             </nav>
         </aside>

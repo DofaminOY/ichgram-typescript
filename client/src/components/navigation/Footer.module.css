@@ -6,4 +6,9 @@
     font-size: 12px;
 }
 
-@media (max-width: 767px) { .footer { min-height: 0; padding: 16px 12px 24px; } }
+@media (max-width: 767px) {
+    .footer {
+        min-height: 0;
+        padding: 16px 12px 24px;
+    }
+}

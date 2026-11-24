@@ -4,7 +4,10 @@
     padding-top: 8px;
     border-top: 1px solid var(--color-border);
 }
-.label { font-weight: 600; font-size: 13px; }
+.label {
+    font-weight: 600;
+    font-size: 13px;
+}
 .textarea {
     width: 100%;
     min-width: 0;
@@ -23,7 +26,10 @@
     justify-content: space-between;
     gap: 12px;
 }
-.counter { color: var(--color-muted); font-size: 12px; }
+.counter {
+    color: var(--color-muted);
+    font-size: 12px;
+}
 .submit {
     border: none;
     border-radius: var(--radius-button);
@@ -33,7 +39,17 @@
     font-weight: 600;
     cursor: pointer;
 }
-.submit:disabled { cursor: default; opacity: .5; }
+.submit:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
 
 /* Сохраняем label, счетчик, отправку и доступность многострочного ввода. */
-@media (max-width: 767px) { .textarea { font-size: 16px; } .submit { min-height: 44px; } }
+@media (max-width: 767px) {
+    .textarea {
+        font-size: 16px;
+    }
+    .submit {
+        min-height: 44px;
+    }
+}

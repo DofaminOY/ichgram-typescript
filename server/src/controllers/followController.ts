@@ -40,12 +40,15 @@ function serializePublicUser(user: PublicUser) {
 }
 
 /** Отвечает 400 или 404 для некорректного и отсутствующего пользователя. */
-async function findTarget(userId: unknown, res: Parameters<RequestHandler>[1]): Promise<string | null> {
+async function findTarget(
+    userId: unknown,
+    res: Parameters<RequestHandler>[1],
+): Promise<string | null> {
     if (!validUserId(userId)) {
         res.status(400).json({ error: { code: "INVALID_USER_ID", message: "Invalid user ID" } });
         return null;
     }
-    if (!await userModel.exists({ _id: userId })) {
+    if (!(await userModel.exists({ _id: userId }))) {
         res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "User not found" } });
         return null;
     }
@@ -55,8 +58,10 @@ async function findTarget(userId: unknown, res: Parameters<RequestHandler>[1]): 
 /** Получает действующего пользователя только из проверенного JWT. */
 async function findActor(res: Parameters<RequestHandler>[1]): Promise<string | null> {
     const actor: unknown = res.locals.userId;
-    if (!validUserId(actor) || !await userModel.exists({ _id: actor })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+    if (!validUserId(actor) || !(await userModel.exists({ _id: actor }))) {
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Authorization is required" },
+        });
         return null;
     }
     return actor;
@@ -84,7 +89,12 @@ export const followUser: RequestHandler = async (req, res) => {
         );
         created = result.upsertedCount === 1;
     } catch (error) {
-        if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) {
+        if (!(
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === 11000
+        )) {
             throw error;
         }
     }
@@ -105,7 +115,9 @@ export const unfollowUser: RequestHandler = async (req, res) => {
     if (!targetId) return;
 
     if (actorId.toLowerCase() === targetId.toLowerCase()) {
-        res.status(400).json({ error: { code: "SELF_FOLLOW", message: "Cannot unfollow yourself" } });
+        res.status(400).json({
+            error: { code: "SELF_FOLLOW", message: "Cannot unfollow yourself" },
+        });
         return;
     }
 
@@ -120,16 +132,22 @@ export const listFollowers: RequestHandler = async (req, res) => {
     if (!targetId) return;
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
     const { page, limit } = pagination;
     const [total, records] = await Promise.all([
         followModel.countDocuments({ following: targetId }),
-        followModel.find({ following: targetId }).sort({ createdAt: -1, _id: -1 })
-            .skip((page - 1) * limit).limit(limit)
-            .populate("follower", "username fullName profileImage").lean(),
+        followModel
+            .find({ following: targetId })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("follower", "username fullName profileImage")
+            .lean(),
     ]);
 
     const followers = records.flatMap((record) => {
@@ -149,16 +167,22 @@ export const listFollowing: RequestHandler = async (req, res) => {
     if (!targetId) return;
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
     const { page, limit } = pagination;
     const [total, records] = await Promise.all([
         followModel.countDocuments({ follower: targetId }),
-        followModel.find({ follower: targetId }).sort({ createdAt: -1, _id: -1 })
-            .skip((page - 1) * limit).limit(limit)
-            .populate("following", "username fullName profileImage").lean(),
+        followModel
+            .find({ follower: targetId })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("following", "username fullName profileImage")
+            .lean(),
     ]);
 
     const following = records.flatMap((record) => {

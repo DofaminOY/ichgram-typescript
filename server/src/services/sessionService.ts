@@ -13,7 +13,12 @@ const COOKIE = "ichgram_refresh";
 
 /** Настройки cookie одинаковы при установке и удалении. */
 function cookieOptions(): CookieOptions {
-    return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth" };
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/auth",
+    };
 }
 
 /** Хеширует случайный токен для поиска сессии без хранения секрета. */
@@ -23,8 +28,11 @@ function hash(value: string) {
 
 /** Читает только cookie нашего приложения; недопустимые значения отвергаются. */
 function readRefresh(req: Request): string | null {
-    const values = (req.headers.cookie ?? "").split(";").map((part) => part.trim())
-        .filter((part) => part.startsWith(`${COOKIE}=`)).map((part) => part.slice(COOKIE.length + 1));
+    const values = (req.headers.cookie ?? "")
+        .split(";")
+        .map((part) => part.trim())
+        .filter((part) => part.startsWith(`${COOKIE}=`))
+        .map((part) => part.slice(COOKIE.length + 1));
     return values.length === 1 && /^[a-f0-9]{64}$/.test(values[0]!) ? values[0]! : null;
 }
 
@@ -37,8 +45,12 @@ function activeFilter(now: Date) {
 export async function validateSessionToken(token: string) {
     const claims = readAccessClaims(token);
     if (!claims) return null;
-    const session = await sessionModel.exists({ _id: claims.sessionId, user: claims.userId, ...activeFilter(new Date()) });
-    if (!session || !await userModel.exists({ _id: claims.userId })) return null;
+    const session = await sessionModel.exists({
+        _id: claims.sessionId,
+        user: claims.userId,
+        ...activeFilter(new Date()),
+    });
+    if (!session || !(await userModel.exists({ _id: claims.userId }))) return null;
     return claims;
 }
 
@@ -49,7 +61,13 @@ export async function createSession(userId: string) {
     const sessionId = new Types.ObjectId();
     const token = signAccessToken(userId, sessionId.toString());
     const expiresAt = new Date(now.getTime() + ABSOLUTE_MS);
-    await sessionModel.create({ _id: sessionId, user: userId, refreshHash: hash(refresh), lastActivityAt: now, expiresAt });
+    await sessionModel.create({
+        _id: sessionId,
+        user: userId,
+        refreshHash: hash(refresh),
+        lastActivityAt: now,
+        expiresAt,
+    });
     return { token, refresh, expiresAt };
 }
 
@@ -85,23 +103,46 @@ export async function refreshBrowserSession(req: Request) {
     const filter = { refreshHash: hash(refresh), ...activeFilter(now) };
     // Условное атомарное обновление не позволяет оживить просроченную сессию.
     const expectedId: unknown = req.body?.sessionId;
-    const wantsActivity = req.body?.active === true && typeof expectedId === "string" && /^[a-f\d]{24}$/i.test(expectedId);
+    const wantsActivity =
+        req.body?.active === true &&
+        typeof expectedId === "string" &&
+        /^[a-f\d]{24}$/i.test(expectedId);
     // Событие старой вкладки не продлевает новую сессию другого аккаунта.
     const updated = wantsActivity
-        ? await sessionModel.findOneAndUpdate({ ...filter, _id: expectedId }, { $max: { lastActivityAt: now } }, { returnDocument: "after" })
+        ? await sessionModel.findOneAndUpdate(
+              { ...filter, _id: expectedId },
+              { $max: { lastActivityAt: now } },
+              { returnDocument: "after" },
+          )
         : null;
-    const session = updated ?? await sessionModel.findOne(filter);
+    const session = updated ?? (await sessionModel.findOne(filter));
     if (!session) return null;
     const user = await userModel.findById(session.user);
-    if (!user) { await sessionModel.deleteOne({ _id: session._id }); return null; }
+    if (!user) {
+        await sessionModel.deleteOne({ _id: session._id });
+        return null;
+    }
     const userId = user._id.toString();
     const sessionId = session._id.toString();
     const supplied = req.get("authorization")?.match(/^Bearer ([^\s]+)$/i)?.[1];
     const claims = supplied ? readAccessClaims(supplied) : null;
     // Не меняем JWT при каждом опросе, чтобы не перезагружать ленту и чат.
-    const token = supplied && claims?.sessionId === sessionId && claims.userId === userId
-        && claims.expiresAt > now.getTime() + 3 * 60 * 1000 ? supplied : signAccessToken(userId, sessionId);
-    return { user: serializeUser(user), token, sessionId,
-        idleExpiresAt: Math.min(session.lastActivityAt.getTime() + IDLE_MS, session.expiresAt.getTime()),
-        expiresAt: session.expiresAt.getTime(), serverNow: Date.now() };
+    const token =
+        supplied &&
+        claims?.sessionId === sessionId &&
+        claims.userId === userId &&
+        claims.expiresAt > now.getTime() + 3 * 60 * 1000
+            ? supplied
+            : signAccessToken(userId, sessionId);
+    return {
+        user: serializeUser(user),
+        token,
+        sessionId,
+        idleExpiresAt: Math.min(
+            session.lastActivityAt.getTime() + IDLE_MS,
+            session.expiresAt.getTime(),
+        ),
+        expiresAt: session.expiresAt.getTime(),
+        serverNow: Date.now(),
+    };
 }

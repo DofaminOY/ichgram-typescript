@@ -22,7 +22,9 @@ describe("Figma icon navigation", () => {
         );
         expect(container.querySelector('[data-icon="explore-filled"]')).not.toBeNull();
         expect(container.querySelector('[data-icon="home"]')).not.toBeNull();
-        expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/profile/me");
+        expect(screen.getByRole("link", { name: "Profile" }).getAttribute("href")).toBe(
+            "/profile/me",
+        );
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
         fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
         fireEvent.click(screen.getByRole("button", { name: "Create post" }));
@@ -38,7 +40,9 @@ describe("Figma icon navigation", () => {
             </MemoryRouter>,
         );
         expect(container.querySelector('[data-icon="home-filled"]')).not.toBeNull();
-        expect(screen.getByRole("link", { name: "Messages" }).getAttribute("href")).toBe("/messages");
+        expect(screen.getByRole("link", { name: "Messages" }).getAttribute("href")).toBe(
+            "/messages",
+        );
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
         expect(props.onSearch).toHaveBeenCalledTimes(1);
     });

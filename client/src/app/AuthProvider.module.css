@@ -1,4 +1,6 @@
-.content { display: contents; }
+.content {
+    display: contents;
+}
 .status {
     min-height: 100dvh;
     display: flex;
@@ -26,7 +28,8 @@
     color: var(--color-text);
     box-shadow: 0 4px 16px #0002;
 }
-.warning button, .status button {
+.warning button,
+.status button {
     padding: 8px 12px;
     border: 0;
     border-radius: 8px;

@@ -61,7 +61,10 @@ test("PATCH /users/me uploads an avatar securely", { timeout: 20000 }, async () 
             .patch("/api/users/me")
             .set("Authorization", `Bearer ${token}`)
             .field("bio", "Should not change")
-            .attach("profile_image", Buffer.from("plain text"), { filename: "fake.png", contentType: "image/png" });
+            .attach("profile_image", Buffer.from("plain text"), {
+                filename: "fake.png",
+                contentType: "image/png",
+            });
 
         assert.equal(invalid.status, 415);
         assert.equal(invalid.body.error.code, "UNSUPPORTED_IMAGE_TYPE");
@@ -70,7 +73,8 @@ test("PATCH /users/me uploads an avatar securely", { timeout: 20000 }, async () 
             .patch("/api/users/me")
             .set("Authorization", `Bearer ${token}`)
             .attach("profile_image", Buffer.alloc(5 * 1024 * 1024 + 1), {
-                filename: "large.png", contentType: "image/png",
+                filename: "large.png",
+                contentType: "image/png",
             });
 
         assert.equal(tooLarge.status, 413);

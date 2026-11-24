@@ -3,7 +3,11 @@ import { httpClient } from "./httpClient";
 /** Использует действующий JWT и единый механизм обработки ошибок. */
 export const storiesApi = {
     list(token, authorId, signal) {
-        return httpClient("/stories", { method: "GET", params: authorId ? { authorId } : {}, signal }, token);
+        return httpClient(
+            "/stories",
+            { method: "GET", params: authorId ? { authorId } : {}, signal },
+            token,
+        );
     },
     create(image, token) {
         const data = new FormData();

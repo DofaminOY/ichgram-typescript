@@ -14,7 +14,14 @@ export function ProfileStats({ counts, onSelect }) {
                 <div key={label} className={styles.item}>
                     <dt className={styles.label}>{label}</dt>
                     <dd className={styles.value}>{new Intl.NumberFormat("en-US").format(value)}</dd>
-                    {onSelect && label !== "posts" && <button type="button" className={styles.hit} onClick={() => onSelect(label)} aria-label={`View ${label}`} />}
+                    {onSelect && label !== "posts" && (
+                        <button
+                            type="button"
+                            className={styles.hit}
+                            onClick={() => onSelect(label)}
+                            aria-label={`View ${label}`}
+                        />
+                    )}
                 </div>
             ))}
         </dl>

@@ -38,7 +38,9 @@ export const searchUsers: RequestHandler = async (req, res) => {
 
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
@@ -47,8 +49,13 @@ export const searchUsers: RequestHandler = async (req, res) => {
     const filter = { $or: [{ username: pattern }, { fullName: pattern }] };
     const [total, users] = await Promise.all([
         userModel.countDocuments(filter),
-        userModel.find(filter).select("username fullName profileImage")
-            .sort({ username: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+        userModel
+            .find(filter)
+            .select("username fullName profileImage")
+            .sort({ username: 1, _id: 1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean(),
     ]);
 
     res.status(200).json({

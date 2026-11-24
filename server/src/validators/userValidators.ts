@@ -7,8 +7,7 @@ export interface ProfileUpdateData {
 }
 
 type ValidationResult =
-    | { valid: true; data: ProfileUpdateData }
-    | { valid: false; fields: Record<string, string> };
+    { valid: true; data: ProfileUpdateData } | { valid: false; fields: Record<string, string> };
 
 /** Проверяет только разрешённые поля и нормализует введённые данные. */
 export function validateProfileUpdate(body: unknown, allowEmpty = false): ValidationResult {
@@ -30,9 +29,8 @@ export function validateProfileUpdate(body: unknown, allowEmpty = false): Valida
     }
 
     if ("username" in input) {
-        const username = typeof input.username === "string"
-            ? input.username.trim().toLowerCase()
-            : "";
+        const username =
+            typeof input.username === "string" ? input.username.trim().toLowerCase() : "";
 
         if (!/^[a-z0-9._]{3,30}$/.test(username)) {
             fields.username = "Username must contain 3-30 letters, digits, dots or underscores";

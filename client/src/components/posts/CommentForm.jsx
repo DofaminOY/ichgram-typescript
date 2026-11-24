@@ -28,7 +28,9 @@ export function CommentForm({ onSubmit, disabled = false }) {
 
     return (
         <form className={styles.form} onSubmit={handleSubmit}>
-            <label className={styles.label} htmlFor={inputId}>Comment</label>
+            <label className={styles.label} htmlFor={inputId}>
+                Comment
+            </label>
             <textarea
                 id={inputId}
                 className={styles.textarea}
@@ -40,7 +42,9 @@ export function CommentForm({ onSubmit, disabled = false }) {
                 rows={2}
             />
             <div className={styles.footer}>
-                <span className={styles.counter}>{length} / {MAX_LENGTH}</span>
+                <span className={styles.counter}>
+                    {length} / {MAX_LENGTH}
+                </span>
                 <button className={styles.submit} type="submit" disabled={!canSubmit}>
                     {disabled ? "Sending..." : "Send"}
                 </button>

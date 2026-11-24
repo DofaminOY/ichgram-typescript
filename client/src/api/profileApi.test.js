@@ -12,12 +12,20 @@ describe("profile transport", () => {
         await usersApi.getProfile("abc", "jwt");
         await usersApi.getPosts("abc", 2, 20, "jwt");
         expect(httpClient).toHaveBeenNthCalledWith(1, "/users/abc", { method: "GET" }, "jwt");
-        expect(httpClient).toHaveBeenNthCalledWith(2,
-            "/users/abc/posts", { method: "GET", params: { page: 2, limit: 20 } }, "jwt", { includeMeta: true });
+        expect(httpClient).toHaveBeenNthCalledWith(
+            2,
+            "/users/abc/posts",
+            { method: "GET", params: { page: 2, limit: 20 } },
+            "jwt",
+            { includeMeta: true },
+        );
     });
 
     it("sends profile fields and only explicitly selected photo", async () => {
-        await usersApi.updateProfile({ username: "new_user", website: "", bio: "hi", image: null }, "jwt");
+        await usersApi.updateProfile(
+            { username: "new_user", website: "", bio: "hi", image: null },
+            "jwt",
+        );
         const [, options, token] = httpClient.mock.calls[0];
         expect(options.method).toBe("PATCH");
         expect(token).toBe("jwt");
@@ -29,7 +37,17 @@ describe("profile transport", () => {
     it("follows and unfollows through the existing JWT endpoints", async () => {
         await followsApi.follow("abc", "jwt");
         await followsApi.unfollow("abc", "jwt");
-        expect(httpClient).toHaveBeenNthCalledWith(1, "/users/abc/follow", { method: "PUT" }, "jwt");
-        expect(httpClient).toHaveBeenNthCalledWith(2, "/users/abc/follow", { method: "DELETE" }, "jwt");
+        expect(httpClient).toHaveBeenNthCalledWith(
+            1,
+            "/users/abc/follow",
+            { method: "PUT" },
+            "jwt",
+        );
+        expect(httpClient).toHaveBeenNthCalledWith(
+            2,
+            "/users/abc/follow",
+            { method: "DELETE" },
+            "jwt",
+        );
     });
 });

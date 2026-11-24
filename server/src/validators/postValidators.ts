@@ -1,7 +1,6 @@
 /** Результат проверки подписи к публикации. */
 export type PostValidationResult =
-    | { valid: true; data: { caption?: string } }
-    | { valid: false; fields: Record<string, string> };
+    { valid: true; data: { caption?: string } } | { valid: false; fields: Record<string, string> };
 
 /** Проверяет подпись, не позволяя клиенту менять автора и служебные поля. */
 export function validatePostInput(body: unknown, requireChange = false): PostValidationResult {

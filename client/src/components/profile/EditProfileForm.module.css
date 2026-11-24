@@ -1,4 +1,9 @@
-.root { width: min(100%, 610px); display: flex; flex-direction: column; gap: 24px; }
+.root {
+    width: min(100%, 610px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
 .photoRow {
     min-height: 88px;
     padding: 16px;
@@ -8,11 +13,27 @@
     border-radius: 20px;
     background: var(--color-surface-alt);
 }
-.photoText { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.photoText strong { font: 700 16px/20px var(--font-family); overflow-wrap: anywhere; }
-.photoText span { color: var(--color-muted); font: 400 14px/18px var(--font-family); overflow-wrap: anywhere; }
-.fileInput { display: none; }
-.newPhoto, .save {
+.photoText {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.photoText strong {
+    font: 700 16px/20px var(--font-family);
+    overflow-wrap: anywhere;
+}
+.photoText span {
+    color: var(--color-muted);
+    font: 400 14px/18px var(--font-family);
+    overflow-wrap: anywhere;
+}
+.fileInput {
+    display: none;
+}
+.newPhoto,
+.save {
     background: var(--color-primary);
     color: #fff;
     border: 0;
@@ -20,10 +41,21 @@
     font: 600 14px/20px var(--font-family);
     cursor: pointer;
 }
-.newPhoto { padding: 8px 16px; white-space: nowrap; }
-.field { display: flex; flex-direction: column; gap: 8px; font: 400 16px/24px var(--font-family); }
-.field strong { font: 700 16px/20px var(--font-family); }
-.field input, .field textarea {
+.newPhoto {
+    padding: 8px 16px;
+    white-space: nowrap;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font: 400 16px/24px var(--font-family);
+}
+.field strong {
+    font: 700 16px/20px var(--font-family);
+}
+.field input,
+.field textarea {
     width: 100%;
     min-width: 0;
     background: var(--color-bg);
@@ -33,18 +65,72 @@
     color: var(--color-text);
     font: 400 16px/24px var(--font-family);
 }
-.field input { height: 42px; }
-.bioBox { position: relative; }
-.field textarea { display: block; min-height: 62px; resize: vertical; padding-bottom: 26px; }
-.counter { position: absolute; right: 12px; bottom: 6px; color: var(--color-muted); font: 400 12px/16px var(--font-family); pointer-events: none; }
-.error { color: var(--color-danger); margin: 0; }
-.save { margin-top: 20px; width: min(268px, 100%); min-height: 32px; padding: 6px 16px; }
-.save:disabled { cursor: wait; opacity: .6; }
+.field input {
+    height: 42px;
+}
+.bioBox {
+    position: relative;
+}
+.field textarea {
+    display: block;
+    min-height: 62px;
+    resize: vertical;
+    padding-bottom: 26px;
+}
+.counter {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    color: var(--color-muted);
+    font: 400 12px/16px var(--font-family);
+    pointer-events: none;
+}
+.error {
+    color: var(--color-danger);
+    margin: 0;
+}
+.save {
+    margin-top: 20px;
+    width: min(268px, 100%);
+    min-height: 32px;
+    padding: 6px 16px;
+}
+.save:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
 @media (max-width: 767px) {
-    .root { gap: 20px; }
-    .photoRow { gap: 12px; padding: 12px; }
-    .newPhoto { padding: 8px 10px; }
-    .save { width: 100%; min-height: 40px; margin-top: 8px; }
+    .root {
+        gap: 20px;
+    }
+    .photoRow {
+        gap: 12px;
+        padding: 12px;
+    }
+    .newPhoto {
+        padding: 8px 10px;
+    }
+    .save {
+        width: 100%;
+        min-height: 40px;
+        margin-top: 8px;
+    }
 }
 
-@media (max-width: 767px) { .photoRow { flex-wrap: wrap; } .photoText { flex: 1 1 110px; } .newPhoto { min-height: 44px; } .field input { height: 44px; } .save { min-height: 44px; } }
+@media (max-width: 767px) {
+    .photoRow {
+        flex-wrap: wrap;
+    }
+    .photoText {
+        flex: 1 1 110px;
+    }
+    .newPhoto {
+        min-height: 44px;
+    }
+    .field input {
+        height: 44px;
+    }
+    .save {
+        min-height: 44px;
+    }
+}

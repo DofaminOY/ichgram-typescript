@@ -1,4 +1,3 @@
-
 import { Link, Navigate } from "react-router";
 import { LoginForm } from "../components/auth/LoginForm";
 import { useAuth } from "../hooks/useAuth";

@@ -77,7 +77,12 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                 ) : (
                     <span className={styles.author}>Deleted user</span>
                 )}
-                {(!editing || !canEdit) && <> <span className={styles.text}>{comment.text}</span></>}
+                {(!editing || !canEdit) && (
+                    <>
+                        {" "}
+                        <span className={styles.text}>{comment.text}</span>
+                    </>
+                )}
             </div>
             {editing && canEdit && (
                 <form className={styles.editForm} onSubmit={saveEditing}>
@@ -94,11 +99,18 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                         rows={2}
                     />
                     <div className={styles.editActions}>
-                        <span className={styles.counter}>{length} / {MAX_COMMENT_LENGTH}</span>
+                        <span className={styles.counter}>
+                            {length} / {MAX_COMMENT_LENGTH}
+                        </span>
                         <button type="submit" className={styles.linkButton} disabled={!canSave}>
                             {busy ? "Saving..." : "Save"}
                         </button>
-                        <button type="button" className={styles.linkButton} onClick={cancelEditing} disabled={busy}>
+                        <button
+                            type="button"
+                            className={styles.linkButton}
+                            onClick={cancelEditing}
+                            disabled={busy}
+                        >
                             Cancel
                         </button>
                     </div>
@@ -106,13 +118,22 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
             )}
             <div className={styles.meta}>
                 {createdTime && (
-                    <time dateTime={comment.createdAt} title={exactCreated} aria-label={`Posted ${exactCreated}`}>
+                    <time
+                        dateTime={comment.createdAt}
+                        title={exactCreated}
+                        aria-label={`Posted ${exactCreated}`}
+                    >
                         {createdTime}
                     </time>
                 )}
                 {editedTime && (
                     <span className={styles.edited}>
-                        · Edited <time dateTime={comment.editedAt} title={exactEdited} aria-label={`Edited ${exactEdited}`}>
+                        · Edited{" "}
+                        <time
+                            dateTime={comment.editedAt}
+                            title={exactEdited}
+                            aria-label={`Edited ${exactEdited}`}
+                        >
                             {editedTime}
                         </time>
                     </span>
@@ -120,31 +141,57 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                 {isOwner && !(editing && canEdit) && (
                     <span className={styles.controls}>
                         {canEdit && (
-                            <button type="button" className={styles.linkButton} onClick={startEditing} disabled={busy}>
+                            <button
+                                type="button"
+                                className={styles.linkButton}
+                                onClick={startEditing}
+                                disabled={busy}
+                            >
                                 Edit
                             </button>
                         )}
-                        <button type="button" className={styles.deleteButton} onClick={removeComment} disabled={busy}>
+                        <button
+                            type="button"
+                            className={styles.deleteButton}
+                            onClick={removeComment}
+                            disabled={busy}
+                        >
                             {busy ? "Deleting..." : "Delete"}
                         </button>
                     </span>
                 )}
             </div>
-            {actionError && <p className={styles.feedback} role="alert">{actionError}</p>}
+            {actionError && (
+                <p className={styles.feedback} role="alert">
+                    {actionError}
+                </p>
+            )}
         </li>
     );
 }
 
 /** Обновляет время и доступность Edit без перезагрузки комментариев. */
 export function CommentList({
-    comments, currentUserId, loading, loadingMore, hasMore, error,
-    onLoadMore, onRetry, onEdit, onDelete,
+    comments,
+    currentUserId,
+    loading,
+    loadingMore,
+    hasMore,
+    error,
+    onLoadMore,
+    onRetry,
+    onEdit,
+    onDelete,
 }) {
     const now = useNow(1000);
 
     return (
         <div className={styles.root}>
-            {loading && <p className={styles.status} role="status">Loading comments...</p>}
+            {loading && (
+                <p className={styles.status} role="status">
+                    Loading comments...
+                </p>
+            )}
             {!loading && comments.length === 0 && !error && (
                 <p className={styles.status}>No comments yet. Be the first!</p>
             )}
@@ -171,7 +218,12 @@ export function CommentList({
                 </div>
             )}
             {!loading && hasMore && !error && (
-                <button type="button" className={styles.linkButton} onClick={onLoadMore} disabled={loadingMore}>
+                <button
+                    type="button"
+                    className={styles.linkButton}
+                    onClick={onLoadMore}
+                    disabled={loadingMore}
+                >
                     {loadingMore ? "Loading..." : "Load more comments"}
                 </button>
             )}

@@ -18,7 +18,9 @@ export function formatRelativeTime(value, now = Date.now()) {
 
     // Старые публикации показываем календарной датой, как в Instagram.
     return new Intl.DateTimeFormat("en-US", {
-        month: "short", day: "numeric", year: "numeric",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
     }).format(timestamp);
 }
 
@@ -28,7 +30,11 @@ export function formatExactDateTime(value) {
     const timestamp = new Date(value).getTime();
     if (!Number.isFinite(timestamp)) return "";
     return new Intl.DateTimeFormat("en-US", {
-        day: "numeric", month: "long", year: "numeric",
-        hour: "2-digit", minute: "2-digit", hour12: false,
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
     }).format(timestamp);
 }

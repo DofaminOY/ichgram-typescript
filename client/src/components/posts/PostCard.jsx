@@ -51,16 +51,24 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
     useEffect(() => {
         if (!detail || !token) return undefined;
         let active = true;
-        commentsApi.getComments(post.id, 1, COMMENTS_PAGE_SIZE, token).then((result) => {
-            if (!active) return;
-            setComments(sortComments(result.comments));
-            setCommentsPage(1);
-            setCommentsHasMore(result.comments.length === COMMENTS_PAGE_SIZE);
-            setCommentsError("");
-        }).catch((cause) => {
-            if (active) setCommentsError(cause.message || "Could not load comments.");
-        }).finally(() => { if (active) setCommentsLoading(false); });
-        return () => { active = false; };
+        commentsApi
+            .getComments(post.id, 1, COMMENTS_PAGE_SIZE, token)
+            .then((result) => {
+                if (!active) return;
+                setComments(sortComments(result.comments));
+                setCommentsPage(1);
+                setCommentsHasMore(result.comments.length === COMMENTS_PAGE_SIZE);
+                setCommentsError("");
+            })
+            .catch((cause) => {
+                if (active) setCommentsError(cause.message || "Could not load comments.");
+            })
+            .finally(() => {
+                if (active) setCommentsLoading(false);
+            });
+        return () => {
+            active = false;
+        };
     }, [detail, post.id, token]);
 
     /** Получает подтверждённые сервером состояние и количество лайков. */
@@ -91,7 +99,10 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
             setComments((current) => {
                 const initial = page === 1 ? [] : current;
                 const known = new Set(initial.map((item) => item.id));
-                return sortComments([...initial, ...result.comments.filter((item) => !known.has(item.id))]);
+                return sortComments([
+                    ...initial,
+                    ...result.comments.filter((item) => !known.has(item.id)),
+                ]);
             });
             setCommentsPage(page);
             setCommentsHasMore(result.comments.length === COMMENTS_PAGE_SIZE);
@@ -118,9 +129,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         setSubmitError("");
         try {
             const result = await commentsApi.createComment(post.id, text, token);
-            setComments((current) => current.some((item) => item.id === result.comment.id)
-                ? current
-                : sortComments([...current, result.comment]));
+            setComments((current) =>
+                current.some((item) => item.id === result.comment.id)
+                    ? current
+                    : sortComments([...current, result.comment]),
+            );
             onPostUpdate(post.id, (current) => ({ commentsCount: current.commentsCount + 1 }));
             return true;
         } catch (cause) {
@@ -134,14 +147,18 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
     /** Обновляет только свой комментарий после подтверждения сервером. */
     async function editComment(commentId, text) {
         const result = await commentsApi.editComment(post.id, commentId, text, token);
-        setComments((current) => current.map((item) => item.id === commentId ? result.comment : item));
+        setComments((current) =>
+            current.map((item) => (item.id === commentId ? result.comment : item)),
+        );
     }
 
     /** Удаляет свой комментарий и синхронно обновляет счётчик поста. */
     async function deleteComment(commentId) {
         await commentsApi.deleteComment(post.id, commentId, token);
         setComments((current) => current.filter((item) => item.id !== commentId));
-        onPostUpdate(post.id, (current) => ({ commentsCount: Math.max(0, current.commentsCount - 1) }));
+        onPostUpdate(post.id, (current) => ({
+            commentsCount: Math.max(0, current.commentsCount - 1),
+        }));
     }
 
     /** Удаляет пост через существующий защищённый серверный маршрут. */
@@ -164,13 +181,13 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
             <header className={styles.header}>
                 <div className={styles.headerLeft}>
                     <Link className={styles.author} to={`/profile/${author.id}`}>
-                    {author.profileImage ? (
-                        <img className={styles.avatar} src={author.profileImage} alt="" />
-                    ) : (
-                        <span className={styles.avatarFallback} aria-hidden="true">
-                            {author.username.charAt(0).toUpperCase()}
-                        </span>
-                    )}
+                        {author.profileImage ? (
+                            <img className={styles.avatar} src={author.profileImage} alt="" />
+                        ) : (
+                            <span className={styles.avatarFallback} aria-hidden="true">
+                                {author.username.charAt(0).toUpperCase()}
+                            </span>
+                        )}
                         <span>@{author.username}</span>
                     </Link>
                     {publishedAt && (
@@ -190,7 +207,10 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                         type="button"
                         aria-label={isOwner ? "Actions for my post" : "Post actions"}
                         title="Post actions"
-                        onClick={() => { setDeleteError(""); setPostActionsOpen(true); }}
+                        onClick={() => {
+                            setDeleteError("");
+                            setPostActionsOpen(true);
+                        }}
                     >
                         <Icon name="more" />
                     </button>
@@ -200,16 +220,26 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
             {/* В ленте открываем полную фотографию по постоянному адресу публикации. */}
             {detail ? (
                 <div className={styles.media}>
-                    <img className={styles.photo} src={post.image}
+                    <img
+                        className={styles.photo}
+                        src={post.image}
                         alt={post.caption?.trim() || `Post by @${author.username}`}
-                        decoding="async" />
+                        decoding="async"
+                    />
                 </div>
             ) : (
-                <Link className={`${styles.media} ${styles.mediaLink}`} to={`/posts/${post.id}`}
-                    aria-label={`Open full photo by @${author.username}`}>
-                    <img className={styles.photo} src={post.image}
+                <Link
+                    className={`${styles.media} ${styles.mediaLink}`}
+                    to={`/posts/${post.id}`}
+                    aria-label={`Open full photo by @${author.username}`}
+                >
+                    <img
+                        className={styles.photo}
+                        src={post.image}
                         alt={post.caption?.trim() || `Post by @${author.username}`}
-                        loading="lazy" decoding="async" />
+                        loading="lazy"
+                        decoding="async"
+                    />
                 </Link>
             )}
 
@@ -229,43 +259,85 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                     <button
                         className={styles.action}
                         type="button"
-                        onClick={detail ? () => document.getElementById(`post-comments-${post.id}`)?.querySelector("textarea")?.focus() : toggleComments}
+                        onClick={
+                            detail
+                                ? () =>
+                                      document
+                                          .getElementById(`post-comments-${post.id}`)
+                                          ?.querySelector("textarea")
+                                          ?.focus()
+                                : toggleComments
+                        }
                         aria-expanded={commentsOpen}
                         aria-controls={`post-comments-${post.id}`}
-                        aria-label={detail ? "Add comment" : commentsOpen ? "Hide comments" : "View comments"}
+                        aria-label={
+                            detail
+                                ? "Add comment"
+                                : commentsOpen
+                                  ? "Hide comments"
+                                  : "View comments"
+                        }
                     >
                         <Icon name="comment" />
                         <span className={styles.actionText}>Comments</span>
                     </button>
                 </div>
-                {likeError && <p className={styles.error} role="alert">{likeError}</p>}
+                {likeError && (
+                    <p className={styles.error} role="alert">
+                        {likeError}
+                    </p>
+                )}
                 <p className={styles.counts}>
-                    <span>{post.likesCount} {post.likesCount === 1 ? "like" : "likes"}</span>
-                    <span>{post.commentsCount} {post.commentsCount === 1 ? "comment" : "comments"}</span>
+                    <span>
+                        {post.likesCount} {post.likesCount === 1 ? "like" : "likes"}
+                    </span>
+                    <span>
+                        {post.commentsCount} {post.commentsCount === 1 ? "comment" : "comments"}
+                    </span>
                 </p>
                 {post.caption && (
                     <p className={styles.caption}>
                         <Link to={`/profile/${author.id}`} className={styles.captionAuthor}>
                             {author.username}
-                        </Link>{" "}{post.caption}
+                        </Link>{" "}
+                        {post.caption}
                     </p>
                 )}
                 {commentsOpen && (
-                    <section id={`post-comments-${post.id}`} className={styles.comments} aria-label="Post comments">
-                        <div className={styles.commentList}><CommentList
-                            comments={comments}
-                            currentUserId={user?.id}
-                            onEdit={editComment}
-                            onDelete={deleteComment}
-                            loading={commentsLoading && commentsPage === 0}
-                            loadingMore={commentsLoading && commentsPage > 0}
-                            hasMore={commentsHasMore}
-                            error={commentsError}
-                            onLoadMore={() => loadComments(commentsPage + 1)}
-                            onRetry={() => loadComments(commentsPage + 1)}
-                        /></div>
-                        <div className={styles.commentComposer}><CommentForm onSubmit={submitComment} disabled={sendingComment || (commentsLoading && commentsPage === 0) || !token} />
-                        {submitError && <p className={styles.error} role="alert">{submitError}</p>}</div>
+                    <section
+                        id={`post-comments-${post.id}`}
+                        className={styles.comments}
+                        aria-label="Post comments"
+                    >
+                        <div className={styles.commentList}>
+                            <CommentList
+                                comments={comments}
+                                currentUserId={user?.id}
+                                onEdit={editComment}
+                                onDelete={deleteComment}
+                                loading={commentsLoading && commentsPage === 0}
+                                loadingMore={commentsLoading && commentsPage > 0}
+                                hasMore={commentsHasMore}
+                                error={commentsError}
+                                onLoadMore={() => loadComments(commentsPage + 1)}
+                                onRetry={() => loadComments(commentsPage + 1)}
+                            />
+                        </div>
+                        <div className={styles.commentComposer}>
+                            <CommentForm
+                                onSubmit={submitComment}
+                                disabled={
+                                    sendingComment ||
+                                    (commentsLoading && commentsPage === 0) ||
+                                    !token
+                                }
+                            />
+                            {submitError && (
+                                <p className={styles.error} role="alert">
+                                    {submitError}
+                                </p>
+                            )}
+                        </div>
                     </section>
                 )}
             </div>
@@ -273,20 +345,44 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                 <PostActionsDialog
                     postId={post.id}
                     isOwner={isOwner}
-                    onEdit={() => { setPostActionsOpen(false); setEditingPost(true); }}
-                    onClose={() => { if (!deletingPost) setPostActionsOpen(false); }}
+                    onEdit={() => {
+                        setPostActionsOpen(false);
+                        setEditingPost(true);
+                    }}
+                    onClose={() => {
+                        if (!deletingPost) setPostActionsOpen(false);
+                    }}
                     onNavigate={onNavigate}
                     onDelete={deleteOwnPost}
                     pending={deletingPost}
                     error={deleteError}
                 />
             )}
-            {editingPost && isOwner && <div className={styles.editorOverlay} data-post-child="true">
-                <button type="button" className={styles.editorBackdrop} aria-label="Close editor backdrop" onClick={() => setEditingPost(false)} />
-                <section className={styles.editorDialog} role="dialog" aria-modal="true" aria-label="Edit post">
-                    <PostEditorDialog post={post} onClose={() => setEditingPost(false)} onCreated={(updated) => { onPostUpdate(post.id, updated); setEditingPost(false); }} />
-                </section>
-            </div>}
+            {editingPost && isOwner && (
+                <div className={styles.editorOverlay} data-post-child="true">
+                    <button
+                        type="button"
+                        className={styles.editorBackdrop}
+                        aria-label="Close editor backdrop"
+                        onClick={() => setEditingPost(false)}
+                    />
+                    <section
+                        className={styles.editorDialog}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Edit post"
+                    >
+                        <PostEditorDialog
+                            post={post}
+                            onClose={() => setEditingPost(false)}
+                            onCreated={(updated) => {
+                                onPostUpdate(post.id, updated);
+                                setEditingPost(false);
+                            }}
+                        />
+                    </section>
+                </div>
+            )}
         </article>
     );
 }

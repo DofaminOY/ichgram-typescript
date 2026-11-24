@@ -85,7 +85,10 @@ async function serializePosts(posts: PopulatedPost[], viewerId: string | null) {
             { $group: { _id: "$post", count: { $sum: 1 } } },
         ]),
         viewerId
-            ? likeModel.find({ user: viewerId, post: { $in: ids } }).select("post").lean()
+            ? likeModel
+                  .find({ user: viewerId, post: { $in: ids } })
+                  .select("post")
+                  .lean()
             : Promise.resolve([]),
     ]);
 
@@ -114,20 +117,28 @@ function rejectBadId(postId: unknown, res: Parameters<RequestHandler>[1]): postI
 export const listPosts: RequestHandler = async (req, res) => {
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
     const { page, limit } = pagination;
     const [total, posts] = await Promise.all([
         postModel.countDocuments(),
-        postModel.find().sort({ createdAt: -1, _id: -1 })
-            .skip((page - 1) * limit).limit(limit)
-            .populate("author", "username fullName profileImage").lean(),
+        postModel
+            .find()
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("author", "username fullName profileImage")
+            .lean(),
     ]);
 
     res.status(200).json({
-        data: { posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)) },
+        data: {
+            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)),
+        },
         meta: { page, limit, total, hasMore: page * limit < total },
     });
 };
@@ -142,29 +153,35 @@ export const explorePosts: RequestHandler = async (req, res) => {
 
     const rawExclude = req.query.exclude;
     if (rawExclude !== undefined && typeof rawExclude !== "string") {
-        res.status(400).json({ error: { code: "INVALID_EXCLUDE", message: "Invalid excluded IDs" } });
+        res.status(400).json({
+            error: { code: "INVALID_EXCLUDE", message: "Invalid excluded IDs" },
+        });
         return;
     }
 
     const excluded = rawExclude ? rawExclude.split(",") : [];
     if (excluded.length > 100 || excluded.some((id) => !isValidId(id))) {
-        res.status(400).json({ error: { code: "INVALID_EXCLUDE", message: "Invalid excluded IDs" } });
+        res.status(400).json({
+            error: { code: "INVALID_EXCLUDE", message: "Invalid excluded IDs" },
+        });
         return;
     }
 
-    const filter = excluded.length > 0
-        ? { _id: { $nin: excluded.map((id) => new Types.ObjectId(id)) } }
-        : {};
+    const filter =
+        excluded.length > 0 ? { _id: { $nin: excluded.map((id) => new Types.ObjectId(id)) } } : {};
     const [total, sampled] = await Promise.all([
         postModel.countDocuments(filter),
         postModel.aggregate([{ $match: filter }, { $sample: { size: pagination.limit } }]),
     ]);
     const posts = await postModel.populate(sampled, {
-        path: "author", select: "username fullName profileImage",
+        path: "author",
+        select: "username fullName profileImage",
     });
 
     res.status(200).json({
-        data: { posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)) },
+        data: {
+            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)),
+        },
         meta: { limit: pagination.limit, total, hasMore: total > posts.length },
     });
 };
@@ -173,32 +190,45 @@ export const explorePosts: RequestHandler = async (req, res) => {
 export const createPost: RequestHandler = async (req, res) => {
     const userId = currentUserId(res);
     if (!userId || !isValidId(userId)) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Authorization is required" },
+        });
         return;
     }
 
     const validation = validatePostInput(req.body ?? {});
     if (!validation.valid) {
         res.status(400).json({
-            error: { code: "VALIDATION_ERROR", message: "Invalid post data", fields: validation.fields },
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid post data",
+                fields: validation.fields,
+            },
         });
         return;
     }
     if (!req.file) {
-        res.status(400).json({ error: { code: "IMAGE_REQUIRED", message: "Post image is required" } });
+        res.status(400).json({
+            error: { code: "IMAGE_REQUIRED", message: "Post image is required" },
+        });
         return;
     }
 
     const image = imageToDataUrl(req.file.buffer, req.file.mimetype);
     if (!image) {
         res.status(415).json({
-            error: { code: "UNSUPPORTED_IMAGE_TYPE", message: "Only JPEG, PNG and WebP images are supported" },
+            error: {
+                code: "UNSUPPORTED_IMAGE_TYPE",
+                message: "Only JPEG, PNG and WebP images are supported",
+            },
         });
         return;
     }
 
-    if (!await userModel.exists({ _id: userId })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Account no longer exists" } });
+    if (!(await userModel.exists({ _id: userId }))) {
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Account no longer exists" },
+        });
         return;
     }
 
@@ -207,8 +237,10 @@ export const createPost: RequestHandler = async (req, res) => {
         caption: validation.data.caption ?? "",
         image,
     });
-    const post = await postModel.findById(created._id)
-        .populate("author", "username fullName profileImage").lean();
+    const post = await postModel
+        .findById(created._id)
+        .populate("author", "username fullName profileImage")
+        .lean();
 
     res.status(201).json({
         data: {
@@ -221,15 +253,19 @@ export const createPost: RequestHandler = async (req, res) => {
 export const getPost: RequestHandler = async (req, res) => {
     if (!rejectBadId(req.params.postId, res)) return;
 
-    const post = await postModel.findById(req.params.postId)
-        .populate("author", "username fullName profileImage").lean();
+    const post = await postModel
+        .findById(req.params.postId)
+        .populate("author", "username fullName profileImage")
+        .lean();
     if (!post) {
         res.status(404).json({ error: { code: "POST_NOT_FOUND", message: "Post not found" } });
         return;
     }
 
     res.status(200).json({
-        data: { post: (await serializePosts([post as unknown as PopulatedPost], currentUserId(res)))[0] },
+        data: {
+            post: (await serializePosts([post as unknown as PopulatedPost], currentUserId(res)))[0],
+        },
     });
 };
 
@@ -245,14 +281,20 @@ export const editPost: RequestHandler = async (req, res) => {
 
     const userId = currentUserId(res);
     if (!userId || post.author.toString() !== userId) {
-        res.status(403).json({ error: { code: "FORBIDDEN", message: "Only the author can edit this post" } });
+        res.status(403).json({
+            error: { code: "FORBIDDEN", message: "Only the author can edit this post" },
+        });
         return;
     }
 
     const validation = validatePostInput(req.body ?? {}, !req.file);
     if (!validation.valid) {
         res.status(400).json({
-            error: { code: "VALIDATION_ERROR", message: "Invalid post data", fields: validation.fields },
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid post data",
+                fields: validation.fields,
+            },
         });
         return;
     }
@@ -261,7 +303,10 @@ export const editPost: RequestHandler = async (req, res) => {
         const image = imageToDataUrl(req.file.buffer, req.file.mimetype);
         if (!image) {
             res.status(415).json({
-                error: { code: "UNSUPPORTED_IMAGE_TYPE", message: "Only JPEG, PNG and WebP images are supported" },
+                error: {
+                    code: "UNSUPPORTED_IMAGE_TYPE",
+                    message: "Only JPEG, PNG and WebP images are supported",
+                },
             });
             return;
         }
@@ -270,8 +315,10 @@ export const editPost: RequestHandler = async (req, res) => {
 
     if (validation.data.caption !== undefined) post.caption = validation.data.caption;
     await post.save();
-    const updated = await postModel.findById(post._id)
-        .populate("author", "username fullName profileImage").lean();
+    const updated = await postModel
+        .findById(post._id)
+        .populate("author", "username fullName profileImage")
+        .lean();
 
     res.status(200).json({
         data: { post: (await serializePosts([updated as unknown as PopulatedPost], userId))[0] },
@@ -290,7 +337,9 @@ export const deletePost: RequestHandler = async (req, res) => {
 
     const userId = currentUserId(res);
     if (!userId || post.author.toString() !== userId) {
-        res.status(403).json({ error: { code: "FORBIDDEN", message: "Only the author can delete this post" } });
+        res.status(403).json({
+            error: { code: "FORBIDDEN", message: "Only the author can delete this post" },
+        });
         return;
     }
 
@@ -314,11 +363,13 @@ export const listUserPosts: RequestHandler = async (req, res) => {
 
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
-    if (!await userModel.exists({ _id: userId })) {
+    if (!(await userModel.exists({ _id: userId }))) {
         res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "User not found" } });
         return;
     }
@@ -327,13 +378,19 @@ export const listUserPosts: RequestHandler = async (req, res) => {
     const filter = { author: userId };
     const [total, posts] = await Promise.all([
         postModel.countDocuments(filter),
-        postModel.find(filter).sort({ createdAt: -1, _id: -1 })
-            .skip((page - 1) * limit).limit(limit)
-            .populate("author", "username fullName profileImage").lean(),
+        postModel
+            .find(filter)
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("author", "username fullName profileImage")
+            .lean(),
     ]);
 
     res.status(200).json({
-        data: { posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)) },
+        data: {
+            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)),
+        },
         meta: { page, limit, total, hasMore: page * limit < total },
     });
 };

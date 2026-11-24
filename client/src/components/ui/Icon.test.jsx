@@ -14,7 +14,10 @@ describe("Icon: a single vector standard", () => {
     });
     it("supports active/filled states and custom sizes", () => {
         const { container } = render(<Icon name="post-heart-filled" size={20} />);
-        expect(container.querySelector('[data-icon="post-heart-filled"]')
-            .style.getPropertyValue("--icon-size")).toBe("20px");
+        expect(
+            container
+                .querySelector('[data-icon="post-heart-filled"]')
+                .style.getPropertyValue("--icon-size"),
+        ).toBe("20px");
     });
 });

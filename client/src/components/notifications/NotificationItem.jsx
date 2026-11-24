@@ -17,21 +17,42 @@ export function NotificationItem({ item, now, onOpen, pending = false }) {
     const username = actor?.username || "Deleted user";
     return (
         <li className={`${styles.root} ${item.isRead ? "" : styles.unread}`}>
-            <button className={styles.avatar} type="button" disabled={pending || !actorPath}
-                aria-label={`Open profile of ${username}`} onClick={() => onOpen(item, actorPath)}>
+            <button
+                className={styles.avatar}
+                type="button"
+                disabled={pending || !actorPath}
+                aria-label={`Open profile of ${username}`}
+                onClick={() => onOpen(item, actorPath)}
+            >
                 <Avatar src={actor?.profileImage} username={username} size={40} decorative />
             </button>
-            <button className={styles.text} type="button" disabled={pending} onClick={() => onOpen(item, target)}>
-                <strong>{username}</strong>{" "}{actions[item.type] || "interacted with your account."}{" "}
-                <time className={styles.time} dateTime={item.createdAt} title={formatExactDateTime(item.createdAt)}>
+            <button
+                className={styles.text}
+                type="button"
+                disabled={pending}
+                onClick={() => onOpen(item, target)}
+            >
+                <strong>{username}</strong> {actions[item.type] || "interacted with your account."}{" "}
+                <time
+                    className={styles.time}
+                    dateTime={item.createdAt}
+                    title={formatExactDateTime(item.createdAt)}
+                >
                     {formatRelativeTime(item.createdAt, now)}
                 </time>
                 {!item.isRead && <span className={styles.srOnly}> Unread</span>}
             </button>
-            {item.postImage && postPath && <button type="button" className={styles.preview} disabled={pending}
-                aria-label="Open related post" onClick={() => onOpen(item, postPath)}>
-                <img src={item.postImage} alt="" loading="lazy" decoding="async" />
-            </button>}
+            {item.postImage && postPath && (
+                <button
+                    type="button"
+                    className={styles.preview}
+                    disabled={pending}
+                    aria-label="Open related post"
+                    onClick={() => onOpen(item, postPath)}
+                >
+                    <img src={item.postImage} alt="" loading="lazy" decoding="async" />
+                </button>
+            )}
         </li>
     );
 }

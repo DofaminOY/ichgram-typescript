@@ -4,8 +4,7 @@ export interface CommentInput {
 }
 
 type ValidationResult =
-    | { valid: true; data: CommentInput }
-    | { valid: false; fields: Record<string, string> };
+    { valid: true; data: CommentInput } | { valid: false; fields: Record<string, string> };
 
 /** Ограничивает комментарий 1–1000 символами и запрещает лишние поля. */
 export function validateCommentInput(body: unknown): ValidationResult {

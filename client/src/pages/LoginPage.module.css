@@ -45,13 +45,21 @@
     font-weight: 600;
     text-decoration: none;
 }
-.signupBox a:hover { text-decoration: underline; }
+.signupBox a:hover {
+    text-decoration: underline;
+}
 @media (max-width: 767px) {
     .page {
         display: block;
         width: min(100%, 350px);
     }
-    .phones { display: none; }
-    .column { padding-top: 0; }
-    .signupBox { min-height: 63px; }
+    .phones {
+        display: none;
+    }
+    .column {
+        padding-top: 0;
+    }
+    .signupBox {
+        min-height: 63px;
+    }
 }

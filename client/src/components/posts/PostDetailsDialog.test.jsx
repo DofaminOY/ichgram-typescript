@@ -5,8 +5,12 @@ vi.mock("./PostCard", () => ({
     PostCard: ({ post, onPostUpdate, onPostDelete }) => (
         <div>
             <span>{post.id}</span>
-            <button type="button" onClick={() => onPostUpdate(post.id, { isLiked: true })}>Like</button>
-            <button type="button" onClick={() => onPostDelete(post.id)}>Delete</button>
+            <button type="button" onClick={() => onPostUpdate(post.id, { isLiked: true })}>
+                Like
+            </button>
+            <button type="button" onClick={() => onPostDelete(post.id)}>
+                Delete
+            </button>
         </div>
     ),
 }));
@@ -24,7 +28,15 @@ describe("PostDetailsDialog", () => {
     it("passes updates to PostCard and closes on Escape", () => {
         const onClose = vi.fn();
         const onPostUpdate = vi.fn();
-        render(<PostDetailsDialog post={post} open onClose={onClose} onPostUpdate={onPostUpdate} onPostDelete={vi.fn()} />);
+        render(
+            <PostDetailsDialog
+                post={post}
+                open
+                onClose={onClose}
+                onPostUpdate={onPostUpdate}
+                onPostDelete={vi.fn()}
+            />,
+        );
         fireEvent.click(screen.getByRole("button", { name: "Like" }));
         expect(onPostUpdate).toHaveBeenCalledWith("post-a", { isLiked: true });
         fireEvent.keyDown(document, { key: "Escape" });
@@ -34,7 +46,15 @@ describe("PostDetailsDialog", () => {
     it("closes after PostCard confirms a deletion", () => {
         const onClose = vi.fn();
         const onPostDelete = vi.fn();
-        render(<PostDetailsDialog post={post} open onClose={onClose} onPostUpdate={vi.fn()} onPostDelete={onPostDelete} />);
+        render(
+            <PostDetailsDialog
+                post={post}
+                open
+                onClose={onClose}
+                onPostUpdate={vi.fn()}
+                onPostDelete={onPostDelete}
+            />,
+        );
         fireEvent.click(screen.getByRole("button", { name: "Delete" }));
         expect(onPostDelete).toHaveBeenCalledWith("post-a");
         expect(onClose).toHaveBeenCalledTimes(1);

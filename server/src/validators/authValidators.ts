@@ -1,4 +1,3 @@
-
 /** Данные регистрации после проверки и нормализации. */
 export interface RegisterData {
     email: string;
@@ -8,8 +7,7 @@ export interface RegisterData {
 }
 
 type ValidationResult =
-    | { valid: true; data: RegisterData }
-    | { valid: false; fields: Record<string, string> };
+    { valid: true; data: RegisterData } | { valid: false; fields: Record<string, string> };
 
 /** Проверяет поля регистрации, не меняя пароль и не доверяя типам из req.body. */
 export function validateRegistrationData(body: unknown): ValidationResult {
@@ -53,8 +51,7 @@ export interface LoginData {
 }
 
 type LoginValidationResult =
-    | { valid: true; data: LoginData }
-    | { valid: false; fields: Record<string, string> };
+    { valid: true; data: LoginData } | { valid: false; fields: Record<string, string> };
 
 /** Проверяет форму входа: нормализует идентификатор, но не меняет пароль. */
 export function validateLoginData(body: unknown): LoginValidationResult {
@@ -64,9 +61,7 @@ export function validateLoginData(body: unknown): LoginValidationResult {
             : {};
 
     const identifier =
-        typeof input.identifier === "string"
-            ? input.identifier.trim().toLowerCase()
-            : "";
+        typeof input.identifier === "string" ? input.identifier.trim().toLowerCase() : "";
     const password = typeof input.password === "string" ? input.password : "";
     const fields: Record<string, string> = {};
 

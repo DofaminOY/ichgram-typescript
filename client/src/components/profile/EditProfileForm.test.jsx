@@ -3,8 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { EditProfileForm } from "./EditProfileForm";
 
 const profile = {
-    id: "507f1f77bcf86cd799439011", username: "owner", fullName: "Owner Name",
-    website: null, bio: "", profileImage: null,
+    id: "507f1f77bcf86cd799439011",
+    username: "owner",
+    fullName: "Owner Name",
+    website: null,
+    bio: "",
+    profileImage: null,
 };
 
 describe("EditProfileForm", () => {
@@ -13,13 +17,20 @@ describe("EditProfileForm", () => {
         render(<EditProfileForm profile={profile} onSave={save} />);
         fireEvent.change(screen.getByLabelText("About"), { target: { value: "New biography" } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
-        expect(save).toHaveBeenCalledWith({ username: "owner", website: "", bio: "New biography", image: null });
+        expect(save).toHaveBeenCalledWith({
+            username: "owner",
+            website: "",
+            bio: "New biography",
+            image: null,
+        });
     });
 
     it("rejects an invalid website before calling the API", () => {
         const save = vi.fn();
         render(<EditProfileForm profile={profile} onSave={save} />);
-        fireEvent.change(screen.getByLabelText("Website"), { target: { value: "javascript:alert(1)" } });
+        fireEvent.change(screen.getByLabelText("Website"), {
+            target: { value: "javascript:alert(1)" },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(screen.getByRole("alert").textContent).toContain("Website must start");
         expect(save).not.toHaveBeenCalled();

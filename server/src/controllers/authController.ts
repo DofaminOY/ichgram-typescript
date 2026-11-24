@@ -1,7 +1,12 @@
 import bcrypt from "bcrypt";
 import type { RequestHandler, Response } from "express";
 import { loadEnv } from "../config/env.js";
-import { startBrowserSession, refreshBrowserSession, revokeBrowserSession, clearSessionCookie } from "../services/sessionService.js";
+import {
+    startBrowserSession,
+    refreshBrowserSession,
+    revokeBrowserSession,
+    clearSessionCookie,
+} from "../services/sessionService.js";
 import { userModel } from "../models/userModel.js";
 import { serializeUser } from "../utils/serializeUser.js";
 import { validateLoginData, validateRegistrationData } from "../validators/authValidators.js";

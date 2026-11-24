@@ -19,13 +19,19 @@ export function EditProfileForm({ profile, onSave }) {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
 
-    useEffect(() => () => {
-        if (fileData.preview) URL.revokeObjectURL(fileData.preview);
-    }, [fileData.preview]);
+    useEffect(
+        () => () => {
+            if (fileData.preview) URL.revokeObjectURL(fileData.preview);
+        },
+        [fileData.preview],
+    );
 
-    useEffect(() => () => {
-        if (cropSource) URL.revokeObjectURL(cropSource);
-    }, [cropSource]);
+    useEffect(
+        () => () => {
+            if (cropSource) URL.revokeObjectURL(cropSource);
+        },
+        [cropSource],
+    );
 
     /** Проверяет выбранный файл до отправки; сервер сохраняет окончательную проверку. */
     function selectImage(event) {
@@ -84,8 +90,13 @@ export function EditProfileForm({ profile, onSave }) {
         try {
             await onSave({ username, website, bio: fields.bio, image: fileData.file });
         } catch (cause) {
-            setError(cause?.fields?.username || cause?.fields?.website || cause?.fields?.bio
-                || cause.message || "Could not save your profile.");
+            setError(
+                cause?.fields?.username ||
+                    cause?.fields?.website ||
+                    cause?.fields?.bio ||
+                    cause.message ||
+                    "Could not save your profile.",
+            );
         } finally {
             setPending(false);
         }
@@ -94,7 +105,12 @@ export function EditProfileForm({ profile, onSave }) {
     return (
         <form className={styles.root} onSubmit={submit} noValidate>
             <div className={styles.photoRow}>
-                <Avatar src={fileData.preview || profile.profileImage} username={profile.username} size={56} decorative />
+                <Avatar
+                    src={fileData.preview || profile.profileImage}
+                    username={profile.username}
+                    size={56}
+                    decorative
+                />
                 <div className={styles.photoText}>
                     <strong>{fields.username}</strong>
                     <span>{profile.fullName}</span>
@@ -107,7 +123,12 @@ export function EditProfileForm({ profile, onSave }) {
                     onChange={selectImage}
                     aria-label="Choose profile photo"
                 />
-                <button className={styles.newPhoto} type="button" disabled={pending || Boolean(cropSource)} onClick={() => fileInput.current?.click()}>
+                <button
+                    className={styles.newPhoto}
+                    type="button"
+                    disabled={pending || Boolean(cropSource)}
+                    onClick={() => fileInput.current?.click()}
+                >
                     New photo
                 </button>
             </div>
@@ -118,7 +139,9 @@ export function EditProfileForm({ profile, onSave }) {
                     value={fields.username}
                     maxLength={30}
                     autoComplete="username"
-                    onChange={(event) => setFields((current) => ({ ...current, username: event.target.value }))}
+                    onChange={(event) =>
+                        setFields((current) => ({ ...current, username: event.target.value }))
+                    }
                 />
             </label>
             <label className={styles.field} htmlFor="edit-website">
@@ -128,7 +151,9 @@ export function EditProfileForm({ profile, onSave }) {
                     type="url"
                     placeholder="https://example.com"
                     value={fields.website}
-                    onChange={(event) => setFields((current) => ({ ...current, website: event.target.value }))}
+                    onChange={(event) =>
+                        setFields((current) => ({ ...current, website: event.target.value }))
+                    }
                 />
             </label>
             <label className={styles.field} htmlFor="edit-about">
@@ -140,16 +165,29 @@ export function EditProfileForm({ profile, onSave }) {
                         value={fields.bio}
                         rows={3}
                         maxLength={150}
-                        onChange={(event) => setFields((current) => ({ ...current, bio: event.target.value }))}
+                        onChange={(event) =>
+                            setFields((current) => ({ ...current, bio: event.target.value }))
+                        }
                     />
                     <span className={styles.counter}>{Array.from(fields.bio).length} / 150</span>
                 </span>
             </label>
-            {error && <p role="alert" className={styles.error}>{error}</p>}
+            {error && (
+                <p role="alert" className={styles.error}>
+                    {error}
+                </p>
+            )}
             <button className={styles.save} type="submit" disabled={pending || Boolean(cropSource)}>
                 {pending ? "Saving..." : "Save"}
             </button>
-            {cropSource && <AvatarCropDialog key={cropSource} src={cropSource} onCancel={() => setCropSource(null)} onApply={applyCrop} />}
+            {cropSource && (
+                <AvatarCropDialog
+                    key={cropSource}
+                    src={cropSource}
+                    onCancel={() => setCropSource(null)}
+                    onApply={applyCrop}
+                />
+            )}
         </form>
     );
 }

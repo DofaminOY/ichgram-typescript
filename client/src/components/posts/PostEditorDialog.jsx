@@ -94,7 +94,9 @@ export function PostEditorDialog({ onCreated, post = null, onClose }) {
 
         try {
             const payload = { image, caption: values.caption };
-            const result = isEdit ? await postsApi.editPost(post.id, payload, token) : await postsApi.createPost(payload, token);
+            const result = isEdit
+                ? await postsApi.editPost(post.id, payload, token)
+                : await postsApi.createPost(payload, token);
             onCreated(result.post);
         } catch (cause) {
             if (cause instanceof ApiError) {
@@ -117,15 +119,42 @@ export function PostEditorDialog({ onCreated, post = null, onClose }) {
     return (
         <form className={styles.root} onSubmit={handleSubmit(submit)} noValidate>
             <header className={styles.header}>
-                <button type="button" ref={closeRef} className={styles.close} onClick={onClose} disabled={isSubmitting} aria-label="Close editor">×</button>
+                <button
+                    type="button"
+                    ref={closeRef}
+                    className={styles.close}
+                    onClick={onClose}
+                    disabled={isSubmitting}
+                    aria-label="Close editor"
+                >
+                    ×
+                </button>
                 <h2>{isEdit ? "Edit post" : "Create new post"}</h2>
-                <button className={styles.submit} type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving..." : isEdit ? "Done" : "Share"}</button>
+                <button className={styles.submit} type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Saving..." : isEdit ? "Done" : "Share"}
+                </button>
             </header>
-            <PostImageUpload existingImage={post?.image} file={image} onSelect={selectImage} disabled={isSubmitting} error={imageError} />
+            <PostImageUpload
+                existingImage={post?.image}
+                file={image}
+                onSelect={selectImage}
+                disabled={isSubmitting}
+                error={imageError}
+            />
 
             <div className={styles.details}>
-                <div className={styles.author}><Avatar src={user?.profileImage} username={user?.username} size={28} decorative /><strong>{user?.username}</strong></div>
-                <label className={styles.label} htmlFor="create-post-caption">Caption</label>
+                <div className={styles.author}>
+                    <Avatar
+                        src={user?.profileImage}
+                        username={user?.username}
+                        size={28}
+                        decorative
+                    />
+                    <strong>{user?.username}</strong>
+                </div>
+                <label className={styles.label} htmlFor="create-post-caption">
+                    Caption
+                </label>
                 <textarea
                     id="create-post-caption"
                     className={styles.textarea}
@@ -133,23 +162,64 @@ export function PostEditorDialog({ onCreated, post = null, onClose }) {
                     placeholder="Write a caption..."
                     disabled={isSubmitting}
                     aria-invalid={Boolean(errors.caption)}
-                    aria-describedby={errors.caption ? "create-post-caption-error" : "create-post-caption-count"}
+                    aria-describedby={
+                        errors.caption ? "create-post-caption-error" : "create-post-caption-count"
+                    }
                     {...register("caption", {
-                        validate: (value) => Array.from(value).length <= MAX_CAPTION_LENGTH
-                            || "Maximum 2,200 characters.",
+                        validate: (value) =>
+                            Array.from(value).length <= MAX_CAPTION_LENGTH ||
+                            "Maximum 2,200 characters.",
                     })}
                 />
                 <p id="create-post-caption-count" className={styles.count}>
                     {captionLength} / {MAX_CAPTION_LENGTH}
                 </p>
                 <div className={styles.emojiRow}>
-                    <button type="button" className={styles.emojiButton} onClick={() => setEmojiOpen((old) => !old)} aria-label="Add emoji" aria-expanded={emojiOpen} disabled={isSubmitting}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9h.1M15 9h.1" strokeLinecap="round"/></svg>
+                    <button
+                        type="button"
+                        className={styles.emojiButton}
+                        onClick={() => setEmojiOpen((old) => !old)}
+                        aria-label="Add emoji"
+                        aria-expanded={emojiOpen}
+                        disabled={isSubmitting}
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M8 14c2 3 6 3 8 0M9 9h.1M15 9h.1" strokeLinecap="round" />
+                        </svg>
                     </button>
-                    {emojiOpen && <div className={styles.emojis} aria-label="Emoji choices">{["😀", "❤️", "👍", "🎉", "😍", "✨"].map((emoji) => <button key={emoji} type="button" onClick={() => insertEmoji(emoji)}>{emoji}</button>)}</div>}
+                    {emojiOpen && (
+                        <div className={styles.emojis} aria-label="Emoji choices">
+                            {["😀", "❤️", "👍", "🎉", "😍", "✨"].map((emoji) => (
+                                <button
+                                    key={emoji}
+                                    type="button"
+                                    onClick={() => insertEmoji(emoji)}
+                                >
+                                    {emoji}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
-                {errors.caption && <p id="create-post-caption-error" className={styles.error} role="alert">{errors.caption.message}</p>}
-                {serverError && <p className={styles.error} role="alert">{serverError}</p>}
+                {errors.caption && (
+                    <p id="create-post-caption-error" className={styles.error} role="alert">
+                        {errors.caption.message}
+                    </p>
+                )}
+                {serverError && (
+                    <p className={styles.error} role="alert">
+                        {serverError}
+                    </p>
+                )}
             </div>
         </form>
     );

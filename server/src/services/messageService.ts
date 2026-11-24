@@ -45,26 +45,56 @@ export function serializeMessage(record: MessageDocument): PublicMessage {
 }
 
 /** Проверяет текст, получателя и идентификатор доставки. */
-export function validateMessagePayload(input: unknown):
-    { recipientId: string; text: string; clientMessageId: string } | MessageError {
+export function validateMessagePayload(
+    input: unknown,
+): { recipientId: string; text: string; clientMessageId: string } | MessageError {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
-        return { ok: false, status: 400, code: "VALIDATION_ERROR", message: "Message data is required" };
+        return {
+            ok: false,
+            status: 400,
+            code: "VALIDATION_ERROR",
+            message: "Message data is required",
+        };
     }
     const payload = input as Record<string, unknown>;
-    if (Object.keys(payload).some((key) => !["recipientId", "text", "clientMessageId"].includes(key))) {
-        return { ok: false, status: 400, code: "VALIDATION_ERROR", message: "Unexpected message fields" };
+    if (
+        Object.keys(payload).some(
+            (key) => !["recipientId", "text", "clientMessageId"].includes(key),
+        )
+    ) {
+        return {
+            ok: false,
+            status: 400,
+            code: "VALIDATION_ERROR",
+            message: "Unexpected message fields",
+        };
     }
     const recipientId = payload.recipientId;
     const text = payload.text;
     const clientMessageId = payload.clientMessageId;
     if (typeof recipientId !== "string" || !OBJECT_ID.test(recipientId)) {
-        return { ok: false, status: 400, code: "INVALID_RECIPIENT", message: "Invalid recipient ID" };
+        return {
+            ok: false,
+            status: 400,
+            code: "INVALID_RECIPIENT",
+            message: "Invalid recipient ID",
+        };
     }
     if (typeof text !== "string" || !text.trim() || Array.from(text.trim()).length > 2000) {
-        return { ok: false, status: 400, code: "INVALID_MESSAGE", message: "Message must contain 1–2000 characters" };
+        return {
+            ok: false,
+            status: 400,
+            code: "INVALID_MESSAGE",
+            message: "Message must contain 1–2000 characters",
+        };
     }
     if (typeof clientMessageId !== "string" || !CLIENT_ID.test(clientMessageId)) {
-        return { ok: false, status: 400, code: "INVALID_CLIENT_MESSAGE_ID", message: "Invalid message identifier" };
+        return {
+            ok: false,
+            status: 400,
+            code: "INVALID_CLIENT_MESSAGE_ID",
+            message: "Invalid message identifier",
+        };
     }
     return { recipientId, text: text.trim(), clientMessageId };
 }
@@ -75,16 +105,32 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
     if ("ok" in checked) return checked;
     const { recipientId, text, clientMessageId } = checked;
     if (!OBJECT_ID.test(senderId)) {
-        return { ok: false, status: 401, code: "UNAUTHORIZED", message: "Authorization is required" };
+        return {
+            ok: false,
+            status: 401,
+            code: "UNAUTHORIZED",
+            message: "Authorization is required",
+        };
     }
     if (senderId === recipientId) {
-        return { ok: false, status: 400, code: "INVALID_RECIPIENT", message: "You cannot message yourself" };
+        return {
+            ok: false,
+            status: 400,
+            code: "INVALID_RECIPIENT",
+            message: "You cannot message yourself",
+        };
     }
     const [senderExists, recipientExists] = await Promise.all([
-        userModel.exists({ _id: senderId }), userModel.exists({ _id: recipientId }),
+        userModel.exists({ _id: senderId }),
+        userModel.exists({ _id: recipientId }),
     ]);
     if (!senderExists) {
-        return { ok: false, status: 401, code: "UNAUTHORIZED", message: "Account is no longer available" };
+        return {
+            ok: false,
+            status: 401,
+            code: "UNAUTHORIZED",
+            message: "Account is no longer available",
+        };
     }
     if (!recipientExists) {
         return { ok: false, status: 404, code: "USER_NOT_FOUND", message: "Recipient not found" };
@@ -95,7 +141,12 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
         const existing = await messageModel.findOne({ sender: senderId, clientMessageId });
         if (!existing) return null;
         if (existing.recipient.toString() !== recipientId || existing.text !== text) {
-            return { ok: false, status: 409, code: "MESSAGE_ID_CONFLICT", message: "Message identifier is already used" };
+            return {
+                ok: false,
+                status: 409,
+                code: "MESSAGE_ID_CONFLICT",
+                message: "Message identifier is already used",
+            };
         }
         return { ok: true, message: serializeMessage(existing), isNew: false };
     }
@@ -103,7 +154,12 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
     const existing = await getExisting();
     if (existing) return existing;
     try {
-        const created = await messageModel.create({ sender: senderId, recipient: recipientId, text, clientMessageId });
+        const created = await messageModel.create({
+            sender: senderId,
+            recipient: recipientId,
+            text,
+            clientMessageId,
+        });
         return { ok: true, message: serializeMessage(created), isNew: true };
     } catch (error: unknown) {
         // При гонке двух отправок уникальный индекс выбирает одну запись.

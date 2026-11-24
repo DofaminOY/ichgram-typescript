@@ -14,8 +14,18 @@ export function StoryDialog({ label, onClose, children, viewer = false }) {
             if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
         };
     }, []);
-    return createPortal(<dialog ref={dialog} className={`${styles.dialog} ${viewer ? styles.viewerDialog : ""}`} aria-label={label}
-        onCancel={(event) => { event.preventDefault(); onClose(); }}>
-        {children}
-    </dialog>, document.body);
+    return createPortal(
+        <dialog
+            ref={dialog}
+            className={`${styles.dialog} ${viewer ? styles.viewerDialog : ""}`}
+            aria-label={label}
+            onCancel={(event) => {
+                event.preventDefault();
+                onClose();
+            }}
+        >
+            {children}
+        </dialog>,
+        document.body,
+    );
 }

@@ -4,12 +4,20 @@ import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ getPost: vi.fn() }));
 vi.mock("../api/postsApi", () => ({ postsApi: mocks }));
 vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ token: "jwt" }) }));
-vi.mock("../components/posts/PostCard", () => ({ PostCard: ({ post, detail }) => <p>{detail ? post.caption : "Wrong layout"}</p> }));
+vi.mock("../components/posts/PostCard", () => ({
+    PostCard: ({ post, detail }) => <p>{detail ? post.caption : "Wrong layout"}</p>,
+}));
 import { PostPage } from "./PostPage";
 
 /** Открывает постоянную ссылку без предварительного посещения профиля. */
 function show() {
-    return render(<MemoryRouter initialEntries={["/posts/post-a"]}><Routes><Route path="/posts/:postId" element={<PostPage />} /></Routes></MemoryRouter>);
+    return render(
+        <MemoryRouter initialEntries={["/posts/post-a"]}>
+            <Routes>
+                <Route path="/posts/:postId" element={<PostPage />} />
+            </Routes>
+        </MemoryRouter>,
+    );
 }
 
 describe("Direct post page", () => {

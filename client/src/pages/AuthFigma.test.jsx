@@ -33,16 +33,27 @@ describe("Auth Figma screens", () => {
         expect(screen.getByPlaceholderText("Username, or email")).toBeTruthy();
         expect(screen.getByPlaceholderText("Password")).toBeTruthy();
         expect(screen.getByText("OR")).toBeTruthy();
-        expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe("/register");
+        expect(screen.getByRole("link", { name: "Sign up" }).getAttribute("href")).toBe(
+            "/register",
+        );
     });
     it("logs in with the existing backend contract without changing session semantics", async () => {
         const user = { id: "u-1", username: "demo" };
         mocks.login.mockResolvedValue({ user, token: "jwt-1" });
         show(<LoginPage />);
-        fireEvent.change(screen.getByPlaceholderText("Username, or email"), { target: { value: "demo" } });
-        fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: "password123" } });
+        fireEvent.change(screen.getByPlaceholderText("Username, or email"), {
+            target: { value: "demo" },
+        });
+        fireEvent.change(screen.getByPlaceholderText("Password"), {
+            target: { value: "password123" },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Log in" }));
-        await waitFor(() => expect(mocks.login).toHaveBeenCalledWith({ identifier: "demo", password: "password123" }));
+        await waitFor(() =>
+            expect(mocks.login).toHaveBeenCalledWith({
+                identifier: "demo",
+                password: "password123",
+            }),
+        );
         expect(mocks.setSession).toHaveBeenCalledWith(user, "jwt-1");
     });
     it("shows Register fields and the Figma legal text without dummy policy URLs", () => {
@@ -58,14 +69,25 @@ describe("Auth Figma screens", () => {
         const user = { id: "u-2", username: "newuser" };
         mocks.register.mockResolvedValue({ user, token: "jwt-2" });
         show(<RegisterPage />);
-        fireEvent.change(screen.getByPlaceholderText("Email"), { target: { value: "new@example.com" } });
-        fireEvent.change(screen.getByPlaceholderText("Full Name"), { target: { value: "New User" } });
+        fireEvent.change(screen.getByPlaceholderText("Email"), {
+            target: { value: "new@example.com" },
+        });
+        fireEvent.change(screen.getByPlaceholderText("Full Name"), {
+            target: { value: "New User" },
+        });
         fireEvent.change(screen.getByPlaceholderText("Username"), { target: { value: "newuser" } });
-        fireEvent.change(screen.getByPlaceholderText("Password"), { target: { value: "password123" } });
+        fireEvent.change(screen.getByPlaceholderText("Password"), {
+            target: { value: "password123" },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Sign up" }));
-        await waitFor(() => expect(mocks.register).toHaveBeenCalledWith({
-            email: "new@example.com", fullName: "New User", username: "newuser", password: "password123",
-        }));
+        await waitFor(() =>
+            expect(mocks.register).toHaveBeenCalledWith({
+                email: "new@example.com",
+                fullName: "New User",
+                username: "newuser",
+                password: "password123",
+            }),
+        );
         expect(mocks.setSession).toHaveBeenCalledWith(user, "jwt-2");
     });
 });

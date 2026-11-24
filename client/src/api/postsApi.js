@@ -11,20 +11,13 @@ export const postsApi = {
         const params = { limit };
         if (exclude.length > 0) params.exclude = exclude.join(",");
 
-        return httpClient(
-            "/posts/explore",
-            { method: "GET", params },
-            token,
-            { includeMeta: true },
-        );
+        return httpClient("/posts/explore", { method: "GET", params }, token, {
+            includeMeta: true,
+        });
     },
     /** Получает одну страницу общей ленты с правами текущего пользователя. */
     getFeed(page, limit, token) {
-        return httpClient(
-            "/posts",
-            { method: "GET", params: { page, limit } },
-            token,
-        );
+        return httpClient("/posts", { method: "GET", params: { page, limit } }, token);
     },
 
     /** Загружает изображение и подпись как multipart/form-data с JWT. */

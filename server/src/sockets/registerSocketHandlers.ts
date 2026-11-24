@@ -31,15 +31,23 @@ export function registerSocketHandlers(io: Server): void {
         const timer = setInterval(() => {
             if (checking) return;
             checking = true;
-            void validateSessionToken(token).then((claims) => {
-                if (!claims) socket.disconnect(true);
-            }).catch(() => socket.disconnect(true)).finally(() => { checking = false; });
+            void validateSessionToken(token)
+                .then((claims) => {
+                    if (!claims) socket.disconnect(true);
+                })
+                .catch(() => socket.disconnect(true))
+                .finally(() => {
+                    checking = false;
+                });
         }, 5000);
         socket.once("disconnect", () => clearInterval(timer));
         socket.on("sendMessage", async (payload: unknown, ack?: (response: unknown) => void) => {
             try {
-                if (!await validateSessionToken(token)) {
-                    ack?.({ ok: false, error: { code: "UNAUTHORIZED", message: "Session expired" } });
+                if (!(await validateSessionToken(token))) {
+                    ack?.({
+                        ok: false,
+                        error: { code: "UNAUTHORIZED", message: "Session expired" },
+                    });
                     socket.disconnect(true);
                     return;
                 }
@@ -49,12 +57,16 @@ export function registerSocketHandlers(io: Server): void {
                     return;
                 }
                 if (result.isNew) {
-                    io.to(`user:${senderId}`).to(`user:${result.message.recipientId}`)
+                    io.to(`user:${senderId}`)
+                        .to(`user:${result.message.recipientId}`)
                         .emit("receiveMessage", result.message);
                 }
                 ack?.({ ok: true, message: result.message });
             } catch {
-                ack?.({ ok: false, error: { code: "INTERNAL_ERROR", message: "Could not send message" } });
+                ack?.({
+                    ok: false,
+                    error: { code: "INTERNAL_ERROR", message: "Could not send message" },
+                });
             }
         });
     });

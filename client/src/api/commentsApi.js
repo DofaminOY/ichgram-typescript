@@ -13,11 +13,7 @@ export const commentsApi = {
 
     /** Отправляет текст от имени пользователя, указанного в JWT. */
     createComment(postId, text, token) {
-        return httpClient(
-            `/posts/${postId}/comments`,
-            { method: "POST", data: { text } },
-            token,
-        );
+        return httpClient(`/posts/${postId}/comments`, { method: "POST", data: { text } }, token);
     },
 
     /** Обновляет только текст комментария его автора. */
@@ -31,10 +27,6 @@ export const commentsApi = {
 
     /** Удаляет собственный комментарий. */
     deleteComment(postId, commentId, token) {
-        return httpClient(
-            `/posts/${postId}/comments/${commentId}`,
-            { method: "DELETE" },
-            token,
-        );
+        return httpClient(`/posts/${postId}/comments/${commentId}`, { method: "DELETE" }, token);
     },
 };

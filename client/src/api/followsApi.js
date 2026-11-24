@@ -12,8 +12,14 @@ export const followsApi = {
 
     /** Получает страницу списка подписчиков или подписок с метаданными. */
     getConnections(userId, kind, page, token) {
-        if (kind !== "followers" && kind !== "following") throw new Error("Invalid connection type");
-        return httpClient(`/users/${userId}/${kind}`, { method: "GET", params: { page, limit: 20 } }, token, { includeMeta: true });
+        if (kind !== "followers" && kind !== "following")
+            throw new Error("Invalid connection type");
+        return httpClient(
+            `/users/${userId}/${kind}`,
+            { method: "GET", params: { page, limit: 20 } },
+            token,
+            { includeMeta: true },
+        );
     },
 
     /** Оставлен для обратной совместимости со старым клиентом. */

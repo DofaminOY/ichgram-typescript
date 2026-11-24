@@ -17,6 +17,17 @@
 }
 
 /* Состояние 404 использует типографику Figma без имитации отсутствующей навигации. */
-.notice { background: var(--color-bg); border: 0; max-width: 625px; padding: 24px 0; }
-.notice h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.2; }
-.notice p { font-size: 16px; line-height: 20px; }
+.notice {
+    background: var(--color-bg);
+    border: 0;
+    max-width: 625px;
+    padding: 24px 0;
+}
+.notice h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
+}
+.notice p {
+    font-size: 16px;
+    line-height: 20px;
+}

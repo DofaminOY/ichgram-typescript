@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const apiBase = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
@@ -23,11 +22,18 @@ let recoverSession = null;
 /** Подключает единый механизм восстановления JWT без зависимости API от React. */
 export function configureSessionRecovery(handler) {
     recoverSession = handler;
-    return () => { if (recoverSession === handler) recoverSession = null; };
+    return () => {
+        if (recoverSession === handler) recoverSession = null;
+    };
 }
 
 /** Выполняет запрос и повторяет его не более одного раза после отказа JWT. */
-export async function httpClient(path, options = {}, token, { includeMeta = false, retry = true } = {}) {
+export async function httpClient(
+    path,
+    options = {},
+    token,
+    { includeMeta = false, retry = true } = {},
+) {
     try {
         const response = await apiClient.request({
             url: path,
@@ -54,8 +60,14 @@ export async function httpClient(path, options = {}, token, { includeMeta = fals
         const status = error.response?.status ?? 0;
         const details = error.response?.data?.error;
         // Сервер отвергает INVALID_TOKEN до бизнес-операции; другие ошибки не повторяем.
-        if (retry && token && status === 401 && details?.code === "INVALID_TOKEN"
-            && recoverSession && !path.startsWith("/auth/")) {
+        if (
+            retry &&
+            token &&
+            status === 401 &&
+            details?.code === "INVALID_TOKEN" &&
+            recoverSession &&
+            !path.startsWith("/auth/")
+        ) {
             const renewed = await recoverSession(token);
             if (renewed && renewed !== token) {
                 return httpClient(path, options, renewed, { includeMeta, retry: false });

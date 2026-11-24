@@ -33,24 +33,40 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
 
     try {
         await Promise.all([
-            userModel.init(), postModel.init(), likeModel.init(), commentModel.init(),
-            followModel.init(), notificationModel.init(),
+            userModel.init(),
+            postModel.init(),
+            likeModel.init(),
+            commentModel.init(),
+            followModel.init(),
+            notificationModel.init(),
         ]);
 
         const passwordHash = await bcrypt.hash("TestPassword123!", 4);
         const owner = await userModel.create({
-            email: "owner@example.com", username: "notif_owner", fullName: "Notification Owner", passwordHash,
+            email: "owner@example.com",
+            username: "notif_owner",
+            fullName: "Notification Owner",
+            passwordHash,
         });
         const actor = await userModel.create({
-            email: "actor@example.com", username: "notif_actor", fullName: "Notification Actor", passwordHash,
+            email: "actor@example.com",
+            username: "notif_actor",
+            fullName: "Notification Actor",
+            passwordHash,
         });
         const post = await postModel.create({
-            author: owner._id, caption: "Photo", image: "data:image/png;base64,AA==",
+            author: owner._id,
+            caption: "Photo",
+            image: "data:image/png;base64,AA==",
         });
 
         const app = createApp();
-        const ownerHeaders = { Authorization: `Bearer ${await testAccessToken(owner._id.toString())}` };
-        const actorHeaders = { Authorization: `Bearer ${await testAccessToken(actor._id.toString())}` };
+        const ownerHeaders = {
+            Authorization: `Bearer ${await testAccessToken(owner._id.toString())}`,
+        };
+        const actorHeaders = {
+            Authorization: `Bearer ${await testAccessToken(actor._id.toString())}`,
+        };
         const postUrl = `/api/posts/${post._id}`;
         const followUrl = `/api/users/${owner._id}/follow`;
 
@@ -59,19 +75,37 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         assert.equal((await request(app).put(followUrl).set(actorHeaders)).status, 200);
         assert.equal((await request(app).put(`${postUrl}/like`).set(actorHeaders)).status, 200);
         assert.equal((await request(app).put(`${postUrl}/like`).set(actorHeaders)).status, 200);
-        const comment = await request(app).post(`${postUrl}/comments`).set(actorHeaders)
+        const comment = await request(app)
+            .post(`${postUrl}/comments`)
+            .set(actorHeaders)
             .send({ text: "Beautiful photo!" });
         assert.equal(comment.status, 201);
 
         assert.equal(await notificationModel.countDocuments({ recipient: owner._id }), 3);
-        assert.equal(await notificationModel.countDocuments({ recipient: owner._id, type: "follow" }), 1);
-        assert.equal(await notificationModel.countDocuments({ recipient: owner._id, type: "like" }), 1);
-        assert.equal(await notificationModel.countDocuments({ recipient: owner._id, type: "comment" }), 1);
+        assert.equal(
+            await notificationModel.countDocuments({ recipient: owner._id, type: "follow" }),
+            1,
+        );
+        assert.equal(
+            await notificationModel.countDocuments({ recipient: owner._id, type: "like" }),
+            1,
+        );
+        assert.equal(
+            await notificationModel.countDocuments({ recipient: owner._id, type: "comment" }),
+            1,
+        );
 
         // Собственные действия владельца поста не порождают уведомлений самому себе.
         assert.equal((await request(app).put(`${postUrl}/like`).set(ownerHeaders)).status, 200);
-        assert.equal((await request(app).post(`${postUrl}/comments`).set(ownerHeaders)
-            .send({ text: "My comment" })).status, 201);
+        assert.equal(
+            (
+                await request(app)
+                    .post(`${postUrl}/comments`)
+                    .set(ownerHeaders)
+                    .send({ text: "My comment" })
+            ).status,
+            201,
+        );
         assert.equal(await notificationModel.countDocuments({ recipient: owner._id }), 3);
 
         const list = await request(app).get("/api/notifications?page=1&limit=2").set(ownerHeaders);
@@ -93,13 +127,24 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         assert.deepEqual(types, ["comment", "follow", "like"]);
 
         // Расширенная выдача содержит реальные изображения только связанных постов.
-        const withPreviews = await request(app).get("/api/notifications?limit=8&includePreviews=true").set(ownerHeaders);
+        const withPreviews = await request(app)
+            .get("/api/notifications?limit=8&includePreviews=true")
+            .set(ownerHeaders);
         assert.equal(withPreviews.status, 200);
         for (const item of withPreviews.body.data.notifications) {
             assert.equal(item.postImage, item.type === "follow" ? null : post.image);
         }
-        assert.equal((await request(app).get("/api/notifications?limit=9&includePreviews=true").set(ownerHeaders)).status, 400);
-        const foreignPreviews = await request(app).get("/api/notifications?limit=8&includePreviews=true").set(actorHeaders);
+        assert.equal(
+            (
+                await request(app)
+                    .get("/api/notifications?limit=9&includePreviews=true")
+                    .set(ownerHeaders)
+            ).status,
+            400,
+        );
+        const foreignPreviews = await request(app)
+            .get("/api/notifications?limit=8&includePreviews=true")
+            .set(actorHeaders);
         assert.equal(foreignPreviews.body.data.notifications.length, 0);
 
         const commentNotification = all.body.data.notifications.find(
@@ -113,7 +158,9 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         const anotherList = await request(app).get("/api/notifications").set(actorHeaders);
         assert.equal(anotherList.status, 200);
         assert.equal(anotherList.body.data.notifications.length, 0);
-        const foreignRead = await request(app).patch(`/api/notifications/${id}/read`).set(actorHeaders);
+        const foreignRead = await request(app)
+            .patch(`/api/notifications/${id}/read`)
+            .set(actorHeaders);
         assert.equal(foreignRead.status, 404);
 
         const badId = await request(app).patch("/api/notifications/bad/read").set(ownerHeaders);
@@ -121,7 +168,9 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         const badPage = await request(app).get("/api/notifications?limit=51").set(ownerHeaders);
         assert.equal(badPage.status, 400);
 
-        const firstRead = await request(app).patch(`/api/notifications/${id}/read`).set(ownerHeaders);
+        const firstRead = await request(app)
+            .patch(`/api/notifications/${id}/read`)
+            .set(ownerHeaders);
         const again = await request(app).patch(`/api/notifications/${id}/read`).set(ownerHeaders);
         assert.equal(firstRead.status, 200);
         assert.equal(firstRead.body.data.notification.isRead, true);

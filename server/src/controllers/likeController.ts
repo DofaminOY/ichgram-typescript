@@ -24,12 +24,15 @@ function readPagination(query: Record<string, unknown>): { page: number; limit: 
 }
 
 /** Проверяет существование публикации и отдаёт согласованные ошибки API. */
-async function findPost(postId: unknown, res: Parameters<RequestHandler>[1]): Promise<string | null> {
+async function findPost(
+    postId: unknown,
+    res: Parameters<RequestHandler>[1],
+): Promise<string | null> {
     if (!validPostId(postId)) {
         res.status(400).json({ error: { code: "INVALID_POST_ID", message: "Invalid post ID" } });
         return null;
     }
-    if (!await postModel.exists({ _id: postId })) {
+    if (!(await postModel.exists({ _id: postId }))) {
         res.status(404).json({ error: { code: "POST_NOT_FOUND", message: "Post not found" } });
         return null;
     }
@@ -43,8 +46,10 @@ export const addLike: RequestHandler = async (req, res) => {
 
     const userId: unknown = res.locals.userId;
     // Проверяем не только подпись JWT, но и существование учётной записи.
-    if (typeof userId !== "string" || !await userModel.exists({ _id: userId })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+    if (typeof userId !== "string" || !(await userModel.exists({ _id: userId }))) {
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Authorization is required" },
+        });
         return;
     }
 
@@ -59,7 +64,12 @@ export const addLike: RequestHandler = async (req, res) => {
         created = result.upsertedCount === 1;
     } catch (error) {
         // Параллельные одинаковые запросы могут столкнуться на уникальном индексе.
-        if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) {
+        if (!(
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === 11000
+        )) {
             throw error;
         }
     }
@@ -68,7 +78,10 @@ export const addLike: RequestHandler = async (req, res) => {
         const post = await postModel.findById(postId).select("author");
         if (post) {
             await createNotification({
-                recipientId: post.author.toString(), actorId: userId, type: "like", postId,
+                recipientId: post.author.toString(),
+                actorId: userId,
+                type: "like",
+                postId,
             });
         }
     }
@@ -84,8 +97,10 @@ export const removeLike: RequestHandler = async (req, res) => {
 
     const userId: unknown = res.locals.userId;
     // Проверяем не только подпись JWT, но и существование учётной записи.
-    if (typeof userId !== "string" || !await userModel.exists({ _id: userId })) {
-        res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Authorization is required" } });
+    if (typeof userId !== "string" || !(await userModel.exists({ _id: userId }))) {
+        res.status(401).json({
+            error: { code: "UNAUTHORIZED", message: "Authorization is required" },
+        });
         return;
     }
 
@@ -101,28 +116,41 @@ export const listLikes: RequestHandler = async (req, res) => {
 
     const pagination = readPagination(req.query);
     if (!pagination) {
-        res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" } });
+        res.status(400).json({
+            error: { code: "INVALID_PAGINATION", message: "Invalid page or limit" },
+        });
         return;
     }
 
     const { page, limit } = pagination;
     const [total, records] = await Promise.all([
         likeModel.countDocuments({ post: postId }),
-        likeModel.find({ post: postId }).sort({ createdAt: -1, _id: -1 })
-            .skip((page - 1) * limit).limit(limit)
-            .populate("user", "username fullName profileImage").lean(),
+        likeModel
+            .find({ post: postId })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate("user", "username fullName profileImage")
+            .lean(),
     ]);
 
-    type PublicUser = { _id: { toString(): string }; username: string; fullName: string; profileImage?: string | null };
+    type PublicUser = {
+        _id: { toString(): string };
+        username: string;
+        fullName: string;
+        profileImage?: string | null;
+    };
     const users = records.flatMap((record) => {
         const user = record.user as unknown as PublicUser | null;
         if (!user) return [];
-        return [{
-            id: user._id.toString(),
-            username: user.username,
-            fullName: user.fullName,
-            profileImage: user.profileImage ?? null,
-        }];
+        return [
+            {
+                id: user._id.toString(),
+                username: user.username,
+                fullName: user.fullName,
+                profileImage: user.profileImage ?? null,
+            },
+        ];
     });
 
     res.status(200).json({

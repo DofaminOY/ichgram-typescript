@@ -1,6 +1,9 @@
 import { Router } from "express";
 import {
-    createComment, deleteComment, editComment, listComments,
+    createComment,
+    deleteComment,
+    editComment,
+    listComments,
 } from "../controllers/commentController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 

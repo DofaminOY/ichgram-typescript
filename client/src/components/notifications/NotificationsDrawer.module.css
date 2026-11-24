@@ -1,7 +1,37 @@
-.root { display: flex; flex-direction: column; gap: 24px; font: 400 14px/18px var(--font-family); }
-.group { display: flex; flex-direction: column; gap: 16px; }
-.group h3 { font: 600 16px/20px var(--font-family); }
-.group ul { display: flex; flex-direction: column; gap: 0; padding: 0; margin: 0; }
-.message { color: var(--color-muted); overflow-wrap: anywhere; }
-.controls { display: flex; flex-wrap: wrap; gap: 16px; }
-.controls button { border: 0; padding: 8px 0; color: var(--color-primary); background: transparent; font-weight: 600; }
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font: 400 14px/18px var(--font-family);
+}
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.group h3 {
+    font: 600 16px/20px var(--font-family);
+}
+.group ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+}
+.message {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.controls button {
+    border: 0;
+    padding: 8px 0;
+    color: var(--color-primary);
+    background: transparent;
+    font-weight: 600;
+}

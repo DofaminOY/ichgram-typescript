@@ -20,9 +20,13 @@ vi.mock("../components/posts/PostGrid", () => ({
     ),
 }));
 vi.mock("../components/posts/PostDetailsDialog", () => ({
-    PostDetailsDialog: ({ post, open, onClose }) => open && post
-        ? <div role="dialog">{post.id}<button onClick={onClose}>Close</button></div>
-        : null,
+    PostDetailsDialog: ({ post, open, onClose }) =>
+        open && post ? (
+            <div role="dialog">
+                {post.id}
+                <button onClick={onClose}>Close</button>
+            </div>
+        ) : null,
 }));
 
 import { ExplorePage } from "./ExplorePage";
@@ -31,7 +35,12 @@ import { ExplorePage } from "./ExplorePage";
 function post(id) {
     return {
         id,
-        author: { id: `author-${id}`, username: `user_${id}`, fullName: "Test", profileImage: null },
+        author: {
+            id: `author-${id}`,
+            username: `user_${id}`,
+            fullName: "Test",
+            profileImage: null,
+        },
         caption: "",
         image: "data:image/png;base64,AA==",
         createdAt: "2026-11-23T10:00:00.000Z",
@@ -53,7 +62,12 @@ describe("ExplorePage", () => {
     });
 
     it("loads posts and uses meta.hasMore even if the server returns a full page", async () => {
-        mocks.getExplore.mockResolvedValue(page(Array.from({ length: 20 }, (_, i) => post(`p-${i}`)), false));
+        mocks.getExplore.mockResolvedValue(
+            page(
+                Array.from({ length: 20 }, (_, i) => post(`p-${i}`)),
+                false,
+            ),
+        );
         render(<ExplorePage />);
         expect(await screen.findByText("p-0")).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
@@ -73,7 +87,12 @@ describe("ExplorePage", () => {
     });
 
     it("stops pagination at 100 posts", async () => {
-        mocks.getExplore.mockResolvedValue(page(Array.from({ length: 100 }, (_, i) => post(`p-${i}`)), true));
+        mocks.getExplore.mockResolvedValue(
+            page(
+                Array.from({ length: 100 }, (_, i) => post(`p-${i}`)),
+                true,
+            ),
+        );
         render(<ExplorePage />);
         await screen.findByText("p-99");
         expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
@@ -83,14 +102,21 @@ describe("ExplorePage", () => {
     it("does not display a stale response after changing tokens", async () => {
         let resolveOld;
         mocks.getExplore
-            .mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveOld = resolve;
+                    }),
+            )
             .mockResolvedValueOnce(page([post("new-user")], false));
 
         const view = render(<ExplorePage />);
         mocks.auth.token = "token-b";
         view.rerender(<ExplorePage />);
         expect(await screen.findByText("new-user")).toBeTruthy();
-        await act(async () => { resolveOld(page([post("old-user")], false)); });
+        await act(async () => {
+            resolveOld(page([post("old-user")], false));
+        });
         expect(screen.queryByText("old-user")).toBeNull();
         expect(screen.getByText("new-user")).toBeTruthy();
     });

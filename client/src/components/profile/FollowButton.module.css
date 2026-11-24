@@ -1,4 +1,5 @@
-.follow, .following {
+.follow,
+.following {
     min-width: 132px;
     min-height: 32px;
     border-radius: var(--radius-button);
@@ -7,8 +8,24 @@
     font: 600 14px/20px var(--font-family);
     cursor: pointer;
 }
-.follow { color: white; background: var(--color-primary); }
-.following { color: var(--color-text); background: var(--color-surface-alt); }
-.follow:disabled, .following:disabled { opacity: .65; cursor: wait; }
+.follow {
+    color: white;
+    background: var(--color-primary);
+}
+.following {
+    color: var(--color-text);
+    background: var(--color-surface-alt);
+}
+.follow:disabled,
+.following:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
 
-@media (max-width: 767px) { .follow, .following { min-width: 0; min-height: 44px; } }
+@media (max-width: 767px) {
+    .follow,
+    .following {
+        min-width: 0;
+        min-height: 44px;
+    }
+}

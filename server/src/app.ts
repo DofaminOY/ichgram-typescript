@@ -20,18 +20,26 @@ export function createApp(clientOrigin = "http://localhost:5173"): Express {
     app.use(cors({ origin: clientOrigin, credentials: true }));
     app.use(express.json({ limit: "1mb" }));
     // Обработчик health-check доступен без авторизации и обращения к MongoDB.
-    app.get("/api/health", (_req, res) => { res.json({ data: { status: "ok" } }); });
+    app.get("/api/health", (_req, res) => {
+        res.json({ data: { status: "ok" } });
+    });
     // Основные API-маршруты и дополнительный чат подключены.
-    app.use("/api/auth", (req, res, next) => {
-        res.set("Cache-Control", "no-store");
-        const origin = req.get("origin");
-        // Разрешаем доверенный origin; запросы CLI без Origin остаются совместимыми.
-        if (origin && origin !== clientOrigin) {
-            res.status(403).json({ error: { code: "FORBIDDEN_ORIGIN", message: "Origin not allowed" } });
-            return;
-        }
-        next();
-    }, authRoutes);
+    app.use(
+        "/api/auth",
+        (req, res, next) => {
+            res.set("Cache-Control", "no-store");
+            const origin = req.get("origin");
+            // Разрешаем доверенный origin; запросы CLI без Origin остаются совместимыми.
+            if (origin && origin !== clientOrigin) {
+                res.status(403).json({
+                    error: { code: "FORBIDDEN_ORIGIN", message: "Origin not allowed" },
+                });
+                return;
+            }
+            next();
+        },
+        authRoutes,
+    );
     app.use("/api/search", searchRoutes);
     app.use("/api/notifications", notificationRoutes);
     app.use("/api/users", followRoutes);

@@ -5,15 +5,30 @@ import { PostActionsDialog } from "./PostActionsDialog";
 
 /** Открывает меню с контролируемыми правами автора. */
 function show(isOwner, overrides = {}) {
-    const props = { postId: "post-a", isOwner, onClose: vi.fn(), onDelete: vi.fn(), onEdit: vi.fn(), pending: false, error: "", ...overrides };
-    render(<MemoryRouter><PostActionsDialog {...props} /></MemoryRouter>);
+    const props = {
+        postId: "post-a",
+        isOwner,
+        onClose: vi.fn(),
+        onDelete: vi.fn(),
+        onEdit: vi.fn(),
+        pending: false,
+        error: "",
+        ...overrides,
+    };
+    render(
+        <MemoryRouter>
+            <PostActionsDialog {...props} />
+        </MemoryRouter>,
+    );
     return props;
 }
 
 describe("Post actions", () => {
     it("shows five actions and confirms deletion before calling API", () => {
         const props = show(true);
-        expect(screen.getByRole("link", { name: "Go to post" }).getAttribute("href")).toBe("/posts/post-a");
+        expect(screen.getByRole("link", { name: "Go to post" }).getAttribute("href")).toBe(
+            "/posts/post-a",
+        );
         expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Edit" }));
         expect(props.onEdit).toHaveBeenCalledTimes(1);

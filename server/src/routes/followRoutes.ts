@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { followUser, listFollowers, listFollowing, unfollowUser } from "../controllers/followController.js";
+import {
+    followUser,
+    listFollowers,
+    listFollowing,
+    unfollowUser,
+} from "../controllers/followController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 
 /** Защищает изменение подписок; списки пользователей остаются публичными. */

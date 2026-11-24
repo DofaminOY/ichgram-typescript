@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { createMessage, listConversations, listMessages } from "../controllers/messageController.js";
+import {
+    createMessage,
+    listConversations,
+    listMessages,
+} from "../controllers/messageController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 
 /** Защищает историю и отправку личных сообщений JWT. */

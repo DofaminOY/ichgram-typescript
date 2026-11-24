@@ -1,4 +1,6 @@
-.nav { display: none; }
+.nav {
+    display: none;
+}
 @media (max-width: 767px) {
     .nav {
         position: fixed;
@@ -14,7 +16,8 @@
         border-top: 1px solid var(--color-border);
         z-index: 10;
     }
-    .item, .active {
+    .item,
+    .active {
         display: flex;
         flex: 1 1 0;
         align-items: center;
@@ -30,11 +33,18 @@
         text-decoration: none;
         cursor: pointer;
     }
-    .active { background: transparent; }
-    .item:focus-visible, .active:focus-visible {
+    .active {
+        background: transparent;
+    }
+    .item:focus-visible,
+    .active:focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: -2px;
     }
 }
 
-@media (max-width: 767px) { .nav { padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right)); } }
+@media (max-width: 767px) {
+    .nav {
+        padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right));
+    }
+}

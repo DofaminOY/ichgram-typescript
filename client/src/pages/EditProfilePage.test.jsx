@@ -11,7 +11,7 @@ const mock = vi.hoisted(() => ({
 }));
 
 vi.mock("react-router", async (original) => ({
-    ...await original(),
+    ...(await original()),
     useNavigate: () => mock.navigate,
 }));
 vi.mock("../hooks/useAuth", () => ({
@@ -23,24 +23,41 @@ vi.mock("../api/usersApi", () => ({
 
 import { EditProfilePage } from "./EditProfilePage";
 
-const profile = { id: "507f1f77bcf86cd799439011", username: "owner", fullName: "Name", bio: "", website: null, profileImage: null };
+const profile = {
+    id: "507f1f77bcf86cd799439011",
+    username: "owner",
+    fullName: "Name",
+    bio: "",
+    website: null,
+    profileImage: null,
+};
 
 describe("EditProfilePage", () => {
     beforeEach(() => {
-        mock.getProfile.mockReset(); mock.updateProfile.mockReset();
-        mock.setSession.mockReset(); mock.navigate.mockReset();
+        mock.getProfile.mockReset();
+        mock.updateProfile.mockReset();
+        mock.setSession.mockReset();
+        mock.navigate.mockReset();
     });
 
     it("saves through the existing API and refreshes AuthContext", async () => {
         mock.getProfile.mockResolvedValue({ user: profile });
         mock.updateProfile.mockResolvedValue({ user: { ...profile, username: "new_owner" } });
         render(<EditProfilePage />);
-        fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "new_owner" } });
+        fireEvent.change(await screen.findByLabelText("Username"), {
+            target: { value: "new_owner" },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
-        await waitFor(() => expect(mock.setSession).toHaveBeenCalledWith(
-            { ...mock.user, ...profile, username: "new_owner" }, "jwt",
-        ));
+        await waitFor(() =>
+            expect(mock.setSession).toHaveBeenCalledWith(
+                { ...mock.user, ...profile, username: "new_owner" },
+                "jwt",
+            ),
+        );
         expect(mock.navigate).toHaveBeenCalledWith("/profile/me");
-        expect(mock.updateProfile).toHaveBeenCalledWith({ username: "new_owner", website: "", bio: "", image: null }, "jwt");
+        expect(mock.updateProfile).toHaveBeenCalledWith(
+            { username: "new_owner", website: "", bio: "", image: null },
+            "jwt",
+        );
     });
 });

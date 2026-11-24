@@ -8,4 +8,4 @@
  * @typedef {{ error: { code: string, message: string, fields?: Record<string, string> } }} ApiErrorBody
  */
 
-export { };
+export {};

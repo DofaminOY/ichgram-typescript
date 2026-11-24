@@ -110,7 +110,12 @@ export const updateMe: RequestHandler = async (req, res) => {
         res.status(200).json({ data: { user: serializeUser(user) } });
     } catch (error) {
         // Уникальный индекс защищает username даже при одновременных запросах.
-        if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === 11000
+        ) {
             res.status(409).json({
                 error: {
                     code: "USER_ALREADY_EXISTS",
@@ -123,4 +128,3 @@ export const updateMe: RequestHandler = async (req, res) => {
         throw error;
     }
 };
-

@@ -3,7 +3,7 @@
     width: 100%;
     min-width: 0;
 }
-@media (max-width:767px) {
+@media (max-width: 767px) {
     .page {
         padding: 24px 16px 40px;
     }

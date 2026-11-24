@@ -69,12 +69,16 @@ export function LoginForm() {
 
     return (
         <section className={styles.root} aria-labelledby="login-title">
-            <h1 id="login-title" className={styles.srOnly}>Log in to ICHgram</h1>
+            <h1 id="login-title" className={styles.srOnly}>
+                Log in to ICHgram
+            </h1>
             <img className={styles.logo} src={logo} alt="ICHgram" />
 
             <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className={styles.field}>
-                    <label className={styles.srOnly} htmlFor="login-identifier">Username or email</label>
+                    <label className={styles.srOnly} htmlFor="login-identifier">
+                        Username or email
+                    </label>
                     <input
                         id="login-identifier"
                         className={styles.input}
@@ -95,7 +99,9 @@ export function LoginForm() {
                     )}
                 </div>
                 <div className={styles.field}>
-                    <label className={styles.srOnly} htmlFor="login-password">Password</label>
+                    <label className={styles.srOnly} htmlFor="login-password">
+                        Password
+                    </label>
                     <input
                         id="login-password"
                         className={styles.input}
@@ -112,12 +118,18 @@ export function LoginForm() {
                         </p>
                     )}
                 </div>
-                {serverError && <p className={styles.formError} role="alert">{serverError}</p>}
+                {serverError && (
+                    <p className={styles.formError} role="alert">
+                        {serverError}
+                    </p>
+                )}
                 <button className={styles.submit} type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Logging in..." : "Log in"}
                 </button>
             </form>
-            <div className={styles.separator} aria-hidden="true"><span>OR</span></div>
+            <div className={styles.separator} aria-hidden="true">
+                <span>OR</span>
+            </div>
             <div className={styles.links}>
                 <Link to="/reset-password">Forgot password?</Link>
             </div>

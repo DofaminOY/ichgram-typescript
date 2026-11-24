@@ -48,7 +48,18 @@
 }
 
 @media (max-width: 767px) {
-    .backdrop { align-items: start; }
-    .dialog { max-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
-    .close { width: 44px; height: 44px; top: 4px; right: 4px; }
+    .backdrop {
+        align-items: start;
+    }
+    .dialog {
+        max-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom);
+        overscroll-behavior: contain;
+    }
+    .close {
+        width: 44px;
+        height: 44px;
+        top: 4px;
+        right: 4px;
+    }
 }

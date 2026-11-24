@@ -41,15 +41,21 @@ test("profile posts return correct viewer flags", { timeout: 20000 }, async () =
         await Promise.all([userModel.init(), postModel.init(), likeModel.init()]);
         const passwordHash = await bcrypt.hash("TestPassword123!", 4);
         const owner = await userModel.create({
-            email: "auditowner@example.com", username: "audit_owner",
-            fullName: "Audit Owner", passwordHash,
+            email: "auditowner@example.com",
+            username: "audit_owner",
+            fullName: "Audit Owner",
+            passwordHash,
         });
         const visitor = await userModel.create({
-            email: "auditvisitor@example.com", username: "audit_visitor",
-            fullName: "Audit Visitor", passwordHash,
+            email: "auditvisitor@example.com",
+            username: "audit_visitor",
+            fullName: "Audit Visitor",
+            passwordHash,
         });
         const post = await postModel.create({
-            author: owner._id, caption: "Audit photo", image: "data:image/png;base64,AA==",
+            author: owner._id,
+            caption: "Audit photo",
+            image: "data:image/png;base64,AA==",
         });
         await likeModel.create({ user: visitor._id, post: post._id });
 
@@ -62,20 +68,23 @@ test("profile posts return correct viewer flags", { timeout: 20000 }, async () =
         assert.equal(guest.body.data.posts[0].isLiked, false);
 
         const ownerToken = await testAccessToken(owner._id.toString());
-        const ownerResult = await request(app).get(url)
+        const ownerResult = await request(app)
+            .get(url)
             .set("Authorization", `Bearer ${ownerToken}`);
         assert.equal(ownerResult.status, 200);
         assert.equal(ownerResult.body.data.posts[0].isOwner, true);
         assert.equal(ownerResult.body.data.posts[0].isLiked, false);
 
         const visitorToken = await testAccessToken(visitor._id.toString());
-        const visitorResult = await request(app).get(url)
+        const visitorResult = await request(app)
+            .get(url)
             .set("Authorization", `Bearer ${visitorToken}`);
         assert.equal(visitorResult.status, 200);
         assert.equal(visitorResult.body.data.posts[0].isOwner, false);
         assert.equal(visitorResult.body.data.posts[0].isLiked, true);
 
-        const invalidToken = await request(app).get(url)
+        const invalidToken = await request(app)
+            .get(url)
             .set("Authorization", "Bearer invalid-token");
         assert.equal(invalidToken.status, 401);
     } finally {
