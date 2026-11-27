@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { useAuth } from "../hooks/useAuth";
 import { AppLayout } from "../layouts/AppLayout";
 import { AuthLayout } from "../layouts/AuthLayout";
 import { LoginPage } from "../pages/LoginPage";
@@ -15,6 +16,8 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 
 /** Оставляет страницы входа открытыми и защищает основные страницы приложения. */
 export function AppRouter() {
+    const { token } = useAuth();
+
     return (
         <Routes>
             <Route element={<AuthLayout />}>
@@ -32,10 +35,22 @@ export function AppRouter() {
                     <Route path="/posts/:postId" element={<PostPage />} />
                     <Route path="/messages" element={<MessagesPage />} />
                     <Route path="/messages/:userId" element={<MessagesPage />} />
+                    {/* Ошибка 404 для вошедшего пользователя сохраняет общую навигацию. */}
+                    {token && <Route path="*" element={<NotFoundPage />} />}
                 </Route>
             </Route>
 
-            <Route path="*" element={<NotFoundPage />} />
+            {/* Гостю доступна страница ошибки без защищённой навигации. */}
+            {!token && (
+                <Route
+                    path="*"
+                    element={
+                        <main>
+                            <NotFoundPage guest />
+                        </main>
+                    }
+                />
+            )}
         </Routes>
     );
 }
