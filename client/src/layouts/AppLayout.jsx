@@ -47,7 +47,7 @@ export function AppLayout() {
                 <main className={styles.main} id="main-content">
                     <Outlet context={{ feedRevision }} />
                 </main>
-                <Footer />
+                <Footer onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
             </div>
             <MobileNavigation
                 activeOverlay={overlay}

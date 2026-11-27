@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router";
 import { postsApi } from "../api/postsApi";
 import { StoriesTray } from "../components/stories/StorySurfaces";
 import { PostCard } from "../components/posts/PostCard";
+import { FeedEndState } from "../components/posts/FeedEndState";
 import { useAuth } from "../hooks/useAuth";
 import styles from "./HomePage.module.css";
 
@@ -10,7 +11,7 @@ const PAGE_SIZE = 10;
 
 /** Загружает ленту публикаций и не показывает данные предыдущей сессии. */
 export function HomePage() {
-    const { user, token } = useAuth();
+    const { token } = useAuth();
     const { feedRevision } = useOutletContext();
     // После создания поста revision меняется, и Home заново читает первую страницу.
     const feedKey = `${token}:${feedRevision}`;
@@ -174,16 +175,11 @@ export function HomePage() {
                         {loadingMore ? "Loading..." : "Load more"}
                     </button>
                 )}
-                {!loading && posts.length > 0 && !hasMore && (
-                    <p className={styles.message}>You have seen all posts.</p>
+                {!loading && !error && posts.length > 0 && !hasMore && (
+                    <FeedEndState />
                 )}
             </section>
 
-            <aside className={styles.side} aria-label="Current user">
-                <p className={styles.sideTitle}>Your profile</p>
-                <p className={styles.sideName}>@{user?.username}</p>
-                <p className={styles.sideDescription}>{user?.fullName}</p>
-            </aside>
         </div>
     );
 }

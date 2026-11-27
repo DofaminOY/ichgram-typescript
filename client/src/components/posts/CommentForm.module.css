@@ -53,3 +53,9 @@
         min-height: 44px;
     }
 }
+
+/* Адаптив ICHgram: только планшеты и телефоны. */
+@media (max-width: 1023px), (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+    .textarea { font-size: 16px; }
+    .submit { min-height: 44px; }
+}

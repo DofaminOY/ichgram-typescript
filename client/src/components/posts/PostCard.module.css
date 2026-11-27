@@ -375,3 +375,30 @@
         padding-right: 56px;
     }
 }
+
+/* Адаптив ICHgram: только планшеты и телефоны. */
+@media (max-width: 1023px), (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+    .card:not(.detail) .media { aspect-ratio: auto; height: auto; min-height: 0; border-radius: 4px; container-type: inline-size; background: var(--color-surface); }
+    .card:not(.detail) .photo { position: static; display: block; width: 100%; height: auto; min-height: 52.36cqw; max-height: 133.333cqw; object-fit: contain; object-position: center; }
+    .card:not(.detail) .header { min-height: 44px; }
+    .action { min-width: 44px; min-height: 44px; justify-content: center; padding: 4px; }
+    .menuButton { width: 44px; height: 44px; }
+    .actions { gap: 8px; }
+    .detail { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; }
+    .detail .header { padding: 8px 56px 8px 16px; }
+    .detail .media { display: flex; align-items: center; justify-content: center; width: 100%; height: auto; min-height: 0; aspect-ratio: auto; }
+    .detail .photo { position: static; width: auto; height: auto; max-width: 100%; max-height: min(65dvh, 625px); object-fit: contain; }
+    .detail .content { overflow: visible; }
+    .detail .commentList { flex: none; min-height: 0; max-height: min(45dvh, 320px); }
+    .editorDialog { width: min(640px, 100%); }
+}
+@media (max-width: 767px), (max-width: 950px) and (max-height: 500px) and (hover: none) and (pointer: coarse) {
+    .card { padding-bottom: 12px; }
+    .card:not(.detail) .header { padding-inline: 12px; margin-bottom: 4px; }
+    .card:not(.detail) .media { border: 0; border-radius: 0; }
+    .card:not(.detail) .content { padding: 4px 12px 0; }
+    .actionText { display: none; }
+    .counts { gap: 12px; }
+    .editorOverlay { padding: 0; }
+    .editorDialog { width: 100%; max-height: 100dvh; border-radius: 0; }
+}
