@@ -13,12 +13,19 @@ const userModelSchema = new Schema(
         },
         fullName: { type: String, required: true, trim: true },
         passwordHash: { type: String, required: true, select: false },
+        credentialVersion: { type: Number, default: 0, select: false },
+        passwordResetHash: { type: String, select: false },
+        passwordResetExpiresAt: { type: Date, select: false },
+        passwordResetRequestedAt: { type: Date, select: false },
         bio: { type: String, default: "" },
         website: { type: String, default: null },
         profileImage: { type: String, default: null },
     },
     { timestamps: true },
 );
+
+// Индекс ускоряет поиск одноразового токена. TTL на коллекции User удалил бы сам аккаунт.
+userModelSchema.index({ passwordResetHash: 1 }, { sparse: true, unique: true });
 
 /** Экспортирует модель Mongoose для работы с соответствующей коллекцией. */
 export const userModel = model("User", userModelSchema);

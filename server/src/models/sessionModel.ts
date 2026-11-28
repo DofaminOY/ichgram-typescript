@@ -4,6 +4,7 @@ import { model, Schema } from "mongoose";
 const schema = new Schema({
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     refreshHash: { type: String, required: true, unique: true },
+    credentialVersion: { type: Number, default: 0 },
     lastActivityAt: { type: Date, required: true },
     expiresAt: { type: Date, required: true },
 });

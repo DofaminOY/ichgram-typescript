@@ -107,7 +107,7 @@ export const login: RequestHandler = async (req, res) => {
 
     const user = await userModel
         .findOne({ $or: [{ email: identifier }, { username: identifier }] })
-        .select("+passwordHash");
+        .select("+passwordHash +credentialVersion");
 
     // Одинаковый ответ для неизвестного пользователя и неверного пароля.
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
@@ -120,7 +120,7 @@ export const login: RequestHandler = async (req, res) => {
         return;
     }
 
-    const token = await startBrowserSession(req, res, user._id.toString());
+    const token = await startBrowserSession(req, res, user._id.toString(), user.credentialVersion ?? 0);
 
     res.status(200).json({
         data: {

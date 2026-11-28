@@ -42,6 +42,16 @@ export const authApi = {
         });
     },
 
+    /** Запрашивает письмо без раскрытия существования аккаунта. */
+    forgotPassword(identifier) {
+        return httpClient("/auth/forgot-password", { method: "POST", data: { identifier }, timeout: 15000 });
+    },
+
+    /** Передаёт одноразовый токен и новый пароль. */
+    resetPassword(token, password) {
+        return httpClient("/auth/reset-password", { method: "POST", data: { token, password }, timeout: 15000 });
+    },
+
     /** Получает текущего пользователя по проверяемому сервером Bearer JWT. */
     getMe(token) {
         return httpClient("/auth/me", { method: "GET" }, token);

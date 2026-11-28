@@ -24,6 +24,7 @@ export function AppRouter() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/reset-password/new" element={<ResetPasswordPage newPassword />} />
             </Route>
 
             <Route element={<ProtectedRoute />}>

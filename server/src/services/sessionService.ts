@@ -45,17 +45,22 @@ function activeFilter(now: Date) {
 export async function validateSessionToken(token: string) {
     const claims = readAccessClaims(token);
     if (!claims) return null;
-    const session = await sessionModel.exists({
+    const session = await sessionModel.findOne({
         _id: claims.sessionId,
         user: claims.userId,
         ...activeFilter(new Date()),
-    });
-    if (!session || !(await userModel.exists({ _id: claims.userId }))) return null;
+    }).select("credentialVersion");
+    if (!session) return null;
+    const user = await userModel.findById(claims.userId).select("credentialVersion");
+    // Старые сессии версии 0 продолжают работать до первой смены пароля.
+    if (!user || (session.credentialVersion ?? 0) !== (user.credentialVersion ?? 0)) return null;
     return claims;
 }
 
 /** Создаёт новую сессию с независимым случайным refresh-токеном. */
-export async function createSession(userId: string) {
+export async function createSession(userId: string, credentialVersion?: number) {
+    // Логин передаёт версию именно тех credentials, которые были проверены bcrypt.
+    const version = credentialVersion ?? (await userModel.findById(userId).select("credentialVersion").orFail()).credentialVersion ?? 0;
     const now = new Date();
     const refresh = randomBytes(32).toString("hex");
     const sessionId = new Types.ObjectId();
@@ -65,6 +70,7 @@ export async function createSession(userId: string) {
         _id: sessionId,
         user: userId,
         refreshHash: hash(refresh),
+        credentialVersion: version,
         lastActivityAt: now,
         expiresAt,
     });
@@ -72,9 +78,11 @@ export async function createSession(userId: string) {
 }
 
 /** Отзывает предыдущую сессию этого браузера, затем записывает новую cookie. */
-export async function startBrowserSession(req: Request, res: Response, userId: string) {
+export async function startBrowserSession(
+    req: Request, res: Response, userId: string, credentialVersion = 0,
+) {
     await revokeBrowserSession(req);
-    const session = await createSession(userId);
+    const session = await createSession(userId, credentialVersion);
     res.cookie(COOKIE, session.refresh, { ...cookieOptions(), expires: session.expiresAt });
     return session.token;
 }
@@ -117,8 +125,8 @@ export async function refreshBrowserSession(req: Request) {
         : null;
     const session = updated ?? (await sessionModel.findOne(filter));
     if (!session) return null;
-    const user = await userModel.findById(session.user);
-    if (!user) {
+    const user = await userModel.findById(session.user).select("+credentialVersion");
+    if (!user || (session.credentialVersion ?? 0) !== (user.credentialVersion ?? 0)) {
         await sessionModel.deleteOne({ _id: session._id });
         return null;
     }

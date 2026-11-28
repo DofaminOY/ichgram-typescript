@@ -219,9 +219,19 @@ export function AuthProvider({ children }) {
         };
     }, [recover, sync]);
 
+    /** После смены пароля проверяет текущую сессию и уведомляет другие вкладки. */
+    const recheckSession = useCallback(() => {
+        notifyTabs();
+        if (!current.current.token || loggingOut.current) return;
+        generation.current++;
+        inFlight.current = null;
+        pendingActivity.current = 0;
+        void sync();
+    }, [sync]);
+
     const value = useMemo(
-        () => ({ user: session.user, token: session.token, setSession, clearSession }),
-        [session.user, session.token, setSession, clearSession],
+        () => ({ user: session.user, token: session.token, setSession, clearSession, recheckSession }),
+        [session.user, session.token, setSession, clearSession, recheckSession],
     );
     const warning = phase === "ready" && session.token && session.remainingMs <= WARNING_MS;
     const absoluteWarning = session.absoluteRemainingMs <= WARNING_MS;
