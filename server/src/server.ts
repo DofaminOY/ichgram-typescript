@@ -2,6 +2,7 @@ import { loadEnv } from "./config/env.js";
 import { connectToDatabase } from "./config/db.js";
 import { storyModel } from "./models/storyModel.js";
 import { reconcileReactionNotifications } from "./services/reactionNotificationService.js";
+import { messageModel } from "./models/messageModel.js";
 import { likeModel } from "./models/likeModel.js";
 import { followModel } from "./models/followModel.js";
 import { notificationModel } from "./models/notificationModel.js";
@@ -20,6 +21,7 @@ await Promise.all([
     likeModel.createIndexes(),
     followModel.createIndexes(),
     notificationModel.createIndexes(),
+    messageModel.createIndexes(),
 ]);
 const removedNotices = await reconcileReactionNotifications();
 console.info(`Reaction notifications reconciled: ${removedNotices} legacy/stale records removed`);

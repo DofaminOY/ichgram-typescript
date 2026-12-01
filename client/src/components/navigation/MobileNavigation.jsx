@@ -2,6 +2,7 @@ import { NavLink } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
+import { MessageNavIcon } from "./MessageNavIcon";
 import styles from "./MobileNavigation.module.css";
 
 /** Сохраняет доступное название при отображении только иконки. */
@@ -10,6 +11,7 @@ function MobileLink({
     label,
     icon,
     selectedIcon = icon,
+    unreadCount = 0,
     end = false,
     children,
     onNavigate,
@@ -20,11 +22,15 @@ function MobileLink({
             to={to}
             end={end}
             onClick={onNavigate}
-            aria-label={label}
+            aria-label={
+                label === "Messages" && unreadCount > 0 ? `Messages, ${unreadCount} unread` : label
+            }
             className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
         >
             {({ isActive }) =>
-                children || <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                children || (icon === "messages" ? (
+                    <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
+                ) : <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />)
             }
         </NavLink>
     );
@@ -37,6 +43,7 @@ export function MobileNavigation({
     onCreate,
     activeOverlay,
     onNavigate,
+    unreadCount = 0,
 }) {
     const { user } = useAuth();
 
@@ -73,6 +80,7 @@ export function MobileNavigation({
                 onNavigate={onNavigate}
                 to="/messages"
                 label="Messages"
+                unreadCount={unreadCount}
                 icon="messages"
                 selectedIcon="messages-filled"
             />

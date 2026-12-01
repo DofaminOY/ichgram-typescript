@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({ token: null, user: null }));
 vi.mock("../hooks/useAuth", () => ({ useAuth: () => auth }));
+vi.mock("../hooks/useUnreadMessages", () => ({ useUnreadMessages: () => 0 }));
 vi.mock("../pages/HomePage", () => ({ HomePage: () => <h1>Home test page</h1> }));
 vi.mock("../pages/LoginPage", () => ({ LoginPage: () => <h1>Login test page</h1> }));
 vi.mock("../components/search/SearchDrawer", () => ({

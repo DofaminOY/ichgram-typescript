@@ -2,6 +2,7 @@ import { NavLink } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
+import { MessageNavIcon } from "./MessageNavIcon";
 import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./Sidebar.module.css";
 
@@ -11,6 +12,7 @@ function SidebarLink({
     label,
     icon,
     selectedIcon = icon,
+    unreadCount = 0,
     end = false,
     children,
     onNavigate,
@@ -22,11 +24,17 @@ function SidebarLink({
             end={end}
             onClick={onNavigate}
             className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
-            aria-label={label}
+            aria-label={
+                label === "Messages" && unreadCount > 0 ? `Messages, ${unreadCount} unread` : label
+            }
         >
             {({ isActive }) => (
                 <>
-                    {children || <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />}
+                    {children || (icon === "messages" ? (
+                        <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
+                    ) : (
+                        <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                    ))}
                     <span className={styles.label}>{label}</span>
                 </>
             )}
@@ -35,7 +43,7 @@ function SidebarLink({
 }
 
 /** Сохраняет маршруты и действия Sidebar, заменяя временные буквы SVG-иконками Figma. */
-export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, onNavigate }) {
+export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, onNavigate, unreadCount = 0 }) {
     const { user } = useAuth();
 
     return (
@@ -74,6 +82,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                     onNavigate={onNavigate}
                     to="/messages"
                     label="Messages"
+                    unreadCount={unreadCount}
                     icon="messages"
                     selectedIcon="messages-filled"
                 />

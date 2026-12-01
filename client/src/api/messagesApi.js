@@ -3,6 +3,12 @@ import { searchApi } from "./searchApi";
 
 /** Читает список диалогов текущего пользователя. */
 export const messagesApi = {
+    getUnreadCount: (token) => httpClient("/messages/unread-count", {}, token),
+    markRead: (userId, throughMessageId, token) =>
+        httpClient(`/messages/${encodeURIComponent(userId)}/read`, {
+            method: "PUT",
+            data: { throughMessageId },
+        }, token),
     getConversations: (page = 1, limit = 20, token) =>
         httpClient(`/messages/conversations?page=${page}&limit=${limit}`, {}, token),
     /** Загружает историю с конкретным пользователем, начиная с новых сообщений. */

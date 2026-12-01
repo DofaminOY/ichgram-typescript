@@ -6,12 +6,16 @@ import { Footer } from "../components/navigation/Footer";
 import { SearchDrawer } from "../components/search/SearchDrawer";
 import { NotificationsDrawer } from "../components/notifications/NotificationsDrawer";
 import { PostEditorDialog } from "../components/posts/PostEditorDialog";
+import { useAuth } from "../hooks/useAuth";
+import { useUnreadMessages } from "../hooks/useUnreadMessages";
 import styles from "./AppLayout.module.css";
 /** Строит оболочку основных страниц с навигацией и временными диалогами. */
 export function AppLayout() {
     const [overlay, setOverlay] = useState(null);
     const [feedRevision, setFeedRevision] = useState(0);
     const navigate = useNavigate();
+    const { token, user } = useAuth();
+    const unreadCount = useUnreadMessages(token, user?.id);
     useEffect(() => {
         if (overlay === null || overlay === "create") return;
         /** Закрывает открытую панель или диалог по клавише Escape. */
@@ -35,6 +39,7 @@ export function AppLayout() {
         <div className={styles.shell}>
             <Sidebar
                 activeOverlay={overlay}
+                unreadCount={unreadCount}
                 onNavigate={close}
                 onSearch={() => open("search")}
                 onNotifications={() => open("notifications")}
@@ -45,12 +50,13 @@ export function AppLayout() {
                 inert={overlay === "notifications" || overlay === "search"}
             >
                 <main className={styles.main} id="main-content">
-                    <Outlet context={{ feedRevision }} />
+                    <Outlet context={{ feedRevision, messagesCanRead: overlay === null }} />
                 </main>
                 <Footer onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
             </div>
             <MobileNavigation
                 activeOverlay={overlay}
+                unreadCount={unreadCount}
                 onNavigate={close}
                 onSearch={() => open("search")}
                 onNotifications={() => open("notifications")}

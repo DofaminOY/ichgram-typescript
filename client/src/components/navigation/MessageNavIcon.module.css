@@ -1,0 +1,37 @@
+/* Размер SVG не меняется, счётчик не сдвигает пункты навигации. */
+.wrap {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+}
+.badge {
+    position: absolute;
+    inset: -5px -5px auto auto;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-width: 17px;
+    max-width: 23px;
+    height: 17px;
+    padding-inline: 2px;
+    border: 1px solid var(--color-bg);
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.badge.wide {
+    width: 23px;
+    font-size: 9px;
+    padding-inline: 1px;
+}

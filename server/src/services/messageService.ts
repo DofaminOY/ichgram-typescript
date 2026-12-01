@@ -159,6 +159,7 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
             recipient: recipientId,
             text,
             clientMessageId,
+            readAt: null,
         });
         return { ok: true, message: serializeMessage(created), isNew: true };
     } catch (error: unknown) {

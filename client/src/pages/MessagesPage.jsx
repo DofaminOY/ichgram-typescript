@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useOutletContext, useParams } from "react-router";
 import { messagesApi } from "../api/messagesApi";
 import { ConversationList } from "../components/messages/ConversationList";
 import { MessageList } from "../components/messages/MessageList";
 import { MessageComposer } from "../components/messages/MessageComposer";
 import { useAuth } from "../hooks/useAuth";
-import { connectChat } from "../lib/socketClient";
+import { connectChat, releaseChat } from "../lib/socketClient";
+import { useReadMessages } from "../hooks/useReadMessages";
 import styles from "./MessagesPage.module.css";
 
 const CONVERSATIONS_PER_PAGE = 20;
@@ -26,8 +27,11 @@ export function MessagesPage() {
     const { token, user } = useAuth();
     const { userId: selectedUserId = null } = useParams();
     const navigate = useNavigate();
+    const { messagesCanRead = true } = useOutletContext() ?? {};
     const socketRef = useRef(null);
+    const dialogsRequest = useRef(0);
     const [connected, setConnected] = useState(false);
+    const [connectionRevision, setConnectionRevision] = useState(0);
     const [dialogs, setDialogs] = useState({
         key: null,
         items: [],
@@ -51,136 +55,151 @@ export function MessagesPage() {
     const historyKey = `${token}:${selectedUserId}`;
     const currentDialogs = dialogs.key === dialogsKey ? dialogs : null;
     const currentHistory = history.key === historyKey ? history : null;
+    const latestIncoming = currentHistory?.items.findLast(
+        (message) => message.senderId === selectedUserId && message.recipientId === user?.id,
+    );
+    useReadMessages({
+        token,
+        peerId: selectedUserId,
+        throughMessageId: latestIncoming?.id,
+        enabled: messagesCanRead && Boolean(currentHistory?.user),
+    });
 
-    /** Повторно загружает первую страницу диалогов после нового сообщения. */
-    function refreshDialogs(activeToken) {
-        messagesApi
-            .getConversations(1, CONVERSATIONS_PER_PAGE, activeToken)
+    /** Обновляет диалоги после доставки, переподключения или возврата во вкладку. */
+    const refreshDialogs = useCallback((activeToken) => {
+        const request = ++dialogsRequest.current;
+        messagesApi.getConversations(1, CONVERSATIONS_PER_PAGE, activeToken)
             .then((result) => {
-                setDialogs(() => ({
+                if (request !== dialogsRequest.current) return;
+                setDialogs({
                     key: activeToken,
                     items: result.conversations,
                     page: 1,
                     hasMore: result.conversations.length === CONVERSATIONS_PER_PAGE,
                     error: "",
-                }));
-            })
-            .catch((cause) => {
-                setDialogs((previous) =>
-                    previous.key === activeToken
-                        ? { ...previous, error: cause.message || "Could not load conversations." }
-                        : previous,
-                );
-            });
-    }
-
-    useEffect(() => {
-        let active = true;
-        messagesApi
-            .getConversations(1, CONVERSATIONS_PER_PAGE, token)
-            .then((result) => {
-                if (!active) return;
-                setDialogs({
-                    key: token,
-                    items: result.conversations,
-                    page: 1,
-                    hasMore: result.conversations.length === CONVERSATIONS_PER_PAGE,
-                    error: "",
                 });
             })
             .catch((cause) => {
-                if (active)
-                    setDialogs({
-                        key: token,
-                        items: [],
-                        page: 1,
-                        hasMore: false,
-                        error: cause.message || "Could not load conversations.",
-                    });
+                if (request !== dialogsRequest.current) return;
+                setDialogs((previous) => previous.key === activeToken
+                    ? { ...previous, error: cause.message || "Could not load conversations." }
+                    : { key: activeToken, items: [], page: 1, hasMore: false,
+                        error: cause.message || "Could not load conversations." });
             });
+    }, []);
+
+    useEffect(() => {
+        if (!token) return;
+        function onVisible() {
+            if (document.visibilityState === "visible") refreshDialogs(token);
+        }
+        refreshDialogs(token);
+        window.addEventListener("focus", onVisible);
+        document.addEventListener("visibilitychange", onVisible);
+        const timer = setInterval(() => {
+            if (!socketRef.current?.connected) onVisible();
+        }, 30000);
         return () => {
-            active = false;
+            dialogsRequest.current += 1;
+            clearInterval(timer);
+            window.removeEventListener("focus", onVisible);
+            document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [token]);
+    }, [token, connectionRevision, refreshDialogs]);
 
     useEffect(() => {
         if (!selectedUserId) return;
         let active = true;
+        let revision = 0;
         const key = `${token}:${selectedUserId}`;
-        messagesApi
-            .getHistory(selectedUserId, 1, MESSAGES_PER_PAGE, token)
-            .then((result) => {
-                if (!active) return;
-                setHistory({
-                    key,
-                    peerId: selectedUserId,
-                    items: result.messages,
-                    page: 1,
-                    hasMore: result.messages.length === MESSAGES_PER_PAGE,
-                    user: result.user,
-                    error: "",
-                    loadingMore: false,
+        function loadHistory() {
+            const request = ++revision;
+            messagesApi.getHistory(selectedUserId, 1, MESSAGES_PER_PAGE, token)
+                .then((result) => {
+                    if (!active || request !== revision) return;
+                    setHistory((previous) => {
+                        const same = previous.key === key;
+                        return {
+                            key,
+                            peerId: selectedUserId,
+                            items: mergeMessages(same ? previous.items : [], result.messages),
+                            page: same ? previous.page : 1,
+                            hasMore: same && previous.page > 1 ? previous.hasMore : result.messages.length === MESSAGES_PER_PAGE,
+                            user: result.user,
+                            error: "",
+                            loadingMore: same && previous.loadingMore,
+                        };
+                    });
+                })
+                .catch((cause) => {
+                    if (!active || request !== revision) return;
+                    setHistory((previous) => previous.key === key ? { ...previous, error: cause.message || "Could not load messages." } : {
+                        key, peerId: selectedUserId, items: [], page: 1, hasMore: false,
+                        user: null, error: cause.message || "Could not load messages.", loadingMore: false,
+                    });
                 });
-            })
-            .catch((cause) => {
-                if (!active) return;
-                setHistory({
-                    key,
-                    peerId: selectedUserId,
-                    items: [],
-                    page: 1,
-                    hasMore: false,
-                    user: null,
-                    error: cause.message || "Could not load messages.",
-                    loadingMore: false,
-                });
-            });
+        }
+        function onVisible() {
+            if (document.visibilityState === "visible") loadHistory();
+        }
+        loadHistory();
+        window.addEventListener("focus", onVisible);
+        document.addEventListener("visibilitychange", onVisible);
+        const timer = setInterval(() => {
+            if (!socketRef.current?.connected) onVisible();
+        }, 30000);
         return () => {
             active = false;
+            clearInterval(timer);
+            window.removeEventListener("focus", onVisible);
+            document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [selectedUserId, token]);
+    }, [selectedUserId, token, connectionRevision]);
 
     useEffect(() => {
         if (!token || !user?.id) return;
         const socket = connectChat(token);
         socketRef.current = socket;
-        const onConnect = () => setConnected(true);
+        let active = true;
+        const onConnect = () => {
+            if (!active) return;
+            setConnected(true);
+            setConnectionRevision((previous) => previous + 1);
+        };
         const onDisconnect = () => setConnected(false);
         const onConnectError = () => setConnected(false);
         const onReceive = (message) => {
             const peerId = message.senderId === user.id ? message.recipientId : message.senderId;
-            setHistory((previous) =>
-                previous.peerId === peerId && previous.key?.startsWith(`${token}:`)
+            if (peerId === selectedUserId) {
+                const key = `${token}:${peerId}`;
+                setHistory((previous) => previous.key === key
                     ? { ...previous, items: mergeMessages(previous.items, [message]) }
-                    : previous,
-            );
-            // Сервер формирует актуальный порядок диалогов; ничего не сортируем наугад.
-            messagesApi
-                .getConversations(1, CONVERSATIONS_PER_PAGE, token)
-                .then((result) =>
-                    setDialogs({
-                        key: token,
-                        items: result.conversations,
-                        page: 1,
-                        hasMore: result.conversations.length === CONVERSATIONS_PER_PAGE,
-                        error: "",
-                    }),
-                )
-                .catch(() => {});
+                    : { key, peerId, items: [message], page: 1, hasMore: false,
+                        user: null, error: "", loadingMore: false });
+            }
+            // Сервер формирует актуальный порядок диалогов.
+            refreshDialogs(token);
         };
         socket.on("connect", onConnect);
         socket.on("disconnect", onDisconnect);
         socket.on("connect_error", onConnectError);
         socket.on("receiveMessage", onReceive);
+        // Сокет оболочки может быть уже подключён при входе в Messages.
+        queueMicrotask(() => {
+            if (!active) return;
+            if (socket.connected) setConnected(true);
+            else setConnected(false);
+        });
         return () => {
+            active = false;
             socket.off("connect", onConnect);
             socket.off("disconnect", onDisconnect);
             socket.off("connect_error", onConnectError);
             socket.off("receiveMessage", onReceive);
-            socket.disconnect();
+            releaseChat(token, socket);
             if (socketRef.current === socket) socketRef.current = null;
         };
-    }, [token, user?.id]);
+    }, [token, user?.id, selectedUserId, refreshDialogs]);
 
     useEffect(() => {
         const query = searchTerm.trim();

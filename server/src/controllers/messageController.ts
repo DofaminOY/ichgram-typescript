@@ -192,3 +192,56 @@ export const createMessage: RequestHandler = async (req, res) => {
     }
     res.status(result.isNew ? 201 : 200).json({ data: { message: result.message } });
 };
+
+/** Считает все новые входящие сообщения, а не количество диалогов. */
+export const getUnreadMessageCount: RequestHandler = async (_req, res) => {
+    const userId = await ownerId(res);
+    if (!userId) return;
+    // Старые документы без readAt считаем прочитанными: их историю чтения восстановить нельзя.
+    const count = await messageModel.countDocuments({
+        recipient: userId,
+        readAt: { $eq: null, $exists: true },
+    });
+    res.status(200).json({ data: { count } });
+};
+
+/** Отмечает входящие в одном диалоге до последнего реально загруженного сообщения. */
+export const markMessagesRead: RequestHandler = async (req, res) => {
+    const userId = await ownerId(res);
+    if (!userId) return;
+    const peerId = req.params.userId;
+    const body: unknown = req.body;
+    if (
+        typeof peerId !== "string" || !ID.test(peerId) || peerId === userId ||
+        !body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || !("throughMessageId" in body) ||
+        typeof body.throughMessageId !== "string" || !ID.test(body.throughMessageId)
+    ) {
+        res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid read boundary" } });
+        return;
+    }
+    const boundary = await messageModel.findOne({
+        _id: body.throughMessageId,
+        sender: peerId,
+        recipient: userId,
+    }).select("createdAt").lean();
+    if (!boundary) {
+        res.status(404).json({ error: { code: "MESSAGE_NOT_FOUND", message: "Message not found" } });
+        return;
+    }
+    const result = await messageModel.updateMany({
+        sender: peerId,
+        recipient: userId,
+        readAt: { $eq: null, $exists: true },
+        $or: [
+            { createdAt: { $lt: boundary.createdAt } },
+            { createdAt: boundary.createdAt, _id: { $lte: boundary._id } },
+        ],
+    }, { $set: { readAt: new Date() } }, { timestamps: false });
+    // Обновление идемпотентно; собственные исходящие и чужие диалоги не затрагиваются.
+    if (result.modifiedCount > 0) {
+        const io = req.app.get("socketIo") as Server | undefined;
+        io?.to(`user:${userId}`).emit("messagesRead");
+    }
+    res.status(200).json({ data: { marked: result.modifiedCount } });
+};
