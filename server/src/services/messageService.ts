@@ -1,5 +1,6 @@
 import { messageModel } from "../models/messageModel.js";
 import { userModel } from "../models/userModel.js";
+import { wasMessageDeleted, withConversationLock } from "./conversationDeletionService.js";
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const CLIENT_ID = /^[a-zA-Z\d_-]{8,80}$/;
@@ -103,7 +104,9 @@ export function validateMessagePayload(
 export async function sendPrivateMessage(senderId: string, input: unknown): Promise<MessageResult> {
     const checked = validateMessagePayload(input);
     if ("ok" in checked) return checked;
-    const { recipientId, text, clientMessageId } = checked;
+    const { text, clientMessageId } = checked;
+    const recipientId = checked.recipientId.toLowerCase();
+    senderId = senderId.toLowerCase();
     if (!OBJECT_ID.test(senderId)) {
         return {
             ok: false,
@@ -136,38 +139,46 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
         return { ok: false, status: 404, code: "USER_NOT_FOUND", message: "Recipient not found" };
     }
 
-    /** Повторный запрос возвращает прежнее сообщение, но не разрешает менять его содержание. */
-    async function getExisting(): Promise<MessageResult | null> {
-        const existing = await messageModel.findOne({ sender: senderId, clientMessageId });
-        if (!existing) return null;
-        if (existing.recipient.toString() !== recipientId || existing.text !== text) {
-            return {
-                ok: false,
-                status: 409,
-                code: "MESSAGE_ID_CONFLICT",
-                message: "Message identifier is already used",
-            };
+    return withConversationLock<MessageResult>(senderId, recipientId, async () => {
+        /** Повторный запрос возвращает прежнее сообщение, но не разрешает менять его содержание. */
+        async function getExisting(): Promise<MessageResult | null> {
+            const existing = await messageModel.findOne({ sender: senderId, clientMessageId });
+            if (!existing) return null;
+            if (existing.recipient.toString() !== recipientId || existing.text !== text) {
+                return {
+                    ok: false,
+                    status: 409,
+                    code: "MESSAGE_ID_CONFLICT",
+                    message: "Message identifier is already used",
+                };
+            }
+            if (existing.deletedFor?.some((id) => id.toString() === senderId)) {
+                return { ok: false, status: 409, code: "MESSAGE_DELETED", message: "Message was deleted" };
+            }
+            return { ok: true, message: serializeMessage(existing), isNew: false };
         }
-        return { ok: true, message: serializeMessage(existing), isNew: false };
-    }
 
-    const existing = await getExisting();
-    if (existing) return existing;
-    try {
-        const created = await messageModel.create({
-            sender: senderId,
-            recipient: recipientId,
-            text,
-            clientMessageId,
-            readAt: null,
-        });
-        return { ok: true, message: serializeMessage(created), isNew: true };
-    } catch (error: unknown) {
-        // При гонке двух отправок уникальный индекс выбирает одну запись.
-        if (error && typeof error === "object" && "code" in error && error.code === 11000) {
-            const raced = await getExisting();
-            if (raced) return raced;
+        const existing = await getExisting();
+        if (existing) return existing;
+        if (await wasMessageDeleted(senderId, clientMessageId)) {
+            return { ok: false, status: 409, code: "MESSAGE_DELETED", message: "Message was deleted" };
         }
-        throw error;
-    }
+        try {
+            const created = await messageModel.create({
+                sender: senderId,
+                recipient: recipientId,
+                text,
+                clientMessageId,
+                readAt: null,
+            });
+            return { ok: true, message: serializeMessage(created), isNew: true };
+        } catch (error: unknown) {
+            // При гонке двух отправок уникальный индекс выбирает одну запись.
+            if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+                const raced = await getExisting();
+                if (raced) return raced;
+            }
+            throw error;
+        }
+    });
 }

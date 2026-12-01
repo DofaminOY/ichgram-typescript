@@ -4,13 +4,16 @@ import { messagesApi } from "../api/messagesApi";
 import { ConversationList } from "../components/messages/ConversationList";
 import { MessageList } from "../components/messages/MessageList";
 import { MessageComposer } from "../components/messages/MessageComposer";
+import { ConversationActions } from "../components/messages/ConversationActions";
 import { useAuth } from "../hooks/useAuth";
-import { connectChat, releaseChat } from "../lib/socketClient";
+import { connectChat, releaseChat, MESSAGES_READ_EVENT } from "../lib/socketClient";
 import { useReadMessages } from "../hooks/useReadMessages";
 import styles from "./MessagesPage.module.css";
 
 const CONVERSATIONS_PER_PAGE = 20;
 const MESSAGES_PER_PAGE = 30;
+const CONVERSATION_DELETED_EVENT = "ichgram:conversation-deleted";
+const HISTORY_CHANGED_EVENT = "ichgram:history-changed";
 
 /** Добавляет новые сообщения без повторов, сохраняя порядок по времени и ID. */
 function mergeMessages(previous, incoming) {
@@ -30,6 +33,8 @@ export function MessagesPage() {
     const { messagesCanRead = true } = useOutletContext() ?? {};
     const socketRef = useRef(null);
     const dialogsRequest = useRef(0);
+    const historyRequest = useRef(0);
+    const [historyRefresh, setHistoryRefresh] = useState(0);
     const [connected, setConnected] = useState(false);
     const [connectionRevision, setConnectionRevision] = useState(0);
     const [dialogs, setDialogs] = useState({
@@ -110,30 +115,27 @@ export function MessagesPage() {
     useEffect(() => {
         if (!selectedUserId) return;
         let active = true;
-        let revision = 0;
         const key = `${token}:${selectedUserId}`;
         function loadHistory() {
-            const request = ++revision;
+            const request = ++historyRequest.current;
             messagesApi.getHistory(selectedUserId, 1, MESSAGES_PER_PAGE, token)
                 .then((result) => {
-                    if (!active || request !== revision) return;
-                    setHistory((previous) => {
-                        const same = previous.key === key;
-                        return {
-                            key,
-                            peerId: selectedUserId,
-                            items: mergeMessages(same ? previous.items : [], result.messages),
-                            page: same ? previous.page : 1,
-                            hasMore: same && previous.page > 1 ? previous.hasMore : result.messages.length === MESSAGES_PER_PAGE,
-                            user: result.user,
-                            error: "",
-                            loadingMore: same && previous.loadingMore,
-                        };
+                    if (!active || request !== historyRequest.current) return;
+                    // Ответ сервера заменяет снимок: объединение вернуло бы удалённые записи.
+                    setHistory({
+                        key,
+                        peerId: selectedUserId,
+                        items: result.messages,
+                        page: 1,
+                        hasMore: result.messages.length === MESSAGES_PER_PAGE,
+                        user: result.user,
+                        error: "",
+                        loadingMore: false,
                     });
                 })
                 .catch((cause) => {
-                    if (!active || request !== revision) return;
-                    setHistory((previous) => previous.key === key ? { ...previous, error: cause.message || "Could not load messages." } : {
+                    if (!active || request !== historyRequest.current) return;
+                    setHistory((previous) => previous.key === key ? { ...previous, items: [], page: 1, hasMore: false, loadingMore: false, error: cause.message || "Could not load messages." } : {
                         key, peerId: selectedUserId, items: [], page: 1, hasMore: false,
                         user: null, error: cause.message || "Could not load messages.", loadingMore: false,
                     });
@@ -150,11 +152,12 @@ export function MessagesPage() {
         }, 30000);
         return () => {
             active = false;
+            historyRequest.current += 1;
             clearInterval(timer);
             window.removeEventListener("focus", onVisible);
             document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [selectedUserId, token, connectionRevision]);
+    }, [selectedUserId, token, connectionRevision, historyRefresh]);
 
     useEffect(() => {
         if (!token || !user?.id) return;
@@ -168,22 +171,44 @@ export function MessagesPage() {
         };
         const onDisconnect = () => setConnected(false);
         const onConnectError = () => setConnected(false);
+        function reloadHistory() {
+            historyRequest.current += 1;
+            setHistoryRefresh((previous) => previous + 1);
+        }
         const onReceive = (message) => {
             const peerId = message.senderId === user.id ? message.recipientId : message.senderId;
-            if (peerId === selectedUserId) {
-                const key = `${token}:${peerId}`;
-                setHistory((previous) => previous.key === key
-                    ? { ...previous, items: mergeMessages(previous.items, [message]) }
-                    : { key, peerId, items: [message], page: 1, hasMore: false,
-                        user: null, error: "", loadingMore: false });
-            }
-            // Сервер формирует актуальный порядок диалогов.
+            if (peerId === selectedUserId) reloadHistory();
+            // Сокет — сигнал перечитать видимую историю, а не источник устаревших копий.
             refreshDialogs(token);
         };
+        function onDeleted({ peerId }) {
+            if (!peerId) return;
+            setDialogs((previous) => previous.key === token
+                ? { ...previous, items: previous.items.filter((item) => item.user.id !== peerId) }
+                : previous);
+            setHistory((previous) => previous.key === `${token}:${peerId}`
+                ? { ...previous, items: [], page: 1, hasMore: false, loadingMore: false, error: "" }
+                : previous);
+            if (peerId === selectedUserId) reloadHistory();
+            refreshDialogs(token);
+        }
+        function onLocalDeleted(event) {
+            if (event.detail?.userId !== user.id) return;
+            onDeleted(event.detail);
+            if (event.detail.peerId === selectedUserId) navigate("/messages");
+        }
+        function onLocalHistoryChanged(event) {
+            if (event.detail?.userId !== user.id) return;
+            if (event.detail.peerId === selectedUserId) reloadHistory();
+            refreshDialogs(token);
+        }
         socket.on("connect", onConnect);
         socket.on("disconnect", onDisconnect);
         socket.on("connect_error", onConnectError);
         socket.on("receiveMessage", onReceive);
+        socket.on("conversationDeleted", onDeleted);
+        window.addEventListener(CONVERSATION_DELETED_EVENT, onLocalDeleted);
+        window.addEventListener(HISTORY_CHANGED_EVENT, onLocalHistoryChanged);
         // Сокет оболочки может быть уже подключён при входе в Messages.
         queueMicrotask(() => {
             if (!active) return;
@@ -196,10 +221,13 @@ export function MessagesPage() {
             socket.off("disconnect", onDisconnect);
             socket.off("connect_error", onConnectError);
             socket.off("receiveMessage", onReceive);
+            socket.off("conversationDeleted", onDeleted);
+            window.removeEventListener(CONVERSATION_DELETED_EVENT, onLocalDeleted);
+            window.removeEventListener(HISTORY_CHANGED_EVENT, onLocalHistoryChanged);
             releaseChat(token, socket);
             if (socketRef.current === socket) socketRef.current = null;
         };
-    }, [token, user?.id, selectedUserId, refreshDialogs]);
+    }, [token, user?.id, selectedUserId, refreshDialogs, navigate]);
 
     useEffect(() => {
         const query = searchTerm.trim();
@@ -224,12 +252,14 @@ export function MessagesPage() {
     async function loadMoreDialogs() {
         if (!currentDialogs?.hasMore) return;
         const nextPage = currentDialogs.page + 1;
+        const request = dialogsRequest.current;
         try {
             const result = await messagesApi.getConversations(
                 nextPage,
                 CONVERSATIONS_PER_PAGE,
                 token,
             );
+            if (request !== dialogsRequest.current) return;
             setDialogs((previous) =>
                 previous.key === token
                     ? {
@@ -247,13 +277,14 @@ export function MessagesPage() {
                     : previous,
             );
         } catch (cause) {
-            setDialogs((previous) => ({ ...previous, error: cause.message }));
+            if (request === dialogsRequest.current) setDialogs((previous) => ({ ...previous, error: cause.message }));
         }
     }
 
     async function loadOlderMessages() {
         if (!currentHistory?.hasMore || currentHistory.loadingMore || !selectedUserId) return;
         const nextPage = currentHistory.page + 1;
+        const request = historyRequest.current;
         setHistory((previous) => ({ ...previous, loadingMore: true }));
         try {
             const result = await messagesApi.getHistory(
@@ -262,6 +293,7 @@ export function MessagesPage() {
                 MESSAGES_PER_PAGE,
                 token,
             );
+            if (request !== historyRequest.current) return;
             setHistory((previous) =>
                 previous.key === historyKey
                     ? {
@@ -274,6 +306,7 @@ export function MessagesPage() {
                     : previous,
             );
         } catch (cause) {
+            if (request !== historyRequest.current) return;
             setHistory((previous) =>
                 previous.key === historyKey
                     ? { ...previous, loadingMore: false, error: cause.message }
@@ -288,7 +321,6 @@ export function MessagesPage() {
         const clientMessageId = crypto.randomUUID();
         const payload = { recipientId: selectedUserId, text, clientMessageId };
         const socket = socketRef.current;
-        let message;
         if (socket?.connected) {
             try {
                 const reply = await new Promise((resolve, reject) => {
@@ -304,24 +336,27 @@ export function MessagesPage() {
                     rejectError.name = "MessageRejectedError";
                     throw rejectError;
                 }
-                message = reply.message;
+
             } catch (cause) {
                 // Ошибка подтверждения сокета допускает REST-повтор с тем же ID.
                 // Ошибка валидации сервера передаётся пользователю без повторной отправки.
                 if (cause?.name === "MessageRejectedError") throw cause;
-                const result = await messagesApi.send(selectedUserId, text, clientMessageId, token);
-                message = result.message;
+                await messagesApi.send(selectedUserId, text, clientMessageId, token);
             }
         } else {
-            const result = await messagesApi.send(selectedUserId, text, clientMessageId, token);
-            message = result.message;
+            await messagesApi.send(selectedUserId, text, clientMessageId, token);
         }
-        setHistory((previous) =>
-            previous.key === historyKey
-                ? { ...previous, items: mergeMessages(previous.items, [message]) }
-                : previous,
-        );
-        refreshDialogs(token);
+        window.dispatchEvent(new CustomEvent(HISTORY_CHANGED_EVENT, {
+            detail: { userId: user?.id, peerId: selectedUserId },
+        }));
+    }
+
+    async function deleteConversation(scope) {
+        await messagesApi.deleteConversation(selectedUserId, scope, token);
+        window.dispatchEvent(new CustomEvent(CONVERSATION_DELETED_EVENT, {
+            detail: { userId: user?.id, peerId: selectedUserId },
+        }));
+        window.dispatchEvent(new Event(MESSAGES_READ_EVENT));
     }
 
     const results = search.query === searchTerm.trim() ? search.items : [];
@@ -422,6 +457,9 @@ export function MessagesPage() {
                             <strong>
                                 {selectedUser ? `@${selectedUser.username}` : "Conversation"}
                             </strong>
+                            {selectedUser && (
+                                <ConversationActions key={`${user?.id}:${selectedUserId}`} username={selectedUser.username} onDelete={deleteConversation} />
+                            )}
                         </header>
                         {currentHistory?.error && (
                             <p className={styles.error} role="alert">

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     createMessage,
+    deleteConversation,
     listConversations,
     listMessages,
     getUnreadMessageCount,
@@ -16,3 +17,4 @@ messageRoutes.get("/unread-count", getUnreadMessageCount);
 messageRoutes.put("/:userId/read", markMessagesRead);
 messageRoutes.get("/:userId", listMessages);
 messageRoutes.post("/:userId", createMessage);
+messageRoutes.delete("/:userId", deleteConversation);

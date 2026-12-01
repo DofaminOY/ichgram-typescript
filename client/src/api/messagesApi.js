@@ -3,6 +3,11 @@ import { searchApi } from "./searchApi";
 
 /** Читает список диалогов текущего пользователя. */
 export const messagesApi = {
+    deleteConversation: (userId, scope, token) =>
+        httpClient(`/messages/${encodeURIComponent(userId)}`, {
+            method: "DELETE",
+            data: { scope },
+        }, token),
     getUnreadCount: (token) => httpClient("/messages/unread-count", {}, token),
     markRead: (userId, throughMessageId, token) =>
         httpClient(`/messages/${encodeURIComponent(userId)}/read`, {

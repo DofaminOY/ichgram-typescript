@@ -3,6 +3,8 @@ import { connectToDatabase } from "./config/db.js";
 import { storyModel } from "./models/storyModel.js";
 import { reconcileReactionNotifications } from "./services/reactionNotificationService.js";
 import { messageModel } from "./models/messageModel.js";
+import { deletedMessageReceiptModel } from "./models/deletedMessageReceiptModel.js";
+import { scheduleDeletedMessagePurge } from "./services/conversationDeletionService.js";
 import { likeModel } from "./models/likeModel.js";
 import { followModel } from "./models/followModel.js";
 import { notificationModel } from "./models/notificationModel.js";
@@ -22,7 +24,9 @@ await Promise.all([
     followModel.createIndexes(),
     notificationModel.createIndexes(),
     messageModel.createIndexes(),
+    deletedMessageReceiptModel.createIndexes(),
 ]);
+await scheduleDeletedMessagePurge();
 const removedNotices = await reconcileReactionNotifications();
 console.info(`Reaction notifications reconciled: ${removedNotices} legacy/stale records removed`);
 const app = createApp(env.CLIENT_URL);

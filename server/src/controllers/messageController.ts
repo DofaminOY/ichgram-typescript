@@ -4,6 +4,7 @@ import type { Server } from "socket.io";
 import { messageModel } from "../models/messageModel.js";
 import { userModel } from "../models/userModel.js";
 import { sendPrivateMessage, serializeMessage } from "../services/messageService.js";
+import { deleteConversationHistory } from "../services/conversationDeletionService.js";
 
 const ID = /^[a-f\d]{24}$/i;
 
@@ -63,7 +64,7 @@ export const listConversations: RequestHandler = async (req, res) => {
         }[];
     };
     const [result] = await messageModel.aggregate<Aggregated>([
-        { $match: { $or: [{ sender: me }, { recipient: me }] } },
+        { $match: { $or: [{ sender: me }, { recipient: me }], deletedFor: { $ne: me } } },
         { $sort: { createdAt: -1, _id: -1 } },
         {
             $addFields: {
@@ -131,6 +132,7 @@ export const listMessages: RequestHandler = async (req, res) => {
         return;
     }
     const filter = {
+        deletedFor: { $ne: new Types.ObjectId(userId) },
         $or: [
             { sender: userId, recipient: peerId },
             { sender: peerId, recipient: userId },
@@ -200,6 +202,7 @@ export const getUnreadMessageCount: RequestHandler = async (_req, res) => {
     // Старые документы без readAt считаем прочитанными: их историю чтения восстановить нельзя.
     const count = await messageModel.countDocuments({
         recipient: userId,
+        deletedFor: { $ne: new Types.ObjectId(userId) },
         readAt: { $eq: null, $exists: true },
     });
     res.status(200).json({ data: { count } });
@@ -224,6 +227,7 @@ export const markMessagesRead: RequestHandler = async (req, res) => {
         _id: body.throughMessageId,
         sender: peerId,
         recipient: userId,
+        deletedFor: { $ne: new Types.ObjectId(userId) },
     }).select("createdAt").lean();
     if (!boundary) {
         res.status(404).json({ error: { code: "MESSAGE_NOT_FOUND", message: "Message not found" } });
@@ -232,6 +236,7 @@ export const markMessagesRead: RequestHandler = async (req, res) => {
     const result = await messageModel.updateMany({
         sender: peerId,
         recipient: userId,
+        deletedFor: { $ne: new Types.ObjectId(userId) },
         readAt: { $eq: null, $exists: true },
         $or: [
             { createdAt: { $lt: boundary.createdAt } },
@@ -244,4 +249,30 @@ export const markMessagesRead: RequestHandler = async (req, res) => {
         io?.to(`user:${userId}`).emit("messagesRead");
     }
     res.status(200).json({ data: { marked: result.modifiedCount } });
+};
+
+/** Удаляет переписку только между текущим пользователем и указанным собеседником. */
+export const deleteConversation: RequestHandler = async (req, res) => {
+    const userId = await ownerId(res);
+    if (!userId) return;
+    const peerId = req.params.userId;
+    const body: unknown = req.body;
+    if (typeof peerId !== "string" || !ID.test(peerId) || peerId.toLowerCase() === userId.toLowerCase() ||
+        !body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || !("scope" in body) ||
+        (body.scope !== "me" && body.scope !== "everyone")) {
+        res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid conversation or deletion scope" } });
+        return;
+    }
+    const peer = peerId.toLowerCase();
+    await deleteConversationHistory(userId, peer, body.scope);
+    const io = req.app.get("socketIo") as Server | undefined;
+    // Не оповещаем другого участника о приватном удалении только у себя.
+    io?.to(`user:${userId}`).emit("conversationDeleted", { peerId: peer });
+    io?.to(`user:${userId}`).emit("messagesRead");
+    if (body.scope === "everyone") {
+        io?.to(`user:${peer}`).emit("conversationDeleted", { peerId: userId });
+        io?.to(`user:${peer}`).emit("messagesRead");
+    }
+    res.status(200).json({ data: { deleted: true } });
 };

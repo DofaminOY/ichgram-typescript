@@ -8,6 +8,8 @@ const messageModelSchema = new Schema(
         clientMessageId: { type: String, required: true, maxlength: 80 },
         // null — новое непрочитанное; отсутствие поля — старое сообщение.
         readAt: { type: Date },
+        // Скрываем только копию участника; старые сообщения доступны обоим.
+        deletedFor: { type: [Schema.Types.ObjectId], default: undefined },
     },
     { timestamps: true },
 );
