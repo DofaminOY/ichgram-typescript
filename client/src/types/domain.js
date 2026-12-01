@@ -23,12 +23,12 @@
 
 /**
  * Описывает комментарий к публикации.
- * @typedef {{ id: string, author: SafeUser, postId: string, text: string, createdAt: string }} Comment
+ * @typedef {{ id: string, author: SafeUser, postId: string, text: string, createdAt: string, editedAt: string|null, parentCommentId: string|null, replyTo: {id: string, username: string}|null }} Comment
  */
 
 /**
  * Описывает уведомление о лайке, комментарии или подписке.
- * @typedef {{ id: string, actor: SafeUser, type: "like" | "comment" | "follow", postId?: string, readAt?: string | null, createdAt: string }} Notification
+ * @typedef {{ id: string, actor: SafeUser, type: "like" | "comment" | "follow" | "reply", postId?: string, readAt?: string | null, createdAt: string }} Notification
  */
 
 export {};

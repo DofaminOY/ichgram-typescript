@@ -59,3 +59,26 @@
     .textarea { font-size: 16px; }
     .submit { min-height: 44px; }
 }
+
+.replyHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    overflow-wrap: anywhere;
+}
+.cancelReply {
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 0;
+}
+.cancelReply:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 767px), (pointer: coarse) {
+    .cancelReply { min-height: 44px; }
+}

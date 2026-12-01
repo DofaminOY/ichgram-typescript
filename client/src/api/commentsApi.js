@@ -3,17 +3,23 @@ import { httpClient } from "./httpClient";
 /** Обращается к API просмотра, создания, изменения и удаления комментариев. */
 export const commentsApi = {
     /** Получает страницу комментариев в хронологическом порядке. */
-    getComments(postId, page, limit, token) {
-        return httpClient(
+    async getComments(postId, page, limit, token, cursor = null) {
+        const { data, meta } = await httpClient(
             `/posts/${postId}/comments`,
-            { method: "GET", params: { page, limit } },
+            { method: "GET", params: { page, limit, ...(cursor ? { cursor } : {}) } },
             token,
+            { includeMeta: true },
         );
+        return { ...data, hasMore: Boolean(meta?.hasMore), nextCursor: meta?.nextCursor ?? null };
     },
 
     /** Отправляет текст от имени пользователя, указанного в JWT. */
-    createComment(postId, text, token) {
-        return httpClient(`/posts/${postId}/comments`, { method: "POST", data: { text } }, token);
+    createComment(postId, text, token, replyToCommentId = null) {
+        return httpClient(
+            `/posts/${postId}/comments`,
+            { method: "POST", data: { text, ...(replyToCommentId ? { replyToCommentId } : {}) } },
+            token,
+        );
     },
 
     /** Обновляет только текст комментария его автора. */

@@ -13,7 +13,7 @@ type PublicActor = {
 type PopulatedNotification = {
     _id: { toString(): string };
     actor: PublicActor | null;
-    type: "like" | "comment" | "follow";
+    type: "like" | "comment" | "follow" | "reply";
     post?: { toString(): string } | null;
     comment?: { toString(): string } | null;
     readAt?: Date | null;

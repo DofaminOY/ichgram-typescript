@@ -4,7 +4,7 @@ const notificationModelSchema = new Schema(
     {
         recipient: { type: Schema.Types.ObjectId, ref: "User", required: true },
         actor: { type: Schema.Types.ObjectId, ref: "User", required: true },
-        type: { type: String, enum: ["like", "comment", "follow"], required: true },
+        type: { type: String, enum: ["like", "comment", "follow", "reply"], required: true },
         post: { type: Schema.Types.ObjectId, ref: "Post", default: null },
         comment: { type: Schema.Types.ObjectId, ref: "Comment", default: null },
         readAt: { type: Date, default: null },

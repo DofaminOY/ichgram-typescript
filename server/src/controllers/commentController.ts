@@ -1,10 +1,11 @@
 import type { RequestHandler } from "express";
+import { Types } from "mongoose";
 import { commentModel } from "../models/commentModel.js";
 import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { createNotification } from "../services/notificationService.js";
-import { validateCommentInput } from "../validators/commentValidators.js";
+import { validateCommentInput, validateCreateCommentInput } from "../validators/commentValidators.js";
 
 const COMMENT_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -76,6 +77,8 @@ type PopulatedComment = {
     createdAt: Date;
     updatedAt: Date;
     editedAt?: Date | null;
+    parentComment?: { toString(): string } | null;
+    replyTo?: Pick<PublicAuthor, "_id" | "username"> | null;
 };
 
 /** Выдаёт комментарий без приватных данных и с явным временем редактирования. */
@@ -95,6 +98,10 @@ function serializeComment(comment: PopulatedComment) {
         createdAt: comment.createdAt,
         updatedAt: comment.updatedAt,
         editedAt: comment.editedAt ?? null,
+        parentCommentId: comment.parentComment?.toString() ?? null,
+        replyTo: comment.replyTo
+            ? { id: comment.replyTo._id.toString(), username: comment.replyTo.username }
+            : null,
     };
 }
 
@@ -112,21 +119,38 @@ export const listComments: RequestHandler = async (req, res) => {
     }
 
     const { page, limit } = pagination;
+    // Курсор не зависит от существования последней записи: удаление не сдвигает страницы.
+    const cursor = req.query.cursor;
+    let after: { date: Date; id: Types.ObjectId } | undefined;
+    if (cursor !== undefined) {
+        const match = typeof cursor === "string" && /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z):([a-f\d]{24})$/i.exec(cursor);
+        if (!match || !match[1] || !match[2] || !Number.isFinite(Date.parse(match[1]))) {
+            res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid cursor" } });
+            return;
+        }
+        after = { date: new Date(match[1]), id: new Types.ObjectId(match[2]) };
+    }
+    const query = after
+        ? { post: postId, $or: [{ createdAt: { $gt: after.date } }, { createdAt: after.date, _id: { $gt: after.id } }] }
+        : { post: postId };
     const [total, records] = await Promise.all([
         commentModel.countDocuments({ post: postId }),
         commentModel
-            .find({ post: postId })
+            .find(query)
             .sort({ createdAt: 1, _id: 1 })
-            .skip((page - 1) * limit)
-            .limit(limit)
+            .skip(after ? 0 : (page - 1) * limit)
+            .limit(limit + 1)
             .populate("author", "username fullName profileImage")
+            .populate("replyTo", "username")
             .lean(),
     ]);
 
-    const comments = (records as unknown as PopulatedComment[]).map(serializeComment);
+    const hasMore = records.length > limit;
+    const comments = (records.slice(0, limit) as unknown as PopulatedComment[]).map(serializeComment);
+    const last = comments.at(-1);
     res.status(200).json({
         data: { postId, comments },
-        meta: { page, limit, total, hasMore: page * limit < total },
+        meta: { page, limit, total, hasMore, nextCursor: hasMore && last ? `${last.createdAt.toISOString()}:${last.id}` : null },
     });
 };
 
@@ -138,7 +162,7 @@ export const createComment: RequestHandler = async (req, res) => {
     const userId = await currentAuthorId(res);
     if (!userId) return;
 
-    const validation = validateCommentInput(req.body);
+    const validation = validateCreateCommentInput(req.body);
     if (!validation.valid) {
         res.status(400).json({
             error: {
@@ -150,28 +174,51 @@ export const createComment: RequestHandler = async (req, res) => {
         return;
     }
 
-    // Свойство author берём из JWT; нельзя назначить чужого автора через body.
+    // Проверяем, что адресат действительно написал комментарий в этой публикации.
+    const target = validation.data.replyToCommentId
+        ? await commentModel.findOne({ _id: validation.data.replyToCommentId, post: postId })
+            .select("author parentComment").lean()
+        : null;
+    if (validation.data.replyToCommentId && !target) {
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        return;
+    }
+    // Свойство author берём из JWT. Ответ на ответ остаётся в той же ветке.
     const created = await commentModel.create({
         post: postId,
         author: userId,
         text: validation.data.text,
+        parentComment: target ? (target.parentComment ?? target._id) : null,
+        replyTo: target?.author ?? null,
     });
     const post = await postModel.findById(postId).select("author");
-    if (post) {
-        await createNotification({
-            recipientId: post.author.toString(),
-            actorId: userId,
-            type: "comment",
-            postId,
-            commentId: created._id.toString(),
-        });
+    if (!post) {
+        // Публикация могла быть удалена между проверкой и созданием комментария.
+        await commentModel.deleteOne({ _id: created._id });
+        res.status(404).json({ error: { code: "POST_NOT_FOUND", message: "Post not found" } });
+        return;
+    }
+    const recipient = target?.author.toString();
+    const postOwner = post.author.toString();
+    // Владелец поста по-прежнему получает комментарии. Адресат получает Reply;
+    // если это один пользователь, отправляем только одно уведомление.
+    if (recipient && await userModel.exists({ _id: recipient })) {
+        await createNotification({ recipientId: recipient, actorId: userId, type: "reply", postId, commentId: created._id.toString() });
+    }
+    if (postOwner !== recipient) {
+        await createNotification({ recipientId: postOwner, actorId: userId, type: "comment", postId, commentId: created._id.toString() });
     }
 
     const populated = await commentModel
         .findById(created._id)
         .populate("author", "username fullName profileImage")
+        .populate("replyTo", "username")
         .lean();
 
+    if (!populated) {
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        return;
+    }
     res.status(201).json({
         data: { comment: serializeComment(populated as unknown as PopulatedComment) },
     });
@@ -234,9 +281,10 @@ export const editComment: RequestHandler = async (req, res) => {
                 createdAt: { $gt: new Date(Date.now() - COMMENT_EDIT_WINDOW_MS) },
             },
             { $set: { text: validation.data.text, editedAt: new Date() } },
-            { new: true, runValidators: true },
+            { returnDocument: "after", runValidators: true },
         )
         .populate("author", "username fullName profileImage")
+        .populate("replyTo", "username")
         .lean();
     if (!updated) {
         const stillExists = await commentModel.exists({
@@ -282,6 +330,7 @@ export const deleteComment: RequestHandler = async (req, res) => {
         });
         return;
     }
+    // Ответы других авторов не удаляем: интерфейс сохраняет ветку с отметкой об удалении.
     await notificationModel.deleteMany({ comment: deleted._id });
     res.status(200).json({ data: { deleted: true, commentId: deleted._id.toString(), postId } });
 };

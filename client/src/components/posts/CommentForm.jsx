@@ -1,12 +1,17 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./CommentForm.module.css";
 
 const MAX_LENGTH = 1000;
 
 /** Проверяет текст перед отправкой и очищает форму только после успеха. */
-export function CommentForm({ onSubmit, disabled = false }) {
+export function CommentForm({ onSubmit, disabled = false, replyTarget = null, onCancelReply }) {
     const [text, setText] = useState("");
     const inputId = useId();
+    const inputRef = useRef(null);
+    const replyId = replyTarget?.id;
+    useEffect(() => {
+        if (replyId) inputRef.current?.focus();
+    }, [replyId]);
     const length = Array.from(text.trim()).length;
     const canSubmit = !disabled && length > 0 && length <= MAX_LENGTH;
 
@@ -28,14 +33,22 @@ export function CommentForm({ onSubmit, disabled = false }) {
 
     return (
         <form className={styles.form} onSubmit={handleSubmit}>
-            <label className={styles.label} htmlFor={inputId}>
-                Comment
-            </label>
+            <div className={styles.replyHeader}>
+                <label className={styles.label} htmlFor={inputId}>
+                    {replyTarget ? `Replying to @${replyTarget.author.username}` : "Comment"}
+                </label>
+                {replyTarget && (
+                    <button className={styles.cancelReply} type="button" disabled={disabled} onClick={onCancelReply}>
+                        Cancel reply
+                    </button>
+                )}
+            </div>
             <textarea
                 id={inputId}
+                ref={inputRef}
                 className={styles.textarea}
-                aria-label="New comment"
-                placeholder="Add a comment..."
+                aria-label={replyTarget ? `Reply to @${replyTarget.author.username}` : "New comment"}
+                placeholder={replyTarget ? "Write a reply..." : "Add a comment..."}
                 value={text}
                 onChange={handleChange}
                 disabled={disabled}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { commentsApi } from "../../api/commentsApi";
 import { likesApi } from "../../api/likesApi";
@@ -31,6 +31,9 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
     const [commentsOpen, setCommentsOpen] = useState(detail);
     const [comments, setComments] = useState([]);
     const [commentsPage, setCommentsPage] = useState(0);
+    const [commentsCursor, setCommentsCursor] = useState(null);
+    const [replyTarget, setReplyTarget] = useState(null);
+    const deletedCommentIds = useRef(new Set());
     const [commentsHasMore, setCommentsHasMore] = useState(false);
     const [commentsLoading, setCommentsLoading] = useState(detail && Boolean(token));
     const [commentsError, setCommentsError] = useState("");
@@ -55,9 +58,10 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
             .getComments(post.id, 1, COMMENTS_PAGE_SIZE, token)
             .then((result) => {
                 if (!active) return;
-                setComments(sortComments(result.comments));
+                setComments(sortComments(result.comments.filter((item) => !deletedCommentIds.current.has(item.id))));
                 setCommentsPage(1);
-                setCommentsHasMore(result.comments.length === COMMENTS_PAGE_SIZE);
+                setCommentsHasMore(result.hasMore ?? (result.comments.length === COMMENTS_PAGE_SIZE));
+                setCommentsCursor(result.nextCursor ?? null);
                 setCommentsError("");
             })
             .catch((cause) => {
@@ -95,17 +99,20 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         setCommentsLoading(true);
         setCommentsError("");
         try {
-            const result = await commentsApi.getComments(post.id, page, COMMENTS_PAGE_SIZE, token);
+            const result = await commentsApi.getComments(
+                post.id, page, COMMENTS_PAGE_SIZE, token, page === 1 ? null : commentsCursor,
+            );
             setComments((current) => {
                 const initial = page === 1 ? [] : current;
                 const known = new Set(initial.map((item) => item.id));
                 return sortComments([
                     ...initial,
-                    ...result.comments.filter((item) => !known.has(item.id)),
+                    ...result.comments.filter((item) => !known.has(item.id) && !deletedCommentIds.current.has(item.id)),
                 ]);
             });
             setCommentsPage(page);
-            setCommentsHasMore(result.comments.length === COMMENTS_PAGE_SIZE);
+            setCommentsHasMore(result.hasMore ?? (result.comments.length === COMMENTS_PAGE_SIZE));
+            setCommentsCursor(result.nextCursor ?? null);
         } catch (cause) {
             setCommentsError(cause.message || "Could not load comments.");
         } finally {
@@ -128,13 +135,16 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         setSendingComment(true);
         setSubmitError("");
         try {
-            const result = await commentsApi.createComment(post.id, text, token);
+            const result = replyTarget
+                ? await commentsApi.createComment(post.id, text, token, replyTarget.id)
+                : await commentsApi.createComment(post.id, text, token);
             setComments((current) =>
                 current.some((item) => item.id === result.comment.id)
                     ? current
                     : sortComments([...current, result.comment]),
             );
             onPostUpdate(post.id, (current) => ({ commentsCount: current.commentsCount + 1 }));
+            setReplyTarget(null);
             return true;
         } catch (cause) {
             setSubmitError(cause.message || "Could not post the comment.");
@@ -155,7 +165,9 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
     /** Удаляет свой комментарий и синхронно обновляет счётчик поста. */
     async function deleteComment(commentId) {
         await commentsApi.deleteComment(post.id, commentId, token);
+        deletedCommentIds.current.add(commentId);
         setComments((current) => current.filter((item) => item.id !== commentId));
+        setReplyTarget((target) => target?.id === commentId ? null : target);
         onPostUpdate(post.id, (current) => ({
             commentsCount: Math.max(0, current.commentsCount - 1),
         }));
@@ -315,6 +327,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                                 currentUserId={user?.id}
                                 onEdit={editComment}
                                 onDelete={deleteComment}
+                                onReply={(comment) => {
+                                    setReplyTarget(comment);
+                                    setSubmitError("");
+                                }}
+                                replyDisabled={sendingComment || !token}
                                 loading={commentsLoading && commentsPage === 0}
                                 loadingMore={commentsLoading && commentsPage > 0}
                                 hasMore={commentsHasMore}
@@ -326,6 +343,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                         <div className={styles.commentComposer}>
                             <CommentForm
                                 onSubmit={submitComment}
+                                replyTarget={replyTarget}
+                                onCancelReply={() => {
+                                    setReplyTarget(null);
+                                    setSubmitError("");
+                                }}
                                 disabled={
                                     sendingComment ||
                                     (commentsLoading && commentsPage === 0) ||

@@ -4,11 +4,12 @@ import { canEditComment } from "../../lib/commentEditWindow";
 import { formatExactDateTime, formatRelativeTime } from "../../lib/formatRelativeTime";
 import { useNow } from "../../hooks/useNow";
 import styles from "./CommentList.module.css";
+import { groupCommentThreads } from "../../lib/commentThreads";
 
 const MAX_COMMENT_LENGTH = 1000;
 
 /** Показывает комментарий и разрешённые его автору действия. */
-function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
+function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, replyDisabled }) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(comment.text);
     const [busy, setBusy] = useState(false);
@@ -68,7 +69,7 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
     }
 
     return (
-        <li className={styles.item}>
+        <div className={styles.item}>
             <div className={styles.body}>
                 {comment.author ? (
                     <Link className={styles.author} to={`/profile/${comment.author.id}`}>
@@ -80,6 +81,14 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                 {(!editing || !canEdit) && (
                     <>
                         {" "}
+                        {comment.parentCommentId && (
+                            comment.replyTo ? (
+                                <Link className={styles.mention} to={`/profile/${comment.replyTo.id}`}>
+                                    @{comment.replyTo.username}
+                                </Link>
+                            ) : <span className={styles.mention}>Deleted user</span>
+                        )}
+                        {comment.parentCommentId && " "}
                         <span className={styles.text}>{comment.text}</span>
                     </>
                 )}
@@ -138,6 +147,13 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                         </time>
                     </span>
                 )}
+                {currentUserId && comment.author && onReply && !(editing && canEdit) && (
+                    <button type="button" className={styles.replyButton} disabled={busy || replyDisabled}
+                        aria-label={`Reply to @${comment.author.username}`}
+                        onClick={() => onReply(comment)}>
+                        Reply
+                    </button>
+                )}
                 {isOwner && !(editing && canEdit) && (
                     <span className={styles.controls}>
                         {canEdit && (
@@ -166,7 +182,7 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete }) {
                     {actionError}
                 </p>
             )}
-        </li>
+        </div>
     );
 }
 
@@ -182,8 +198,38 @@ export function CommentList({
     onRetry,
     onEdit,
     onDelete,
+    onReply,
+    replyDisabled,
 }) {
     const now = useNow(1000);
+    const threads = groupCommentThreads(comments);
+    const [collapsed, setCollapsed] = useState(() => new Set());
+
+    function setThreadExpanded(id, expanded) {
+        setCollapsed((current) => {
+            const next = new Set(current);
+            if (expanded) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    }
+
+    function item(comment, threadId) {
+        return (
+            <CommentItem
+                comment={comment}
+                currentUserId={currentUserId}
+                now={now}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onReply={onReply ? (selected) => {
+                    setThreadExpanded(threadId, true);
+                    onReply(selected);
+                } : undefined}
+                replyDisabled={replyDisabled}
+            />
+        );
+    }
 
     return (
         <div className={styles.root}>
@@ -197,16 +243,27 @@ export function CommentList({
             )}
             {comments.length > 0 && (
                 <ul className={styles.list}>
-                    {comments.map((comment) => (
-                        <CommentItem
-                            key={comment.id}
-                            comment={comment}
-                            currentUserId={currentUserId}
-                            now={now}
-                            onEdit={onEdit}
-                            onDelete={onDelete}
-                        />
-                    ))}
+                    {threads.map(({ id, root, replies }) => {
+                        const expanded = !collapsed.has(id);
+                        return (
+                            <li key={id} className={styles.thread}>
+                                {root ? item(root, id) : <p className={styles.status}>Original comment unavailable.</p>}
+                                {replies.length > 0 && (
+                                    <>
+                                        <button type="button" className={styles.threadToggle}
+                                            aria-expanded={expanded} disabled={replyDisabled}
+                                            onClick={() => setThreadExpanded(id, !expanded)}>
+                                            {expanded ? "Hide replies" : `View replies (${replies.length})`}
+                                        </button>
+                                        <ul className={styles.replies} hidden={!expanded}
+                                            aria-label={root?.author ? `Replies to @${root.author.username}` : "Replies"}>
+                                            {replies.map((reply) => <li key={reply.id}>{item(reply, id)}</li>)}
+                                        </ul>
+                                    </>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
             )}
             {error && (

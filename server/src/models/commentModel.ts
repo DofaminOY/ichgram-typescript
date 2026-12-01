@@ -5,6 +5,10 @@ const commentModelSchema = new Schema(
         author: { type: Schema.Types.ObjectId, ref: "User", required: true },
         post: { type: Schema.Types.ObjectId, ref: "Post", required: true },
         text: { type: String, required: true },
+        // Все ответы одной ветки ссылаются на корневой комментарий.
+        parentComment: { type: Schema.Types.ObjectId, ref: "Comment", default: null },
+        // Адресат берётся из исходного комментария, а не из тела запроса.
+        replyTo: { type: Schema.Types.ObjectId, ref: "User", default: null },
         // null у старых и новых записей; дата появляется только после изменения текста.
         editedAt: { type: Date, default: null },
     },

@@ -4,7 +4,7 @@ import { commentModel } from "../models/commentModel.js";
 type NotificationInput = {
     recipientId: string;
     actorId: string;
-    type: "comment";
+    type: "comment" | "reply";
     postId: string;
     commentId: string;
 };

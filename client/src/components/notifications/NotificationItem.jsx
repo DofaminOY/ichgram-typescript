@@ -5,6 +5,7 @@ import styles from "./NotificationItem.module.css";
 const actions = {
     like: "liked your photo.",
     comment: "commented on your photo.",
+    reply: "replied to your comment.",
     follow: "started following you.",
 };
 
