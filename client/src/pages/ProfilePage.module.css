@@ -92,3 +92,29 @@
     .gallery { margin-top: 16px; }
     .gallery [aria-label="Explore photo grid"] { gap: 2px; }
 }
+
+/* На телефоне выход доступен в своём профиле, не занимая место в нижней навигации. */
+.mobileLogout {
+    display: none;
+}
+@media (max-width: 767px), (max-width: 950px) and (max-height: 500px) and (hover: none) and (pointer: coarse) {
+    .mobileLogout {
+        display: block;
+        margin: 12px 12px 0;
+    }
+    .logoutButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: var(--radius-button);
+        background: var(--color-surface-alt);
+        color: var(--color-text);
+        font: 600 14px/20px var(--font-family);
+        cursor: pointer;
+    }
+}

@@ -9,9 +9,10 @@ const mock = vi.hoisted(() => ({
     getPosts: vi.fn(),
     follow: vi.fn(),
     unfollow: vi.fn(),
+    clearSession: vi.fn(),
 }));
 
-vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ token: mock.token, user: mock.user }) }));
+vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ token: mock.token, user: mock.user, clearSession: mock.clearSession }) }));
 vi.mock("../api/usersApi", () => ({
     usersApi: { getProfile: mock.getProfile, getPosts: mock.getPosts },
 }));
@@ -77,12 +78,13 @@ describe("ProfilePage", () => {
     it("shows an empty own profile with real zero counts and Edit profile", async () => {
         mock.getProfile.mockResolvedValue(profile(mock.user.id, "owner"));
         mock.getPosts.mockResolvedValue(posts([]));
-        show();
+        const { container } = show();
         expect(await screen.findByText("owner")).toBeTruthy();
         expect(screen.getByRole("link", { name: "Edit profile" }).getAttribute("href")).toBe(
             "/settings/profile",
         );
         expect(screen.getByText("No posts yet")).toBeTruthy();
+        expect(container.querySelector('button[aria-label="Log out"]')).not.toBeNull();
         expect(screen.getAllByText("0")).toHaveLength(3);
         expect(mock.getProfile).toHaveBeenCalledWith(mock.user.id, "jwt-a");
     });
@@ -91,8 +93,9 @@ describe("ProfilePage", () => {
         mock.getProfile.mockResolvedValue(profile(otherId, "other"));
         mock.getPosts.mockResolvedValue(posts([]));
         mock.follow.mockResolvedValue({ isFollowing: true, followersCount: 1 });
-        show(`/profile/${otherId}`);
+        const { container } = show(`/profile/${otherId}`);
         await screen.findByText("other");
+        expect(container.querySelector('button[aria-label="Log out"]')).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Follow" }));
         expect(await screen.findByRole("button", { name: "Following" })).toBeTruthy();
         expect(mock.follow).toHaveBeenCalledWith(otherId, "jwt-a");

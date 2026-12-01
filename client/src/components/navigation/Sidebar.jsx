@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { MessageNavIcon } from "./MessageNavIcon";
+import { LogoutButton } from "../auth/LogoutButton";
 import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./Sidebar.module.css";
 
@@ -107,19 +108,25 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                     <Icon name="create" />
                     <span className={styles.label}>Create</span>
                 </button>
-                <SidebarLink
-                    activeOverlay={activeOverlay}
-                    onNavigate={onNavigate}
-                    to="/profile/me"
-                    label="Profile"
-                >
-                    <Avatar
-                        src={user?.profileImage}
-                        username={user?.username}
-                        size={24}
-                        decorative
+                <div className={styles.profileGroup}>
+                    <SidebarLink
+                        activeOverlay={activeOverlay}
+                        onNavigate={onNavigate}
+                        to="/profile/me"
+                        label="Profile"
+                    >
+                        <Avatar
+                            src={user?.profileImage}
+                            username={user?.username}
+                            size={24}
+                            decorative
+                        />
+                    </SidebarLink>
+                    <LogoutButton
+                        className={styles.item}
+                        labelClassName={styles.label}
                     />
-                </SidebarLink>
+                </div>
             </nav>
         </aside>
     );

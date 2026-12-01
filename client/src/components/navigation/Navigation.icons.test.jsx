@@ -2,8 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
+const clearSession = vi.hoisted(() => vi.fn());
 vi.mock("../../hooks/useAuth", () => ({
-    useAuth: () => ({ user: { username: "demo", profileImage: null } }),
+    useAuth: () => ({ user: { username: "demo", profileImage: null }, clearSession }),
 }));
 import logo from "../../assets/brand/ichgram-logo.webp";
 import { Sidebar } from "./Sidebar";
@@ -75,4 +76,13 @@ describe("Figma icon navigation", () => {
         expect(container.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
         expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
     });
+    it("places Log out directly after Profile without adding an eighth mobile item", () => {
+        const { container } = render(<MemoryRouter><Sidebar {...actions()} /><MobileNavigation {...actions()} /></MemoryRouter>);
+        const sidebar = screen.getByLabelText("Primary navigation");
+        const profile = sidebar.querySelector('a[aria-label="Profile"]');
+        const logout = sidebar.querySelector('button[aria-label="Log out"]');
+        expect(profile.nextElementSibling.contains(logout)).toBe(true);
+        expect(container.querySelector('nav[aria-label="Mobile navigation"] button[aria-label="Log out"]')).toBeNull();
+    });
+
 });

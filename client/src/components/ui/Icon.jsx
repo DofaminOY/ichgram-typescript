@@ -11,6 +11,7 @@ import heartFilled from "../../assets/icons/heart-filled.svg";
 import create from "../../assets/icons/create.svg";
 import comment from "../../assets/icons/comment.svg";
 import more from "../../assets/icons/more.svg";
+import logout from "../../assets/icons/logout.svg";
 import postHeart from "../../assets/icons/post-heart.svg";
 import postHeartFilled from "../../assets/icons/post-heart-filled.svg";
 import emoji from "../../assets/icons/emoji.svg";
@@ -32,6 +33,7 @@ const icons = Object.freeze({
     create,
     comment,
     more,
+    logout,
     "post-heart": postHeart,
     "post-heart-filled": postHeartFilled,
     emoji,

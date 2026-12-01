@@ -5,6 +5,7 @@ import { usersApi } from "../api/usersApi";
 import { PostDetailsDialog } from "../components/posts/PostDetailsDialog";
 import { PostGrid } from "../components/posts/PostGrid";
 import { ProfileHeader } from "../components/profile/ProfileHeader";
+import { LogoutButton } from "../components/auth/LogoutButton";
 import { useAuth } from "../hooks/useAuth";
 import styles from "./ProfilePage.module.css";
 
@@ -222,6 +223,11 @@ export function ProfilePage() {
                             followPending={view.followPending}
                             onFollow={toggleFollow}
                         />
+                        {isSelf && (
+                            <div className={styles.mobileLogout}>
+                                <LogoutButton className={styles.logoutButton} />
+                            </div>
+                        )}
                         {view.actionError && (
                             <p role="alert" className={styles.error}>
                                 {view.actionError}
