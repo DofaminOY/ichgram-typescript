@@ -148,3 +148,21 @@
     .field textarea { min-height: 100px; }
     .save { width: 100%; }
 }
+
+/* Значок ссылки дополняет поле, не меняя его label и значение. */
+.websiteField {
+    position: relative;
+    display: block;
+    min-width: 0;
+    color: #00376b;
+}
+.websiteField > span {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.websiteField input {
+    padding-inline-start: 34px;
+}

@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { searchApi } from "../../api/searchApi";
 import { usersApi } from "../../api/usersApi";
 import { UserSearchResult } from "./UserSearchResult";
+import { Icon } from "../ui/Icon";
 import { readHistory, rememberUser, writeHistory } from "./searchHistory";
 import styles from "./SearchDrawer.module.css";
 
@@ -136,7 +137,7 @@ function AccountSearch({ userId, token, onClose }) {
                 />
                 {term && (
                     <button type="button" aria-label="Clear search" onClick={() => changeTerm("")}>
-                        ×
+                        <Icon name="search-clear" size={20} />
                     </button>
                 )}
             </div>

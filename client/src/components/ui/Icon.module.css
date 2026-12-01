@@ -8,3 +8,11 @@
     mask: var(--icon-mask) center / contain no-repeat;
     vertical-align: middle;
 }
+
+/* Многоцветная иконка сохраняет исходные цвета и пропорции. */
+.image {
+    display: inline-block;
+    flex: none;
+    object-fit: contain;
+    vertical-align: middle;
+}

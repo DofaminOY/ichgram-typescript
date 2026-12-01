@@ -1,4 +1,5 @@
 import { useImagePreview } from "../../hooks/useImagePreview";
+import uploadPhoto from "../../assets/icons/upload-photo.webp";
 import styles from "./PostImageUpload.module.css";
 
 /** Выбор фото и предпросмотр; при редактировании сохраняет текущее фото. */
@@ -29,19 +30,13 @@ export function PostImageUpload({ file, existingImage, onSelect, disabled, error
                     />
                 ) : (
                     <span className={styles.placeholder}>
-                        <svg
-                            width="56"
-                            height="56"
-                            viewBox="0 0 56 56"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                        <img
+                            src={uploadPhoto}
+                            width={55}
+                            height={43}
+                            alt=""
                             aria-hidden="true"
-                        >
-                            <path d="M17 43H13a10 10 0 0 1-2-19.8A17 17 0 0 1 43 23a10 10 0 0 1 0 20h-4M28 20v24m-9-15 9-9 9 9" />
-                        </svg>
+                        />
                         <span>{file ? "Loading preview..." : "Choose photo"}</span>
                     </span>
                 )}

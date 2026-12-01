@@ -67,7 +67,10 @@
     overflow-wrap: anywhere;
 }
 .website {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
     margin-top: 8px;
     color: #00376b;
     font-weight: 600;
@@ -194,4 +197,9 @@
     .info { grid-column: 1 / -1; grid-row: 3; padding-top: 4px; }
     .actions { grid-column: 1 / -1; grid-row: 4; width: 100%; gap: 8px; padding-top: 4px; }
     .actions > * { flex: 1 1 0; min-width: 0; min-height: 44px; text-align: center; }
+}
+
+.website > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }

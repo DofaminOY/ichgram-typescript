@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
-import logo from "../../assets/brand/ichgram-logo.png";
+import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./LoginForm.module.css";
 
 /** Отправляет данные входа на сервер, сохраняет сессию и открывает нужную страницу. */

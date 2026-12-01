@@ -29,6 +29,16 @@ beforeEach(() => {
 });
 
 describe("SearchDrawer", () => {
+    it("clears the search through the accessible icon button", () => {
+        mount();
+        enter("alex");
+        const clear = screen.getByRole("button", { name: "Clear search" });
+        expect(clear.querySelector('[data-icon="search-clear"]')).not.toBeNull();
+        fireEvent.click(clear);
+        expect(screen.getByRole("searchbox").value).toBe("");
+        expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
+    });
+
     it("searches after debounce, navigates and stores only selected users", async () => {
         searchApi.searchUsers.mockResolvedValue(response([alex]));
         const close = vi.fn();

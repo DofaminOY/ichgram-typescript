@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "../ui/Avatar";
 import { AvatarCropDialog } from "./AvatarCropDialog";
+import { Icon } from "../ui/Icon";
 import styles from "./EditProfileForm.module.css";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -146,15 +147,18 @@ export function EditProfileForm({ profile, onSave }) {
             </label>
             <label className={styles.field} htmlFor="edit-website">
                 <strong>Website</strong>
-                <input
-                    id="edit-website"
-                    type="url"
-                    placeholder="https://example.com"
-                    value={fields.website}
-                    onChange={(event) =>
-                        setFields((current) => ({ ...current, website: event.target.value }))
-                    }
-                />
+                <span className={styles.websiteField}>
+                    <Icon name="website-link" size={12} />
+                    <input
+                        id="edit-website"
+                        type="url"
+                        placeholder="https://example.com"
+                        value={fields.website}
+                        onChange={(event) =>
+                            setFields((current) => ({ ...current, website: event.target.value }))
+                        }
+                    />
+                </span>
             </label>
             <label className={styles.field} htmlFor="edit-about">
                 <strong id="edit-about-label">About</strong>

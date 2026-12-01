@@ -2,6 +2,7 @@ import { NavLink } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
+import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./Sidebar.module.css";
 
 /** Отрисовывает ссылку с векторной иконкой и правильным активным состоянием. */
@@ -39,7 +40,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
 
     return (
         <aside className={styles.sidebar} aria-label="Primary navigation">
-            <div className={styles.logo}>ICHgram</div>
+            <img className={styles.logo} src={logo} alt="ICHgram" />
             <nav className={styles.nav}>
                 <SidebarLink
                     activeOverlay={activeOverlay}
@@ -52,11 +53,12 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                 />
                 <button
                     type="button"
-                    className={styles.item}
+                    className={activeOverlay === "search" ? styles.active : styles.item}
                     onClick={onSearch}
                     aria-label="Search"
+                    aria-expanded={activeOverlay === "search"}
                 >
-                    <Icon name="search" />
+                    <Icon name={activeOverlay === "search" ? "search-filled" : "search"} />
                     <span className={styles.label}>Search</span>
                 </button>
                 <SidebarLink
@@ -73,6 +75,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                     to="/messages"
                     label="Messages"
                     icon="messages"
+                    selectedIcon="messages-filled"
                 />
                 <button
                     type="button"
@@ -82,7 +85,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                     aria-label="Notifications"
                 >
                     <Icon
-                        name={activeOverlay === "notifications" ? "post-heart-filled" : "heart"}
+                        name={activeOverlay === "notifications" ? "heart-filled" : "heart"}
                     />
                     <span className={styles.label}>Notifications</span>
                 </button>

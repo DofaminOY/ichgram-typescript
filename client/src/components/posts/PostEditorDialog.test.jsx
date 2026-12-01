@@ -5,6 +5,7 @@ vi.mock("../../api/postsApi", () => ({ postsApi: mocks }));
 vi.mock("../../hooks/useAuth", () => ({
     useAuth: () => ({ token: "jwt", user: { username: "test" } }),
 }));
+import uploadPhoto from "../../assets/icons/upload-photo.webp";
 import { PostEditorDialog } from "./PostEditorDialog";
 
 describe("Post editor", () => {
@@ -38,5 +39,14 @@ describe("Post editor", () => {
         fireEvent.click(screen.getByRole("button", { name: "Share" }));
         expect(await screen.findByText("Choose a photo first.")).toBeTruthy();
         expect(mocks.createPost).not.toHaveBeenCalled();
+    });
+    it("keeps upload text and opens the emoji picker with the Figma assets", () => {
+        const { container } = render(<PostEditorDialog onCreated={vi.fn()} onClose={vi.fn()} />);
+        expect(Array.from(container.querySelectorAll("img")).some((image) => image.getAttribute("src") === uploadPhoto)).toBe(true);
+        expect(screen.getByText("Choose photo")).toBeTruthy();
+        expect(container.querySelector('[data-icon="emoji"]')).not.toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Add emoji" }));
+        fireEvent.click(screen.getByRole("button", { name: "😀" }));
+        expect(screen.getByRole("textbox", { name: "Caption" }).value).toBe("😀");
     });
 });

@@ -11,14 +11,11 @@
     z-index: 10;
 }
 .logo {
-    min-height: 56px;
-    display: flex;
-    align-items: center;
-    font-size: 0;
-    color: transparent;
+    display: block;
     width: 97px;
+    height: 56px;
     margin-inline-start: 12px;
-    background: url("../../assets/brand/ichgram-logo.png") center / contain no-repeat;
+    object-fit: contain;
 }
 .nav {
     display: flex;
@@ -67,11 +64,8 @@
         padding: 16px 4px;
     }
     .logo {
-        justify-content: center;
-        font-size: 0;
-        width: 100%;
-        margin: 0;
-        background-size: 60px auto;
+        width: min(60px, 100%);
+        margin: 0 auto;
     }
     .item,
     .active {
@@ -110,7 +104,7 @@
 /* Адаптив ICHgram: только планшеты и телефоны. */
 @media (max-width: 1023px), (max-width: 1366px) and (hover: none) and (pointer: coarse) {
     .sidebar { display: block; width: var(--layout-sidebar-width, var(--icon-sidebar-width)); padding: 16px 4px; }
-    .logo { width: 100%; margin: 0; background-size: 60px auto; min-height: 48px; }
+    .logo { width: min(60px, 100%); margin: 0 auto; height: 48px; }
     .nav { margin-top: 16px; gap: 8px; }
     .nav > :last-child { margin-top: 16px; }
     .item, .active { justify-content: center; gap: 0; padding: 8px 4px; min-height: 48px; }

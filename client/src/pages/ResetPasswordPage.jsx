@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { ResetPasswordForm } from "../components/auth/ResetPasswordForm";
 import { NewPasswordForm } from "../components/auth/NewPasswordForm";
-import logo from "../assets/brand/ichgram-logo.png";
+import logo from "../assets/brand/ichgram-logo.webp";
 import styles from "./ResetPasswordPage.module.css";
 
 /** Общая оболочка двух экранов восстановления с шапкой из Figma. */

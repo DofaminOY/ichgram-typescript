@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ProfileStoryPortrait } from "../stories/StorySurfaces";
 import { FollowButton } from "./FollowButton";
+import { Icon } from "../ui/Icon";
 import { ProfileConnectionsDialog } from "./ProfileConnectionsDialog";
 import { ProfileStats } from "./ProfileStats";
 import styles from "./ProfileHeader.module.css";
@@ -91,7 +92,8 @@ export function ProfileHeader({ profile, counts, isSelf, isFollowing, followPend
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                {websiteLabel}
+                                <Icon name="website-link" size={12} />
+                                <span>{websiteLabel}</span>
                             </a>
                         )}
                     </div>

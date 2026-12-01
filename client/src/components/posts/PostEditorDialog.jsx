@@ -4,6 +4,7 @@ import { ApiError } from "../../api/httpClient";
 import { postsApi } from "../../api/postsApi";
 import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
+import { Icon } from "../ui/Icon";
 import { PostImageUpload } from "./PostImageUpload";
 import styles from "./PostEditorDialog.module.css";
 
@@ -183,18 +184,7 @@ export function PostEditorDialog({ onCreated, post = null, onClose }) {
                         aria-expanded={emojiOpen}
                         disabled={isSubmitting}
                     >
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            aria-hidden="true"
-                        >
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M8 14c2 3 6 3 8 0M9 9h.1M15 9h.1" strokeLinecap="round" />
-                        </svg>
+                        <Icon name="emoji" size={20} />
                     </button>
                     {emojiOpen && (
                         <div className={styles.emojis} aria-label="Emoji choices">

@@ -51,8 +51,14 @@ export function MobileNavigation({
                 icon="home"
                 selectedIcon="home-filled"
             />
-            <button type="button" className={styles.item} onClick={onSearch} aria-label="Search">
-                <Icon name="search" />
+            <button
+                type="button"
+                className={activeOverlay === "search" ? styles.active : styles.item}
+                onClick={onSearch}
+                aria-label="Search"
+                aria-expanded={activeOverlay === "search"}
+            >
+                <Icon name={activeOverlay === "search" ? "search-filled" : "search"} />
             </button>
             <MobileLink
                 activeOverlay={activeOverlay}
@@ -68,6 +74,7 @@ export function MobileNavigation({
                 to="/messages"
                 label="Messages"
                 icon="messages"
+                selectedIcon="messages-filled"
             />
             <button
                 type="button"
@@ -76,7 +83,7 @@ export function MobileNavigation({
                 onClick={onNotifications}
                 aria-label="Notifications"
             >
-                <Icon name={activeOverlay === "notifications" ? "post-heart-filled" : "heart"} />
+                <Icon name={activeOverlay === "notifications" ? "heart-filled" : "heart"} />
             </button>
             <button
                 type="button"

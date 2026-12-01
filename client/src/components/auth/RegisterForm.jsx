@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
-import logo from "../../assets/brand/ichgram-logo.png";
+import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./RegisterForm.module.css";
 
 /** Регистрирует пользователя, показывает ошибки полей и сохраняет новую сессию. */
