@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useViewState } from "../store/useViewState";
+import { profileSlice } from "../store/viewSlices";
+import { useEffect } from "react";
 import { useParams } from "react-router";
 import { followsApi } from "../api/followsApi";
 import { usersApi } from "../api/usersApi";
@@ -17,20 +19,7 @@ export function ProfilePage() {
     const { user, token } = useAuth();
     const profileId = userId === "me" ? user?.id : userId;
     const requestKey = `${token ?? ""}:${profileId ?? ""}`;
-    const [selected, setSelected] = useState({ key: null, postId: null });
-    const [view, setView] = useState({
-        key: null,
-        profile: null,
-        counts: null,
-        posts: [],
-        page: 1,
-        hasMore: false,
-        loadingMore: false,
-        followPending: false,
-        isFollowing: false,
-        error: "",
-        actionError: "",
-    });
+    const [{ selected, view }, { setSelected, setView }] = useViewState(profileSlice);
 
     const current = view.key === requestKey;
     const loading = !current;
@@ -95,7 +84,7 @@ export function ProfilePage() {
         return () => {
             active = false;
         };
-    }, [profileId, token, requestKey]);
+    }, [profileId, token, requestKey, setView]);
 
     /** Меняет подписку без оптимистического изменения счётчиков. */
     async function toggleFollow() {

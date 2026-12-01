@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router";
+import { useViewState } from "../store/useViewState";
+import { feedSlice } from "../store/viewSlices";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import { selectFeedRevision } from "../store/navigationSlice";
 import { postsApi } from "../api/postsApi";
 import { StoriesTray } from "../components/stories/StorySurfaces";
 import { PostCard } from "../components/posts/PostCard";
@@ -12,17 +15,10 @@ const PAGE_SIZE = 10;
 /** Загружает ленту публикаций и не показывает данные предыдущей сессии. */
 export function HomePage() {
     const { token } = useAuth();
-    const { feedRevision } = useOutletContext();
+    const feedRevision = useSelector(selectFeedRevision);
     // После создания поста revision меняется, и Home заново читает первую страницу.
     const feedKey = `${token}:${feedRevision}`;
-    const [feed, setFeed] = useState({
-        feedKey: null,
-        posts: [],
-        page: 1,
-        hasMore: false,
-        loadingMore: false,
-        error: "",
-    });
+    const [{ feed }, { setFeed }] = useViewState(feedSlice);
 
     // Пока данные для текущего токена не получены, показываем загрузку.
     const isCurrentFeed = feed.feedKey === feedKey;
@@ -67,7 +63,7 @@ export function HomePage() {
         return () => {
             active = false;
         };
-    }, [token, feedKey]);
+    }, [token, feedKey, setFeed]);
 
     /** Загружает следующую страницу без повторов и без смешивания с другой сессией. */
     async function loadMore() {

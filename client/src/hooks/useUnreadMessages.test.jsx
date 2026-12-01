@@ -1,4 +1,5 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
+import { renderHookWithStore as renderHook } from "../test/renderWithStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -22,8 +23,9 @@ describe("unread messages", () => {
     });
     it("uses authoritative counts on incoming messages and read events, ignoring outgoing messages", async () => {
         mocks.count.mockResolvedValue({ count: 5 });
-        const { result, unmount } = renderHook(() => useUnreadMessages("token", "me"));
+        const { result, unmount, store } = renderHook(() => useUnreadMessages("token", "me"));
         await waitFor(() => expect(result.current).toBe(5));
+        expect(store.getState().unreadMessages).toEqual({ userId: "me", count: 5 });
         act(() => mocks.listeners.get("receiveMessage")({ recipientId: "other" }));
         expect(mocks.count).toHaveBeenCalledTimes(1);
         mocks.count.mockResolvedValue({ count: 6 });
@@ -34,6 +36,7 @@ describe("unread messages", () => {
         await waitFor(() => expect(result.current).toBe(0));
         unmount();
         expect(mocks.release).toHaveBeenCalledTimes(1);
+        expect(store.getState().unreadMessages.count).toBe(0);
     });
     it("discards an in-flight count when a newer event requires a fresh snapshot", async () => {
         let resolveFirst;

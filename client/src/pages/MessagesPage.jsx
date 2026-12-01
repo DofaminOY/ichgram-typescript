@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useViewState } from "../store/useViewState";
+import { messagesSlice } from "../store/viewSlices";
+import { useCallback, useEffect, useRef } from "react";
+import { useNavigate, useParams } from "react-router";
+import { useSelector } from "react-redux";
+import { selectMessagesCanRead } from "../store/navigationSlice";
 import { messagesApi } from "../api/messagesApi";
 import { ConversationList } from "../components/messages/ConversationList";
 import { MessageList } from "../components/messages/MessageList";
@@ -30,32 +34,22 @@ export function MessagesPage() {
     const { token, user } = useAuth();
     const { userId: selectedUserId = null } = useParams();
     const navigate = useNavigate();
-    const { messagesCanRead = true } = useOutletContext() ?? {};
+    const messagesCanRead = useSelector(selectMessagesCanRead);
     const socketRef = useRef(null);
     const dialogsRequest = useRef(0);
     const historyRequest = useRef(0);
-    const [historyRefresh, setHistoryRefresh] = useState(0);
-    const [connected, setConnected] = useState(false);
-    const [connectionRevision, setConnectionRevision] = useState(0);
-    const [dialogs, setDialogs] = useState({
-        key: null,
-        items: [],
-        page: 1,
-        hasMore: false,
-        error: "",
-    });
-    const [history, setHistory] = useState({
-        key: null,
-        peerId: null,
-        items: [],
-        page: 1,
-        hasMore: false,
-        user: null,
-        error: "",
-        loadingMore: false,
-    });
-    const [searchTerm, setSearchTerm] = useState("");
-    const [search, setSearch] = useState({ query: "", items: [], error: "" });
+    const [
+        { historyRefresh, connected, connectionRevision, dialogs, history, searchTerm, search },
+        {
+            setHistoryRefresh,
+            setConnected,
+            setConnectionRevision,
+            setDialogs,
+            setHistory,
+            setSearchTerm,
+            setSearch,
+        },
+    ] = useViewState(messagesSlice);
     const dialogsKey = token;
     const historyKey = `${token}:${selectedUserId}`;
     const currentDialogs = dialogs.key === dialogsKey ? dialogs : null;
@@ -91,7 +85,7 @@ export function MessagesPage() {
                     : { key: activeToken, items: [], page: 1, hasMore: false,
                         error: cause.message || "Could not load conversations." });
             });
-    }, []);
+    }, [setDialogs]);
 
     useEffect(() => {
         if (!token) return;
@@ -157,7 +151,7 @@ export function MessagesPage() {
             window.removeEventListener("focus", onVisible);
             document.removeEventListener("visibilitychange", onVisible);
         };
-    }, [selectedUserId, token, connectionRevision, historyRefresh]);
+    }, [selectedUserId, token, connectionRevision, historyRefresh, setHistory]);
 
     useEffect(() => {
         if (!token || !user?.id) return;
@@ -227,7 +221,7 @@ export function MessagesPage() {
             releaseChat(token, socket);
             if (socketRef.current === socket) socketRef.current = null;
         };
-    }, [token, user?.id, selectedUserId, refreshDialogs, navigate]);
+    }, [token, user?.id, selectedUserId, refreshDialogs, navigate, setHistoryRefresh, setConnected, setConnectionRevision, setDialogs, setHistory]);
 
     useEffect(() => {
         const query = searchTerm.trim();
@@ -247,7 +241,7 @@ export function MessagesPage() {
             active = false;
             clearTimeout(timeout);
         };
-    }, [searchTerm, token]);
+    }, [searchTerm, token, setSearch]);
 
     async function loadMoreDialogs() {
         if (!currentDialogs?.hasMore) return;

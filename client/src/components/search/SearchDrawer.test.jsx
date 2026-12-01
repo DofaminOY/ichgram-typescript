@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor, act } from "@testing-library/react";
+import { fireEvent, screen, waitFor, act } from "@testing-library/react";
+import { renderWithStore as render } from "../../test/renderWithStore";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchDrawer } from "./SearchDrawer";

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithStore as render } from "../test/renderWithStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({
@@ -40,7 +41,7 @@ describe("EditProfilePage", () => {
         mock.navigate.mockReset();
     });
 
-    it("saves through the existing API and refreshes AuthContext", async () => {
+    it("saves through the existing API and refreshes Redux auth state", async () => {
         mock.getProfile.mockResolvedValue({ user: profile });
         mock.updateProfile.mockResolvedValue({ user: { ...profile, username: "new_owner" } });
         render(<EditProfilePage />);

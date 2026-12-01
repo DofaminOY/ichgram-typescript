@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewState } from "../../store/useViewState";
+import { storyMediaSlice } from "../../store/viewSlices";
 import { storiesApi } from "../../api/storiesApi";
 import { useNow } from "../../hooks/useNow";
 import { formatRelativeTime } from "../../lib/formatRelativeTime";
@@ -22,12 +24,11 @@ function StorySlide({
     total,
 }) {
     const now = useNow(30_000);
-    const [media, setMedia] = useState(null);
+    const [{ media, error, deleting }, { setMedia, setError, setDeleting }] =
+        useViewState(storyMediaSlice);
     const [ready, setReady] = useState(false);
     const [elapsed, setElapsed] = useState(0);
     const [paused, setPaused] = useState(false);
-    const [error, setError] = useState("");
-    const [deleting, setDeleting] = useState(false);
     const alive = useRef(false);
     const marked = useRef(false);
     const deletePending = useRef(false);
@@ -47,7 +48,7 @@ function StorySlide({
             alive.current = false;
             controller.abort();
         };
-    }, [story.id, token]);
+    }, [story.id, token, setMedia, setError]);
 
     useEffect(() => {
         const expires = Date.parse(story.expiresAt);

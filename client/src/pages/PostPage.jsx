@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useViewState } from "../store/useViewState";
+import { postSlice } from "../store/viewSlices";
+import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { postsApi } from "../api/postsApi";
 import { PostCard } from "../components/posts/PostCard";
@@ -11,7 +13,7 @@ export function PostPage() {
     const { token } = useAuth();
     const navigate = useNavigate();
     const key = `${token}:${postId}`;
-    const [view, setView] = useState({ key: null, post: null, error: "" });
+    const [{ view }, { setView }] = useViewState(postSlice);
     useEffect(() => {
         if (!token) return undefined;
         let active = true;
@@ -26,7 +28,7 @@ export function PostPage() {
         return () => {
             active = false;
         };
-    }, [postId, token, key]);
+    }, [postId, token, key, setView]);
     function updatePost(id, patch) {
         setView((old) =>
             old.key === key && old.post?.id === id

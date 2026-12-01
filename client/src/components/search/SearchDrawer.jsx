@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useViewState } from "../../store/useViewState";
+import { searchSlice } from "../../store/viewSlices";
+import { useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { searchApi } from "../../api/searchApi";
 import { usersApi } from "../../api/usersApi";
@@ -16,13 +18,18 @@ export function SearchDrawer({ onClose }) {
 
 /** Выполняет поиск с задержкой и игнорирует отменённые ответы. */
 function AccountSearch({ userId, token, onClose }) {
-    const [term, setTerm] = useState("");
-    const [recent, setRecent] = useState(() => readHistory(userId));
-    const [hydrated, setHydrated] = useState({});
-    const [request, setRequest] = useState({ query: "", page: 1, revision: 0 });
-    const [view, setView] = useState({ request: null, items: [], hasMore: false, error: "" });
+    const [
+        { term, recent, hydrated, request, view },
+        { setTerm, setRecent, setHydrated, setRequest, setView },
+    ] = useViewState(searchSlice, () => ({
+        recent: readHistory(userId),
+    }));
     const query = term.trim();
-    const loading = Boolean(query) && view.request !== request;
+    const loading =
+        Boolean(query) &&
+        (view.request?.revision !== request.revision ||
+            view.request?.query !== request.query ||
+            view.request?.page !== request.page);
     const sameQuery = view.request?.query === query;
     const items = sameQuery ? view.items : [];
     const error = !loading && sameQuery ? view.error : "";
@@ -49,7 +56,7 @@ function AccountSearch({ userId, token, onClose }) {
                             );
                             for (const item of data.users) merged.set(item.id, item);
                             return {
-                                request,
+                                request: { ...request },
                                 items: [...merged.values()],
                                 hasMore: Boolean(meta?.hasMore),
                                 error: "",
@@ -59,7 +66,7 @@ function AccountSearch({ userId, token, onClose }) {
                     .catch((cause) => {
                         if (controller.signal.aborted) return;
                         setView((old) => ({
-                            request,
+                            request: { ...request },
                             items:
                                 request.page > 1 && old.request?.query === request.query
                                     ? old.items
@@ -75,7 +82,7 @@ function AccountSearch({ userId, token, onClose }) {
             window.clearTimeout(timer);
             controller.abort();
         };
-    }, [request, token]);
+    }, [request, token, setView]);
 
     // Загружаем актуальные аватары истории без хранения base64 в localStorage.
     useEffect(() => {
@@ -95,13 +102,14 @@ function AccountSearch({ userId, token, onClose }) {
         return () => {
             active = false;
         };
-    }, [query, recentIds, token]);
+    }, [query, recentIds, token, setHydrated]);
 
     /** Сбрасывает пагинацию только при изменении нормализованного запроса. */
     function changeTerm(value) {
         setTerm(value);
         const next = value.trim();
-        if (next !== request.query) setRequest({ query: next, page: 1, revision: 0 });
+        if (next !== request.query)
+            setRequest((old) => ({ query: next, page: 1, revision: old.revision + 1 }));
     }
 
     /** Сохраняет только действительно открытые профили. */

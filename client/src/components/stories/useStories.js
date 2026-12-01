@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useViewState } from "../../store/useViewState";
+import { storiesSlice } from "../../store/viewSlices";
+import { useCallback, useEffect } from "react";
 import { useNow } from "../../hooks/useNow";
 import { storiesApi } from "../../api/storiesApi";
 import { activeGroups } from "./storyState";
@@ -7,9 +9,8 @@ import { activeGroups } from "./storyState";
 export function useStories(token, authorId) {
     const key = `${token}:${authorId ?? "feed"}`;
     const now = useNow(1000);
-    const [revision, setRevision] = useState(0);
-    const [state, setState] = useState({ key: null, groups: [], error: "" });
-    const refresh = useCallback(() => setRevision((old) => old + 1), []);
+    const [{ revision, state }, { setRevision, setState }] = useViewState(storiesSlice);
+    const refresh = useCallback(() => setRevision((old) => old + 1), [setRevision]);
     useEffect(() => {
         if (!token) return undefined;
         let active = true;
@@ -40,7 +41,7 @@ export function useStories(token, authorId) {
             window.clearInterval(timer);
             window.removeEventListener("focus", load);
         };
-    }, [token, authorId, key, revision]);
+    }, [token, authorId, key, revision, setState]);
     const markViewed = useCallback(
         (id) =>
             setState((old) =>
@@ -56,7 +57,7 @@ export function useStories(token, authorId) {
                           })),
                       },
             ),
-        [key],
+        [key, setState],
     );
     const remove = useCallback(
         (id) =>
@@ -71,7 +72,7 @@ export function useStories(token, authorId) {
                           })),
                       },
             ),
-        [key],
+        [key, setState],
     );
     return {
         groups: state.key === key ? activeGroups(state.groups, now) : [],

@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { renderWithStore as render } from "../../test/renderWithStore";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ get: vi.fn(), view: vi.fn(), remove: vi.fn() }));
 vi.mock("../../api/storiesApi", () => ({ storiesApi: mock }));

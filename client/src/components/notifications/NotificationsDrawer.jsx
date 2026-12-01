@@ -1,3 +1,5 @@
+import { useViewState } from "../../store/useViewState";
+import { notificationsSlice } from "../../store/viewSlices";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
@@ -9,17 +11,11 @@ import styles from "./NotificationsDrawer.module.css";
 export function NotificationsDrawer({ onClose }) {
     const { token } = useAuth();
     const navigate = useNavigate();
-    const [view, setView] = useState({
-        items: [],
-        page: 0,
-        hasMore: false,
-        loading: true,
-        error: "",
-    });
-    const [request, setRequest] = useState({ page: 1 });
+    const [
+        { view, request, pending, actionError },
+        { setView, setRequest, setPending, setActionError },
+    ] = useViewState(notificationsSlice);
     const [now, setNow] = useState(Date.now);
-    const [pending, setPending] = useState(false);
-    const [actionError, setActionError] = useState("");
     const mounted = useRef(false);
 
     useEffect(() => {
@@ -63,7 +59,7 @@ export function NotificationsDrawer({ onClose }) {
         return () => {
             active = false;
         };
-    }, [request, token]);
+    }, [request, token, setView]);
 
     // При возвращении в окно перечитываем первую страницу: другой пользователь мог отменить действие.
     useEffect(() => {
@@ -74,7 +70,7 @@ export function NotificationsDrawer({ onClose }) {
         }
         window.addEventListener("focus", refreshOnFocus);
         return () => window.removeEventListener("focus", refreshOnFocus);
-    }, [token, pending, view.loading]);
+    }, [token, pending, view.loading, setView, setRequest]);
 
     /** Обновляет список или загружает очередную страницу без дублей. */
     function load(page) {

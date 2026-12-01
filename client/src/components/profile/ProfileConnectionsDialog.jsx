@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useViewState } from "../../store/useViewState";
+import { connectionsSlice } from "../../store/viewSlices";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { followsApi } from "../../api/followsApi";
@@ -9,15 +11,10 @@ import styles from "./ProfileConnectionsDialog.module.css";
 /** Показывает реальные списки связей, сохраняя серверную пагинацию. */
 export function ProfileConnectionsDialog({ userId, kind, onClose }) {
     const { token } = useAuth();
-    const [view, setView] = useState({
-        items: [],
-        page: 0,
-        hasMore: true,
-        loading: true,
-        error: "",
-    });
-    const [requestPage, setRequestPage] = useState(1);
-    const [retry, setRetry] = useState(0);
+    const [
+        { view, requestPage, retry },
+        { setView, setRequestPage, setRetry },
+    ] = useViewState(connectionsSlice);
     const closeRef = useRef(null);
     const panelRef = useRef(null);
     const title = kind === "followers" ? "Followers" : "Following";
@@ -78,7 +75,7 @@ export function ProfileConnectionsDialog({ userId, kind, onClose }) {
         return () => {
             active = false;
         };
-    }, [userId, kind, requestPage, token, retry]);
+    }, [userId, kind, requestPage, token, retry, setView]);
     /** Повторяет текущую страницу или запрашивает следующую. */
     function loadNext() {
         setView((old) => ({ ...old, loading: true, error: "" }));

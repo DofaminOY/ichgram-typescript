@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithStore as render } from "../test/renderWithStore";
 import { AuthProvider } from "./AuthProvider";
 import { useAuth } from "../hooks/useAuth";
 
@@ -19,7 +20,7 @@ const restored = () => ({
     expiresAt: 604801000,
 });
 
-/** Читает контекст так же, как закрытая страница приложения. */
+/** Читает Redux так же, как закрытая страница приложения. */
 function Consumer() {
     const { user: currentUser, clearSession } = useAuth();
     return (
@@ -46,7 +47,7 @@ describe("AuthProvider: persisted server session", () => {
                 finish = resolve;
             }),
         );
-        render(
+        const { store } = render(
             <AuthProvider>
                 <Consumer />
             </AuthProvider>,
@@ -57,6 +58,8 @@ describe("AuthProvider: persisted server session", () => {
         await screen.findByText("demo");
         expect(mocks.refresh).toHaveBeenCalledWith(null, false, null);
         expect(localStorage.getItem("token")).toBeNull();
+        expect(store.getState().auth.session.user).toEqual(user);
+        expect(store.getState().auth.session.token).toBe(token);
     });
 
     it("shows guest only after the server rejects the session", async () => {
@@ -85,7 +88,7 @@ describe("AuthProvider: persisted server session", () => {
     it("logs out only after the server confirms revocation", async () => {
         mocks.refresh.mockResolvedValue(restored());
         mocks.logout.mockResolvedValue({ success: true });
-        render(
+        const { store } = render(
             <AuthProvider>
                 <Consumer />
             </AuthProvider>,
@@ -94,5 +97,28 @@ describe("AuthProvider: persisted server session", () => {
         fireEvent.click(screen.getByText("Logout"));
         await waitFor(() => expect(mocks.logout).toHaveBeenCalledTimes(1));
         await screen.findByText("guest");
+        expect(store.getState().auth.session.token).toBeNull();
+        expect(store.getState().auth.session.user).toBeNull();
+    });
+
+    it("does not restore the old session when refresh resolves after logout", async () => {
+        let completeRefresh;
+        mocks.refresh.mockResolvedValueOnce(restored()).mockImplementationOnce(
+            () => new Promise((resolve) => { completeRefresh = resolve; }),
+        );
+        mocks.logout.mockResolvedValue({ success: true });
+        const { store } = render(
+            <AuthProvider>
+                <Consumer />
+            </AuthProvider>,
+        );
+        await screen.findByText("demo");
+        act(() => window.dispatchEvent(new Event("online")));
+        await waitFor(() => expect(completeRefresh).toBeTypeOf("function"));
+        fireEvent.click(screen.getByText("Logout"));
+        await screen.findByText("guest");
+        await act(async () => completeRefresh(restored()));
+        expect(store.getState().auth.session.token).toBeNull();
+        expect(screen.queryByText("demo")).toBeNull();
     });
 });

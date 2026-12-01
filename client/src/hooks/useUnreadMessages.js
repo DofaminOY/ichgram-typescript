@@ -1,10 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { countReceived, countCleared, selectUnreadSnapshot } from "../store/unreadSlice";
 import { messagesApi } from "../api/messagesApi";
 import { connectChat, releaseChat, MESSAGES_READ_EVENT } from "../lib/socketClient";
 
 /** Сервер — единственный источник счётчика; события лишь запрашивают актуальное число. */
 export function useUnreadMessages(token, userId) {
-    const [snapshot, setSnapshot] = useState({ userId: null, count: 0 });
+    const dispatch = useDispatch();
+    const snapshot = useSelector(selectUnreadSnapshot);
+    useEffect(
+        () => () => {
+            dispatch(countCleared());
+        },
+        [dispatch],
+    );
 
     useEffect(() => {
         if (!token || !userId) return;
@@ -23,7 +32,7 @@ export function useUnreadMessages(token, userId) {
             try {
                 const result = await messagesApi.getUnreadCount(token);
                 if (active && !dirty && Number.isSafeInteger(result.count) && result.count >= 0) {
-                    setSnapshot({ userId, count: result.count });
+                    dispatch(countReceived({ userId, count: result.count }));
                 }
             } catch {
                 // При временной сетевой ошибке сохраняем последнее известное число.
@@ -61,7 +70,7 @@ export function useUnreadMessages(token, userId) {
             socket.off("connect", refresh);
             releaseChat(token, socket);
         };
-    }, [token, userId]);
+    }, [token, userId, dispatch]);
 
     return token && userId && snapshot.userId === userId ? snapshot.count : 0;
 }

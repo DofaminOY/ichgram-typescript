@@ -1,3 +1,5 @@
+import { useViewState } from "../../store/useViewState";
+import { commentsSlice } from "../../store/viewSlices";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { commentsApi } from "../../api/commentsApi";
@@ -26,23 +28,46 @@ function sortComments(items) {
 /** Показывает публикацию и подключает лайки и комментарии к API. */
 export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onNavigate }) {
     const { token, user } = useAuth();
-    const [likePending, setLikePending] = useState(false);
-    const [likeError, setLikeError] = useState("");
-    const [commentsOpen, setCommentsOpen] = useState(detail);
-    const [comments, setComments] = useState([]);
-    const [commentsPage, setCommentsPage] = useState(0);
-    const [commentsCursor, setCommentsCursor] = useState(null);
-    const [replyTarget, setReplyTarget] = useState(null);
+    const [
+        {
+            likePending,
+            likeError,
+            commentsOpen,
+            comments,
+            commentsPage,
+            commentsCursor,
+            replyTarget,
+            commentsHasMore,
+            commentsLoading,
+            commentsError,
+            sendingComment,
+            submitError,
+            deletingPost,
+            deleteError,
+        },
+        {
+            setLikePending,
+            setLikeError,
+            setCommentsOpen,
+            setComments,
+            setCommentsPage,
+            setCommentsCursor,
+            setReplyTarget,
+            setCommentsHasMore,
+            setCommentsLoading,
+            setCommentsError,
+            setSendingComment,
+            setSubmitError,
+            setDeletingPost,
+            setDeleteError,
+        },
+    ] = useViewState(commentsSlice, () => ({
+        commentsOpen: detail,
+        commentsLoading: detail && Boolean(token),
+    }));
     const deletedCommentIds = useRef(new Set());
-    const [commentsHasMore, setCommentsHasMore] = useState(false);
-    const [commentsLoading, setCommentsLoading] = useState(detail && Boolean(token));
-    const [commentsError, setCommentsError] = useState("");
-    const [sendingComment, setSendingComment] = useState(false);
-    const [submitError, setSubmitError] = useState("");
     const [postActionsOpen, setPostActionsOpen] = useState(false);
     const [editingPost, setEditingPost] = useState(false);
-    const [deletingPost, setDeletingPost] = useState(false);
-    const [deleteError, setDeleteError] = useState("");
 
     const now = useNow(30_000);
     const author = post.author;
@@ -73,7 +98,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         return () => {
             active = false;
         };
-    }, [detail, post.id, token]);
+    }, [detail, post.id, token, setComments, setCommentsPage, setCommentsCursor, setCommentsHasMore, setCommentsLoading, setCommentsError]);
 
     /** Получает подтверждённые сервером состояние и количество лайков. */
     async function toggleLike() {

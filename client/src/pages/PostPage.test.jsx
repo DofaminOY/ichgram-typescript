@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithStore as render } from "../test/renderWithStore";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ getPost: vi.fn() }));

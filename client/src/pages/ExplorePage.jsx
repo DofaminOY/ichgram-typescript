@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useViewState } from "../store/useViewState";
+import { exploreSlice } from "../store/viewSlices";
+import { useEffect } from "react";
 import { postsApi } from "../api/postsApi";
 import { PostDetailsDialog } from "../components/posts/PostDetailsDialog";
 import { PostGrid } from "../components/posts/PostGrid";
@@ -11,14 +13,7 @@ const MAX_EXPLORE_POSTS = 100;
 /** Загружает случайные публикации без повторов и изолирует данные разных сессий. */
 export function ExplorePage() {
     const { token } = useAuth();
-    const [selection, setSelection] = useState({ token: null, postId: null });
-    const [explore, setExplore] = useState({
-        sessionToken: null,
-        posts: [],
-        hasMore: false,
-        loadingMore: false,
-        error: "",
-    });
+    const [{ selection, explore }, { setSelection, setExplore }] = useViewState(exploreSlice);
 
     // Не показываем публикации прежней сессии до завершения нового запроса.
     const isCurrent = explore.sessionToken === token;
@@ -72,7 +67,7 @@ export function ExplorePage() {
         return () => {
             active = false;
         };
-    }, [token]);
+    }, [token, setExplore]);
 
     /** Догружает случайные публикации, исключая все уже показанные идентификаторы. */
     async function loadMore() {

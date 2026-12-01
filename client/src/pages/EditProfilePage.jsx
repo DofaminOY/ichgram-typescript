@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useViewState } from "../store/useViewState";
+import { editProfileSlice } from "../store/viewSlices";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { usersApi } from "../api/usersApi";
 import { EditProfileForm } from "../components/profile/EditProfileForm";
@@ -19,7 +21,7 @@ export function EditProfilePage() {
             activeKey.current = null;
         };
     }, [key]);
-    const [state, setState] = useState({ key: null, profile: null, error: "" });
+    const [{ state }, { setState }] = useViewState(editProfileSlice);
     const loading = state.key !== key;
 
     useEffect(() => {
@@ -41,9 +43,9 @@ export function EditProfilePage() {
         return () => {
             active = false;
         };
-    }, [key, profileId, token]);
+    }, [key, profileId, token, setState]);
 
-    /** Обновляет AuthContext только если JWT-сессия осталась прежней. */
+    /** Обновляет данные авторизации в Redux только если JWT-сессия осталась прежней. */
     async function save(fields) {
         const result = await usersApi.updateProfile(fields, token);
         if (activeKey.current !== key) return;

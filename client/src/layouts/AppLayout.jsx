@@ -1,4 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+    navigationReset,
+    overlayClosed,
+    overlayToggled,
+    postCreated,
+    selectOverlay,
+} from "../store/navigationSlice";
 import { Outlet, useNavigate } from "react-router";
 import { Sidebar } from "../components/navigation/Sidebar";
 import { MobileNavigation } from "../components/navigation/MobileNavigation";
@@ -11,8 +19,14 @@ import { useUnreadMessages } from "../hooks/useUnreadMessages";
 import styles from "./AppLayout.module.css";
 /** Строит оболочку основных страниц с навигацией и временными диалогами. */
 export function AppLayout() {
-    const [overlay, setOverlay] = useState(null);
-    const [feedRevision, setFeedRevision] = useState(0);
+    const dispatch = useDispatch();
+    const overlay = useSelector(selectOverlay);
+    useEffect(
+        () => () => {
+            dispatch(navigationReset());
+        },
+        [dispatch],
+    );
     const navigate = useNavigate();
     const { token, user } = useAuth();
     const unreadCount = useUnreadMessages(token, user?.id);
@@ -20,19 +34,18 @@ export function AppLayout() {
         if (overlay === null || overlay === "create") return;
         /** Закрывает открытую панель или диалог по клавише Escape. */
         const onKeyDown = (event) => {
-            if (event.key === "Escape") setOverlay(null);
+            if (event.key === "Escape") dispatch(overlayClosed());
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [overlay]);
+    }, [overlay, dispatch]);
     /** Закрывает текущую боковую панель или диалог. */
-    const close = () => setOverlay(null);
+    const close = () => dispatch(overlayClosed());
     /** Открывает запрошенную панель или диалог. */
-    const open = (next) => setOverlay((current) => (current === next ? null : next));
+    const open = (next) => dispatch(overlayToggled(next));
     /** Закрывает редактор, обновляет ленту и открывает Home после сохранения. */
     const handlePostCreated = () => {
-        setOverlay(null);
-        setFeedRevision((revision) => revision + 1);
+        dispatch(postCreated());
         navigate("/");
     };
     return (
@@ -50,7 +63,7 @@ export function AppLayout() {
                 inert={overlay === "notifications" || overlay === "search"}
             >
                 <main className={styles.main} id="main-content">
-                    <Outlet context={{ feedRevision, messagesCanRead: overlay === null }} />
+                    <Outlet />
                 </main>
                 <Footer onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
             </div>
