@@ -1,6 +1,10 @@
 import { loadEnv } from "./config/env.js";
 import { connectToDatabase } from "./config/db.js";
 import { storyModel } from "./models/storyModel.js";
+import { reconcileReactionNotifications } from "./services/reactionNotificationService.js";
+import { likeModel } from "./models/likeModel.js";
+import { followModel } from "./models/followModel.js";
+import { notificationModel } from "./models/notificationModel.js";
 import { createApp } from "./app.js";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
@@ -11,6 +15,14 @@ const env = loadEnv();
 await connectToDatabase(env.MONGO_URL);
 // Индекс TTL должен существовать даже при отключённом autoIndex.
 await storyModel.createIndexes();
+// Уникальные индексы связей и очистка старых уведомлений до приёма запросов.
+await Promise.all([
+    likeModel.createIndexes(),
+    followModel.createIndexes(),
+    notificationModel.createIndexes(),
+]);
+const removedNotices = await reconcileReactionNotifications();
+console.info(`Reaction notifications reconciled: ${removedNotices} legacy/stale records removed`);
 const app = createApp(env.CLIENT_URL);
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: env.CLIENT_URL } });

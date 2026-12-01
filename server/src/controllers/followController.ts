@@ -1,7 +1,10 @@
 import type { RequestHandler } from "express";
 import { followModel } from "../models/followModel.js";
 import { userModel } from "../models/userModel.js";
-import { createNotification } from "../services/notificationService.js";
+import {
+    ensureReactionNotification,
+    removeInactiveReactionNotifications,
+} from "../services/reactionNotificationService.js";
 
 /** Проверяет ObjectId пользователя до передачи значения в Mongoose. */
 function validUserId(value: unknown): value is string {
@@ -79,15 +82,13 @@ export const followUser: RequestHandler = async (req, res) => {
         return;
     }
 
-    let created = false;
     try {
         // Уникальный индекс защищает от повторных и параллельных подписок.
-        const result = await followModel.updateOne(
+        await followModel.updateOne(
             { follower: actorId, following: targetId },
             { $setOnInsert: { follower: actorId, following: targetId } },
             { upsert: true },
         );
-        created = result.upsertedCount === 1;
     } catch (error) {
         if (!(
             typeof error === "object" &&
@@ -99,8 +100,13 @@ export const followUser: RequestHandler = async (req, res) => {
         }
     }
 
-    if (created) {
-        await createNotification({ recipientId: targetId, actorId, type: "follow" });
+    const follow = await followModel.findOne({ follower: actorId, following: targetId }).select("_id createdAt");
+    if (follow) {
+        await ensureReactionNotification(
+            { type: "follow", actor: actorId, recipient: targetId, post: null },
+            follow._id,
+            follow.createdAt,
+        );
     }
 
     const followersCount = await followModel.countDocuments({ following: targetId });
@@ -122,6 +128,7 @@ export const unfollowUser: RequestHandler = async (req, res) => {
     }
 
     await followModel.deleteOne({ follower: actorId, following: targetId });
+    await removeInactiveReactionNotifications({ type: "follow", actor: actorId, recipient: targetId });
     const followersCount = await followModel.countDocuments({ following: targetId });
     res.status(200).json({ data: { userId: targetId, isFollowing: false, followersCount } });
 };

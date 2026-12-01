@@ -60,6 +60,28 @@ describe("NotificationsDrawer", () => {
         fireEvent.click(screen.getByRole("button", { name: "Retry" }));
         expect(await screen.findByText("No notifications yet.")).toBeTruthy();
     });
+    it("removes a cancelled reaction when the window regains focus", async () => {
+        notificationsApi.getList
+            .mockResolvedValueOnce(response([notice]))
+            .mockResolvedValueOnce(response([]));
+        renderDrawer();
+        expect(await screen.findByText("sashaa")).toBeTruthy();
+        fireEvent.focus(window);
+        expect(await screen.findByText("No notifications yet.")).toBeTruthy();
+        expect(screen.queryByText("sashaa")).toBeNull();
+    });
+    it("refreshes the drawer if a notification was removed before opening it", async () => {
+        notificationsApi.getList
+            .mockResolvedValueOnce(response([notice]))
+            .mockResolvedValueOnce(response([]));
+        notificationsApi.markRead.mockRejectedValue(
+            Object.assign(new Error("Notification not found"), { code: "NOTIFICATION_NOT_FOUND" }),
+        );
+        renderDrawer();
+        fireEvent.click(await screen.findByRole("button", { name: "Open related post" }));
+        expect(await screen.findByText("No notifications yet.")).toBeTruthy();
+        expect(screen.queryByText("Post page")).toBeNull();
+    });
     it("loads more, groups read events and opens follower profile without invented thumbnails", async () => {
         notificationsApi.getList
             .mockResolvedValueOnce(response([notice], true))

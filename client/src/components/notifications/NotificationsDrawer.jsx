@@ -65,6 +65,17 @@ export function NotificationsDrawer({ onClose }) {
         };
     }, [request, token]);
 
+    // При возвращении в окно перечитываем первую страницу: другой пользователь мог отменить действие.
+    useEffect(() => {
+        if (!token || pending || view.loading) return undefined;
+        function refreshOnFocus() {
+            setView((old) => ({ ...old, loading: true, error: "" }));
+            setRequest({ page: 1 });
+        }
+        window.addEventListener("focus", refreshOnFocus);
+        return () => window.removeEventListener("focus", refreshOnFocus);
+    }, [token, pending, view.loading]);
+
     /** Обновляет список или загружает очередную страницу без дублей. */
     function load(page) {
         setView((old) => ({ ...old, loading: true, error: "" }));
@@ -90,8 +101,14 @@ export function NotificationsDrawer({ onClose }) {
                 navigate(target);
             }
         } catch (error) {
-            if (mounted.current)
-                setActionError(error.message || "Could not mark notification as read.");
+            if (mounted.current) {
+                if (error.code === "NOTIFICATION_NOT_FOUND") {
+                    // Лайк или подписка отменены после загрузки списка.
+                    load(1);
+                } else {
+                    setActionError(error.message || "Could not mark notification as read.");
+                }
+            }
         } finally {
             if (mounted.current) setPending(false);
         }

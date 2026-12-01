@@ -2,7 +2,10 @@ import type { RequestHandler } from "express";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
-import { createNotification } from "../services/notificationService.js";
+import {
+    ensureReactionNotification,
+    removeInactiveReactionNotifications,
+} from "../services/reactionNotificationService.js";
 
 /** Проверяет ObjectId поста без неявного преобразования значения. */
 function validPostId(value: unknown): value is string {
@@ -53,15 +56,13 @@ export const addLike: RequestHandler = async (req, res) => {
         return;
     }
 
-    let created = false;
     try {
         // Уникальный индекс { user, post } исключает повторный лайк.
-        const result = await likeModel.updateOne(
+        await likeModel.updateOne(
             { user: userId, post: postId },
             { $setOnInsert: { user: userId, post: postId } },
             { upsert: true },
         );
-        created = result.upsertedCount === 1;
     } catch (error) {
         // Параллельные одинаковые запросы могут столкнуться на уникальном индексе.
         if (!(
@@ -74,16 +75,16 @@ export const addLike: RequestHandler = async (req, res) => {
         }
     }
 
-    if (created) {
-        const post = await postModel.findById(postId).select("author");
-        if (post) {
-            await createNotification({
-                recipientId: post.author.toString(),
-                actorId: userId,
-                type: "like",
-                postId,
-            });
-        }
+    const [post, like] = await Promise.all([
+        postModel.findById(postId).select("author"),
+        likeModel.findOne({ user: userId, post: postId }).select("_id createdAt"),
+    ]);
+    if (post && like) {
+        await ensureReactionNotification(
+            { type: "like", actor: userId, recipient: post.author.toString(), post: postId },
+            like._id,
+            like.createdAt,
+        );
     }
 
     const likesCount = await likeModel.countDocuments({ post: postId });
@@ -105,6 +106,7 @@ export const removeLike: RequestHandler = async (req, res) => {
     }
 
     await likeModel.deleteOne({ user: userId, post: postId });
+    await removeInactiveReactionNotifications({ type: "like", actor: userId, post: postId });
     const likesCount = await likeModel.countDocuments({ post: postId });
     res.status(200).json({ data: { postId, isLiked: false, likesCount } });
 };
