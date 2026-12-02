@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.git
+.env
+.env.*
+*.log
+**/*.pem
+**/*.key
+*.zip
+*.rar
+*.tar
+*.gz

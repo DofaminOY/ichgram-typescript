@@ -21,3 +21,12 @@ node_modules/
 .DS_Store
 *.log
 .vscode/
+# Дополнительная защита секретов.
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Local Mailpit certificates
+.mailpit-local/
