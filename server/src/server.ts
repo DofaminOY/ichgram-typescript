@@ -1,3 +1,4 @@
+import { loadMediaConfig } from "./services/mediaStorageService.js";
 import { loadEnv } from "./config/env.js";
 import { connectToDatabase } from "./config/db.js";
 import { storyModel } from "./models/storyModel.js";
@@ -15,6 +16,7 @@ import { registerSocketHandlers } from "./sockets/registerSocketHandlers.js";
 
 // Сначала проверяем конфигурацию, затем подключаем базу и запускаем сервер.
 const env = loadEnv();
+loadMediaConfig();
 await connectToDatabase(env.MONGO_URL);
 // Индекс TTL должен существовать даже при отключённом autoIndex.
 await storyModel.createIndexes();

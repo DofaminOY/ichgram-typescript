@@ -4,7 +4,8 @@ import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { serializeUser } from "../utils/serializeUser.js";
 import { validateProfileUpdate } from "../validators/userValidators.js";
-import { imageToDataUrl } from "../utils/imageToDataUrl.js";
+import { detectImageMime } from "../utils/imageToDataUrl.js";
+import { storeImage, removeStoredImage } from "../services/mediaStorageService.js";
 
 /** Возвращает публичный профиль и реальные счётчики постов и подписок. */
 export const getUser: RequestHandler = async (req, res) => {
@@ -76,10 +77,9 @@ export const updateMe: RequestHandler = async (req, res) => {
     // В body разрешены только поля профиля, изображение приходит отдельным файлом.
     const changes: Record<string, string | null> = { ...validation.data };
 
+    let previousImage: string | null | undefined;
     if (req.file) {
-        const dataUrl = imageToDataUrl(req.file.buffer, req.file.mimetype);
-
-        if (!dataUrl) {
+        if (detectImageMime(req.file.buffer) !== req.file.mimetype) {
             res.status(415).json({
                 error: {
                     code: "UNSUPPORTED_IMAGE_TYPE",
@@ -89,7 +89,15 @@ export const updateMe: RequestHandler = async (req, res) => {
             return;
         }
 
-        changes.profileImage = dataUrl;
+        const current = await userModel.findById(userId).select("profileImage").lean();
+        if (!current) {
+            res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "User not found" } });
+            return;
+        }
+        previousImage = current.profileImage;
+        const image = await storeImage(req.file.buffer, req.file.mimetype, "avatars", current._id.toString());
+        if (!image) throw new Error("Validated image could not be stored");
+        changes.profileImage = image;
     }
 
     try {
@@ -101,12 +109,16 @@ export const updateMe: RequestHandler = async (req, res) => {
         );
 
         if (!user) {
+            if (req.file) await removeStoredImage(changes.profileImage, "avatars", userId);
             res.status(404).json({
                 error: { code: "USER_NOT_FOUND", message: "User not found" },
             });
             return;
         }
 
+        if (req.file && previousImage !== changes.profileImage) {
+            await removeStoredImage(previousImage, "avatars", userId);
+        }
         res.status(200).json({ data: { user: serializeUser(user) } });
     } catch (error) {
         // Уникальный индекс защищает username даже при одновременных запросах.
@@ -116,6 +128,7 @@ export const updateMe: RequestHandler = async (req, res) => {
             "code" in error &&
             error.code === 11000
         ) {
+            if (req.file) await removeStoredImage(changes.profileImage, "avatars", userId);
             res.status(409).json({
                 error: {
                     code: "USER_ALREADY_EXISTS",

@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import cors from "cors";
+import { mediaRoutes } from "./routes/mediaRoutes.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { userRoutes } from "./routes/userRoutes.js";
 import { storyRoutes } from "./routes/storyRoutes.js";
@@ -40,6 +41,7 @@ export function createApp(clientOrigin = "http://localhost:5173"): Express {
         },
         authRoutes,
     );
+    app.use("/api/media", mediaRoutes);
     app.use("/api/search", searchRoutes);
     app.use("/api/notifications", notificationRoutes);
     app.use("/api/users", followRoutes);

@@ -5,7 +5,8 @@ import { likeModel } from "../models/likeModel.js";
 import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
-import { imageToDataUrl } from "../utils/imageToDataUrl.js";
+import { detectImageMime } from "../utils/imageToDataUrl.js";
+import { storeImage, removeStoredImage } from "../services/mediaStorageService.js";
 import { validatePostInput } from "../validators/postValidators.js";
 
 /** Представление документа с заполненными публичными данными автора. */
@@ -214,8 +215,7 @@ export const createPost: RequestHandler = async (req, res) => {
         return;
     }
 
-    const image = imageToDataUrl(req.file.buffer, req.file.mimetype);
-    if (!image) {
+    if (detectImageMime(req.file.buffer) !== req.file.mimetype) {
         res.status(415).json({
             error: {
                 code: "UNSUPPORTED_IMAGE_TYPE",
@@ -232,7 +232,11 @@ export const createPost: RequestHandler = async (req, res) => {
         return;
     }
 
+    const postId = new Types.ObjectId();
+    const image = await storeImage(req.file.buffer, req.file.mimetype, "posts", postId.toString());
+    if (!image) throw new Error("Validated image could not be stored");
     const created = await postModel.create({
+        _id: postId,
         author: userId,
         caption: validation.data.caption ?? "",
         image,
@@ -299,8 +303,9 @@ export const editPost: RequestHandler = async (req, res) => {
         return;
     }
 
+    const previousImage = post.image;
     if (req.file) {
-        const image = imageToDataUrl(req.file.buffer, req.file.mimetype);
+        const image = await storeImage(req.file.buffer, req.file.mimetype, "posts", post._id.toString());
         if (!image) {
             res.status(415).json({
                 error: {
@@ -315,6 +320,9 @@ export const editPost: RequestHandler = async (req, res) => {
 
     if (validation.data.caption !== undefined) post.caption = validation.data.caption;
     await post.save();
+    if (req.file && previousImage !== post.image) {
+        await removeStoredImage(previousImage, "posts", post._id.toString());
+    }
     const updated = await postModel
         .findById(post._id)
         .populate("author", "username fullName profileImage")
@@ -343,7 +351,12 @@ export const deletePost: RequestHandler = async (req, res) => {
         return;
     }
 
-    await postModel.deleteOne({ _id: post._id, author: userId });
+    const deleted = await postModel.findOneAndDelete({ _id: post._id, author: userId });
+    if (!deleted) {
+        res.status(404).json({ error: { code: "POST_NOT_FOUND", message: "Post not found" } });
+        return;
+    }
+    await removeStoredImage(deleted.image, "posts", deleted._id.toString());
     await Promise.all([
         likeModel.deleteMany({ post: post._id }),
         commentModel.deleteMany({ post: post._id }),

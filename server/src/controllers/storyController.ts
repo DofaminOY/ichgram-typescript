@@ -3,7 +3,8 @@ import { Types } from "mongoose";
 import { followModel } from "../models/followModel.js";
 import { userModel } from "../models/userModel.js";
 import { storyModel, STORY_LIFETIME_MS } from "../models/storyModel.js";
-import { imageToDataUrl } from "../utils/imageToDataUrl.js";
+import { detectImageMime } from "../utils/imageToDataUrl.js";
+import { storeImage, signMedia, removeStoredImage } from "../services/mediaStorageService.js";
 
 type StorySummary = { id: Types.ObjectId; createdAt: Date; expiresAt: Date; viewed: boolean };
 type StoryGroup = { _id: Types.ObjectId; stories: StorySummary[]; latest: Date; own: boolean };
@@ -85,8 +86,7 @@ export const listStories: RequestHandler = async (req, res) => {
 
 /** Сохраняет фотографию с серверным сроком жизни, а не временем клиента. */
 export const createStory: RequestHandler = async (req, res) => {
-    const image = req.file && imageToDataUrl(req.file.buffer, req.file.mimetype);
-    if (!image) {
+    if (!req.file || detectImageMime(req.file.buffer) !== req.file.mimetype) {
         res.status(415).json({
             error: { code: "INVALID_IMAGE", message: "Choose a JPEG, PNG or WebP image" },
         });
@@ -101,7 +101,11 @@ export const createStory: RequestHandler = async (req, res) => {
         });
         return;
     }
+    const storyId = new Types.ObjectId();
+    const image = await storeImage(req.file.buffer, req.file.mimetype, "stories", storyId.toString());
+    if (!image) throw new Error("Validated image could not be stored");
     const story = await storyModel.create({
+        _id: storyId,
         author,
         image,
         expiresAt: new Date(now.getTime() + STORY_LIFETIME_MS),
@@ -138,8 +142,13 @@ export const getStory: RequestHandler = async (req, res) => {
         });
         return;
     }
+    const image = await signMedia(story.image, "stories", String(story._id), story.expiresAt);
+    if (!image) {
+        res.status(404).json({ error: { code: "STORY_UNAVAILABLE", message: "Story is no longer available" } });
+        return;
+    }
     res.json({
-        data: { story: { id: String(story._id), image: story.image, expiresAt: story.expiresAt } },
+        data: { story: { id: String(story._id), image, expiresAt: story.expiresAt } },
     });
 };
 
@@ -168,15 +177,16 @@ export const deleteStory: RequestHandler = async (req, res) => {
         res.status(400).json({ error: { code: "INVALID_STORY_ID", message: "Invalid story ID" } });
         return;
     }
-    const result = await storyModel.deleteOne({
+    const result = await storyModel.findOneAndDelete({
         _id: req.params.storyId,
         author: res.locals.userId,
-    });
-    if (!result.deletedCount) {
+    }).select("+image");
+    if (!result) {
         res.status(404).json({
             error: { code: "STORY_UNAVAILABLE", message: "Story is no longer available" },
         });
         return;
     }
+    await removeStoredImage(result.image, "stories", String(result._id));
     res.json({ data: { deleted: true } });
 };
