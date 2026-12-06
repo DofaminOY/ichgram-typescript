@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
+import { PasswordField } from "../ui/PasswordField";
 import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./RegisterForm.module.css";
 
@@ -167,9 +168,8 @@ export function RegisterForm() {
                         Password
                     </label>
 
-                    <input
+                    <PasswordField
                         id="register-password"
-                        type="password"
                         placeholder="Password"
                         autoComplete="new-password"
                         className={styles.input}

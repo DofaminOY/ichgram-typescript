@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { authApi } from "../../api/authApi";
 import { ApiError } from "../../api/httpClient";
 import { useAuth } from "../../hooks/useAuth";
+import { PasswordField } from "../ui/PasswordField";
 import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./LoginForm.module.css";
 
@@ -102,10 +103,9 @@ export function LoginForm() {
                     <label className={styles.srOnly} htmlFor="login-password">
                         Password
                     </label>
-                    <input
+                    <PasswordField
                         id="login-password"
                         className={styles.input}
-                        type="password"
                         placeholder="Password"
                         autoComplete="current-password"
                         aria-invalid={Boolean(errors.password)}
