@@ -127,7 +127,11 @@
     }
 }
 
-.thread { display: grid; gap: 12px; min-width: 0; }
+.thread {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
 .replies {
     list-style: none;
     display: grid;
@@ -137,8 +141,13 @@
     padding: 0 0 0 12px;
     border-inline-start: 1px solid var(--color-border);
 }
-.mention { color: var(--color-primary); text-decoration: none; }
-.mention:hover { text-decoration: underline; }
+.mention {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+.mention:hover {
+    text-decoration: underline;
+}
 .replyButton {
     padding: 3px 4px;
     border: 0;
@@ -148,10 +157,18 @@
     color: var(--color-muted);
     cursor: pointer;
 }
-.replyButton:disabled { opacity: 0.5; cursor: default; }
+.replyButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 @media (max-width: 767px), (pointer: coarse) {
-    .replyButton { min-height: 44px; }
-    .replies { margin-inline-start: 8px; padding-inline-start: 10px; }
+    .replyButton {
+        min-height: 44px;
+    }
+    .replies {
+        margin-inline-start: 8px;
+        padding-inline-start: 10px;
+    }
 }
 
 .threadToggle {
@@ -165,9 +182,17 @@
     padding: 3px 4px;
     cursor: pointer;
 }
-.threadToggle:disabled { opacity: 0.5; cursor: default; }
+.threadToggle:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 @media (max-width: 767px), (pointer: coarse) {
-    .threadToggle { min-height: 44px; margin-inline-start: 8px; }
+    .threadToggle {
+        min-height: 44px;
+        margin-inline-start: 8px;
+    }
 }
 
-.replies[hidden] { display: none; }
+.replies[hidden] {
+    display: none;
+}

@@ -9,10 +9,7 @@ export default defineConfig([
     globalIgnores(["dist", "node_modules"]),
     {
         files: ["**/*.{js,jsx}"],
-        extends: [
-            js.configs.recommended,
-            reactHooks.configs.flat.recommended,
-        ],
+        extends: [js.configs.recommended, reactHooks.configs.flat.recommended],
         languageOptions: {
             globals: { ...globals.browser, ...globals.node },
             parserOptions: { ecmaFeatures: { jsx: true } },

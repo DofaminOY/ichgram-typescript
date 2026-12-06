@@ -171,11 +171,8 @@ export function HomePage() {
                         {loadingMore ? "Loading..." : "Load more"}
                     </button>
                 )}
-                {!loading && !error && posts.length > 0 && !hasMore && (
-                    <FeedEndState />
-                )}
+                {!loading && !error && posts.length > 0 && !hasMore && <FeedEndState />}
             </section>
-
         </div>
     );
 }

@@ -104,7 +104,10 @@ describe("AuthProvider: persisted server session", () => {
     it("does not restore the old session when refresh resolves after logout", async () => {
         let completeRefresh;
         mocks.refresh.mockResolvedValueOnce(restored()).mockImplementationOnce(
-            () => new Promise((resolve) => { completeRefresh = resolve; }),
+            () =>
+                new Promise((resolve) => {
+                    completeRefresh = resolve;
+                }),
         );
         mocks.logout.mockResolvedValue({ success: true });
         const { store } = render(

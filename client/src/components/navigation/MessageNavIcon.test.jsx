@@ -6,10 +6,12 @@ import { Sidebar } from "./Sidebar";
 import { MobileNavigation } from "./MobileNavigation";
 
 function Navigation({ count }) {
-    return <MemoryRouter initialEntries={["/messages"]}>
-        <Sidebar unreadCount={count} />
-        <MobileNavigation unreadCount={count} />
-    </MemoryRouter>;
+    return (
+        <MemoryRouter initialEntries={["/messages"]}>
+            <Sidebar unreadCount={count} />
+            <MobileNavigation unreadCount={count} />
+        </MemoryRouter>
+    );
 }
 
 describe("unread message badge", () => {
@@ -20,17 +22,22 @@ describe("unread message badge", () => {
         for (const nav of [sidebar, mobile]) {
             const link = within(nav).getByRole("link", { name: "Messages, 5 unread" });
             expect(link.querySelector('[data-icon="messages-filled"]')).not.toBeNull();
-            expect(link.querySelector('[data-unread-badge]')?.textContent).toBe("5");
+            expect(link.querySelector("[data-unread-badge]")?.textContent).toBe("5");
         }
         rerender(<Navigation count={0} />);
         for (const nav of [sidebar, mobile]) {
-            expect(within(nav).getByRole("link", { name: "Messages" }).querySelector('[data-unread-badge]')).toBeNull();
+            expect(
+                within(nav)
+                    .getByRole("link", { name: "Messages" })
+                    .querySelector("[data-unread-badge]"),
+            ).toBeNull();
         }
     });
     it("caps only the visual number, retaining the actual accessible total", () => {
         render(<Navigation count={123} />);
         const links = screen.getAllByRole("link", { name: "Messages, 123 unread" });
         expect(links).toHaveLength(2);
-        for (const link of links) expect(link.querySelector('[data-unread-badge]')?.textContent).toBe("99+");
+        for (const link of links)
+            expect(link.querySelector("[data-unread-badge]")?.textContent).toBe("99+");
     });
 });

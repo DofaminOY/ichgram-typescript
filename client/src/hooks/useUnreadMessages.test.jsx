@@ -3,11 +3,19 @@ import { renderHookWithStore as renderHook } from "../test/renderWithStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-    count: vi.fn(), mark: vi.fn(), listeners: new Map(), release: vi.fn(),
+    count: vi.fn(),
+    mark: vi.fn(),
+    listeners: new Map(),
+    release: vi.fn(),
 }));
-vi.mock("../api/messagesApi", () => ({ messagesApi: { getUnreadCount: mocks.count, markRead: mocks.mark } }));
+vi.mock("../api/messagesApi", () => ({
+    messagesApi: { getUnreadCount: mocks.count, markRead: mocks.mark },
+}));
 vi.mock("../lib/socketClient", () => ({
-    connectChat: () => ({ on: (name, fn) => mocks.listeners.set(name, fn), off: (name) => mocks.listeners.delete(name) }),
+    connectChat: () => ({
+        on: (name, fn) => mocks.listeners.set(name, fn),
+        off: (name) => mocks.listeners.delete(name),
+    }),
     releaseChat: mocks.release,
     MESSAGES_READ_EVENT: "ichgram:messages-read",
 }));
@@ -32,7 +40,9 @@ describe("unread messages", () => {
         act(() => mocks.listeners.get("receiveMessage")({ recipientId: "me" }));
         await waitFor(() => expect(result.current).toBe(6));
         mocks.count.mockResolvedValue({ count: 0 });
-        await act(async () => { await mocks.listeners.get("messagesRead")(); });
+        await act(async () => {
+            await mocks.listeners.get("messagesRead")();
+        });
         await waitFor(() => expect(result.current).toBe(0));
         unmount();
         expect(mocks.release).toHaveBeenCalledTimes(1);
@@ -40,18 +50,32 @@ describe("unread messages", () => {
     });
     it("discards an in-flight count when a newer event requires a fresh snapshot", async () => {
         let resolveFirst;
-        mocks.count.mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve; }))
+        mocks.count
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveFirst = resolve;
+                    }),
+            )
             .mockResolvedValue({ count: 5 });
         const { result } = renderHook(() => useUnreadMessages("token", "me"));
         act(() => mocks.listeners.get("receiveMessage")({ recipientId: "me" }));
         act(() => mocks.listeners.get("receiveMessage")({ recipientId: "me" }));
-        await act(async () => { resolveFirst({ count: 1 }); });
+        await act(async () => {
+            resolveFirst({ count: 1 });
+        });
         await waitFor(() => expect(result.current).toBe(5));
         expect(mocks.count).toHaveBeenCalledTimes(2);
     });
     it("does not leak an old user's count or accept late responses after account change", async () => {
         let resolveOld;
-        mocks.count.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }))
+        mocks.count
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveOld = resolve;
+                    }),
+            )
             .mockResolvedValue({ count: 2 });
         const { result, rerender } = renderHook(({ token, id }) => useUnreadMessages(token, id), {
             initialProps: { token: "one", id: "alice" },
@@ -67,9 +91,16 @@ describe("unread messages", () => {
         const focus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
         const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
         mocks.mark.mockResolvedValue({ marked: 2 });
-        const { rerender } = renderHook(({ enabled }) => useReadMessages({
-            token: "token", peerId: "peer", throughMessageId: "latest", enabled,
-        }), { initialProps: { enabled: false } });
+        const { rerender } = renderHook(
+            ({ enabled }) =>
+                useReadMessages({
+                    token: "token",
+                    peerId: "peer",
+                    throughMessageId: "latest",
+                    enabled,
+                }),
+            { initialProps: { enabled: false } },
+        );
         try {
             expect(mocks.mark).not.toHaveBeenCalled();
             rerender({ enabled: true });

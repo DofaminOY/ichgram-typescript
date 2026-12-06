@@ -4,20 +4,34 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-    history: vi.fn(), dialogs: vi.fn(), listeners: new Map(),
+    history: vi.fn(),
+    dialogs: vi.fn(),
+    listeners: new Map(),
 }));
 vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ token: "token", user: { id: "me" } }) }));
 vi.mock("../hooks/useReadMessages", () => ({ useReadMessages: () => {} }));
-vi.mock("../api/messagesApi", () => ({ messagesApi: { getHistory: mocks.history, getConversations: mocks.dialogs } }));
+vi.mock("../api/messagesApi", () => ({
+    messagesApi: { getHistory: mocks.history, getConversations: mocks.dialogs },
+}));
 vi.mock("../lib/socketClient", () => ({
-    connectChat: () => ({ connected: true, on: (name, fn) => mocks.listeners.set(name, fn), off: (name) => mocks.listeners.delete(name) }),
+    connectChat: () => ({
+        connected: true,
+        on: (name, fn) => mocks.listeners.set(name, fn),
+        off: (name) => mocks.listeners.delete(name),
+    }),
     releaseChat: () => {},
     MESSAGES_READ_EVENT: "ichgram:messages-read",
 }));
 import { MessagesPage } from "./MessagesPage";
 
 const peer = { id: "peer", username: "alice" };
-const message = (id, text) => ({ id, senderId: "peer", recipientId: "me", text, createdAt: new Date().toISOString() });
+const message = (id, text) => ({
+    id,
+    senderId: "peer",
+    recipientId: "me",
+    text,
+    createdAt: new Date().toISOString(),
+});
 const old = message("old", "Old private message");
 const fresh = message("fresh", "New visible message");
 
@@ -28,10 +42,21 @@ describe("conversation deletion synchronizes the open chat", () => {
         mocks.history.mockResolvedValue({ user: peer, messages: [old] });
         const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
         try {
-            render(<MemoryRouter initialEntries={["/messages/peer"]}><Routes><Route path="/messages/:userId" element={<MessagesPage />} /></Routes></MemoryRouter>);
+            render(
+                <MemoryRouter initialEntries={["/messages/peer"]}>
+                    <Routes>
+                        <Route path="/messages/:userId" element={<MessagesPage />} />
+                    </Routes>
+                </MemoryRouter>,
+            );
             expect(await screen.findByText(old.text)).toBeTruthy();
             let resolveOld;
-            mocks.history.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }));
+            mocks.history.mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        resolveOld = resolve;
+                    }),
+            );
             act(() => window.dispatchEvent(new Event("focus")));
             await waitFor(() => expect(resolveOld).toBeTypeOf("function"));
             mocks.history.mockResolvedValue({ user: peer, messages: [] });
@@ -43,6 +68,8 @@ describe("conversation deletion synchronizes the open chat", () => {
             act(() => mocks.listeners.get("receiveMessage")(fresh));
             expect(await screen.findByText(fresh.text)).toBeTruthy();
             expect(screen.queryByText(old.text)).toBeNull();
-        } finally { visibility.mockRestore(); }
+        } finally {
+            visibility.mockRestore();
+        }
     });
 });

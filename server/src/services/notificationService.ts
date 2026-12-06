@@ -21,7 +21,13 @@ export async function createNotification(input: NotificationInput): Promise<void
         comment: input.commentId,
     });
     // Если комментарий удалён параллельно с созданием уведомления, не оставляем сироту.
-    if (!(await commentModel.exists({ _id: input.commentId, post: input.postId, author: input.actorId }))) {
+    if (
+        !(await commentModel.exists({
+            _id: input.commentId,
+            post: input.postId,
+            author: input.actorId,
+        }))
+    ) {
         await notificationModel.deleteOne({ _id: notice._id });
     }
 }

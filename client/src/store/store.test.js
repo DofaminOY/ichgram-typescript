@@ -6,16 +6,29 @@ import { overlayToggled, postCreated } from "./navigationSlice";
 import { commentsSlice, feedSlice, messagesSlice, profileSlice, viewReducers } from "./viewSlices";
 import { changeViewField } from "./createViewSlice";
 
-const session = (id, token = "token") => ({ ...emptySession, user: { id }, token, sessionId: `sid-${id}` });
-const open = (store, slice, scope, initial) => store.dispatch(slice.actions.opened({ scope, initial }));
-const change = (store, slice, scope, field, update) => store.dispatch(changeViewField(slice, scope, field, update));
+const session = (id, token = "token") => ({
+    ...emptySession,
+    user: { id },
+    token,
+    sessionId: `sid-${id}`,
+});
+const open = (store, slice, scope, initial) =>
+    store.dispatch(slice.actions.opened({ scope, initial }));
+const change = (store, slice, scope, field, update) =>
+    store.dispatch(changeViewField(slice, scope, field, update));
 
 describe("Redux store", () => {
     it("uses separate domains, and preserves synchronous functional updates", () => {
         const store = createAppStore();
         open(store, feedSlice, "home", { feed: { posts: [], page: 1 } });
-        change(store, feedSlice, "home", "feed", (previous) => ({ ...previous, page: previous.page + 1 }));
-        change(store, feedSlice, "home", "feed", (previous) => ({ ...previous, page: previous.page + 1 }));
+        change(store, feedSlice, "home", "feed", (previous) => ({
+            ...previous,
+            page: previous.page + 1,
+        }));
+        change(store, feedSlice, "home", "feed", (previous) => ({
+            ...previous,
+            page: previous.page + 1,
+        }));
         expect(store.getState().feed.home.feed.page).toBe(3);
         expect(store.getState().profile).toEqual({});
         expect(JSON.parse(JSON.stringify(store.getState()))).toEqual(store.getState());
@@ -47,7 +60,8 @@ describe("Redux store", () => {
         expect(store.getState().unreadMessages.count).toBe(5);
         expect(store.getState().messages.messages.history.items[0].text).toBe("private");
         store.dispatch(sessionApplied({ session: session("bob"), phase: "ready" }));
-        for (const domain of Object.keys(viewReducers)) expect(store.getState()[domain]).toEqual({});
+        for (const domain of Object.keys(viewReducers))
+            expect(store.getState()[domain]).toEqual({});
         expect(store.getState().unreadMessages).toEqual({ userId: null, count: 0 });
         expect(store.getState().navigation.overlay).toBeNull();
         expect(store.getState().auth.session.user.id).toBe("bob");

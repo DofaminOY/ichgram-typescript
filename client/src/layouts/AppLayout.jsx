@@ -65,7 +65,12 @@ export function AppLayout() {
                 <main className={styles.main} id="main-content">
                     <Outlet />
                 </main>
-                <Footer onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
+                <Footer
+                    onNavigate={close}
+                    onSearch={() => open("search")}
+                    onNotifications={() => open("notifications")}
+                    onCreate={() => open("create")}
+                />
             </div>
             <MobileNavigation
                 activeOverlay={overlay}

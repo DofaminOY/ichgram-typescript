@@ -81,13 +81,17 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, r
                 {(!editing || !canEdit) && (
                     <>
                         {" "}
-                        {comment.parentCommentId && (
-                            comment.replyTo ? (
-                                <Link className={styles.mention} to={`/profile/${comment.replyTo.id}`}>
+                        {comment.parentCommentId &&
+                            (comment.replyTo ? (
+                                <Link
+                                    className={styles.mention}
+                                    to={`/profile/${comment.replyTo.id}`}
+                                >
                                     @{comment.replyTo.username}
                                 </Link>
-                            ) : <span className={styles.mention}>Deleted user</span>
-                        )}
+                            ) : (
+                                <span className={styles.mention}>Deleted user</span>
+                            ))}
                         {comment.parentCommentId && " "}
                         <span className={styles.text}>{comment.text}</span>
                     </>
@@ -148,9 +152,13 @@ function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, r
                     </span>
                 )}
                 {currentUserId && comment.author && onReply && !(editing && canEdit) && (
-                    <button type="button" className={styles.replyButton} disabled={busy || replyDisabled}
+                    <button
+                        type="button"
+                        className={styles.replyButton}
+                        disabled={busy || replyDisabled}
                         aria-label={`Reply to @${comment.author.username}`}
-                        onClick={() => onReply(comment)}>
+                        onClick={() => onReply(comment)}
+                    >
                         Reply
                     </button>
                 )}
@@ -222,10 +230,14 @@ export function CommentList({
                 now={now}
                 onEdit={onEdit}
                 onDelete={onDelete}
-                onReply={onReply ? (selected) => {
-                    setThreadExpanded(threadId, true);
-                    onReply(selected);
-                } : undefined}
+                onReply={
+                    onReply
+                        ? (selected) => {
+                              setThreadExpanded(threadId, true);
+                              onReply(selected);
+                          }
+                        : undefined
+                }
                 replyDisabled={replyDisabled}
             />
         );
@@ -247,17 +259,36 @@ export function CommentList({
                         const expanded = !collapsed.has(id);
                         return (
                             <li key={id} className={styles.thread}>
-                                {root ? item(root, id) : <p className={styles.status}>Original comment unavailable.</p>}
+                                {root ? (
+                                    item(root, id)
+                                ) : (
+                                    <p className={styles.status}>Original comment unavailable.</p>
+                                )}
                                 {replies.length > 0 && (
                                     <>
-                                        <button type="button" className={styles.threadToggle}
-                                            aria-expanded={expanded} disabled={replyDisabled}
-                                            onClick={() => setThreadExpanded(id, !expanded)}>
-                                            {expanded ? "Hide replies" : `View replies (${replies.length})`}
+                                        <button
+                                            type="button"
+                                            className={styles.threadToggle}
+                                            aria-expanded={expanded}
+                                            disabled={replyDisabled}
+                                            onClick={() => setThreadExpanded(id, !expanded)}
+                                        >
+                                            {expanded
+                                                ? "Hide replies"
+                                                : `View replies (${replies.length})`}
                                         </button>
-                                        <ul className={styles.replies} hidden={!expanded}
-                                            aria-label={root?.author ? `Replies to @${root.author.username}` : "Replies"}>
-                                            {replies.map((reply) => <li key={reply.id}>{item(reply, id)}</li>)}
+                                        <ul
+                                            className={styles.replies}
+                                            hidden={!expanded}
+                                            aria-label={
+                                                root?.author
+                                                    ? `Replies to @${root.author.username}`
+                                                    : "Replies"
+                                            }
+                                        >
+                                            {replies.map((reply) => (
+                                                <li key={reply.id}>{item(reply, id)}</li>
+                                            ))}
                                         </ul>
                                     </>
                                 )}

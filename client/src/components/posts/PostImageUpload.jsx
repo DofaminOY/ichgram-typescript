@@ -30,13 +30,7 @@ export function PostImageUpload({ file, existingImage, onSelect, disabled, error
                     />
                 ) : (
                     <span className={styles.placeholder}>
-                        <img
-                            src={uploadPhoto}
-                            width={55}
-                            height={43}
-                            alt=""
-                            aria-hidden="true"
-                        />
+                        <img src={uploadPhoto} width={55} height={43} alt="" aria-hidden="true" />
                         <span>{file ? "Loading preview..." : "Choose photo"}</span>
                     </span>
                 )}

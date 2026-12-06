@@ -102,7 +102,12 @@ export const createStory: RequestHandler = async (req, res) => {
         return;
     }
     const storyId = new Types.ObjectId();
-    const image = await storeImage(req.file.buffer, req.file.mimetype, "stories", storyId.toString());
+    const image = await storeImage(
+        req.file.buffer,
+        req.file.mimetype,
+        "stories",
+        storyId.toString(),
+    );
     if (!image) throw new Error("Validated image could not be stored");
     const story = await storyModel.create({
         _id: storyId,
@@ -144,7 +149,9 @@ export const getStory: RequestHandler = async (req, res) => {
     }
     const image = await signMedia(story.image, "stories", String(story._id), story.expiresAt);
     if (!image) {
-        res.status(404).json({ error: { code: "STORY_UNAVAILABLE", message: "Story is no longer available" } });
+        res.status(404).json({
+            error: { code: "STORY_UNAVAILABLE", message: "Story is no longer available" },
+        });
         return;
     }
     res.json({
@@ -177,10 +184,12 @@ export const deleteStory: RequestHandler = async (req, res) => {
         res.status(400).json({ error: { code: "INVALID_STORY_ID", message: "Invalid story ID" } });
         return;
     }
-    const result = await storyModel.findOneAndDelete({
-        _id: req.params.storyId,
-        author: res.locals.userId,
-    }).select("+image");
+    const result = await storyModel
+        .findOneAndDelete({
+            _id: req.params.storyId,
+            author: res.locals.userId,
+        })
+        .select("+image");
     if (!result) {
         res.status(404).json({
             error: { code: "STORY_UNAVAILABLE", message: "Story is no longer available" },

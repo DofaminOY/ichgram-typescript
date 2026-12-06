@@ -43,7 +43,11 @@ export function LogoutButton({ className = "", labelClassName = "", showIcon = t
                 {showIcon && <Icon name="logout" />}
                 <span className={labelClassName}>{label}</span>
             </button>
-            {error && <p className={styles.error} role="alert">{error}</p>}
+            {error && (
+                <p className={styles.error} role="alert">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

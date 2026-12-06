@@ -215,34 +215,51 @@ export const markMessagesRead: RequestHandler = async (req, res) => {
     const peerId = req.params.userId;
     const body: unknown = req.body;
     if (
-        typeof peerId !== "string" || !ID.test(peerId) || peerId === userId ||
-        !body || typeof body !== "object" || Array.isArray(body) ||
-        Object.keys(body).length !== 1 || !("throughMessageId" in body) ||
-        typeof body.throughMessageId !== "string" || !ID.test(body.throughMessageId)
+        typeof peerId !== "string" ||
+        !ID.test(peerId) ||
+        peerId === userId ||
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        Object.keys(body).length !== 1 ||
+        !("throughMessageId" in body) ||
+        typeof body.throughMessageId !== "string" ||
+        !ID.test(body.throughMessageId)
     ) {
-        res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid read boundary" } });
+        res.status(400).json({
+            error: { code: "VALIDATION_ERROR", message: "Invalid read boundary" },
+        });
         return;
     }
-    const boundary = await messageModel.findOne({
-        _id: body.throughMessageId,
-        sender: peerId,
-        recipient: userId,
-        deletedFor: { $ne: new Types.ObjectId(userId) },
-    }).select("createdAt").lean();
+    const boundary = await messageModel
+        .findOne({
+            _id: body.throughMessageId,
+            sender: peerId,
+            recipient: userId,
+            deletedFor: { $ne: new Types.ObjectId(userId) },
+        })
+        .select("createdAt")
+        .lean();
     if (!boundary) {
-        res.status(404).json({ error: { code: "MESSAGE_NOT_FOUND", message: "Message not found" } });
+        res.status(404).json({
+            error: { code: "MESSAGE_NOT_FOUND", message: "Message not found" },
+        });
         return;
     }
-    const result = await messageModel.updateMany({
-        sender: peerId,
-        recipient: userId,
-        deletedFor: { $ne: new Types.ObjectId(userId) },
-        readAt: { $eq: null, $exists: true },
-        $or: [
-            { createdAt: { $lt: boundary.createdAt } },
-            { createdAt: boundary.createdAt, _id: { $lte: boundary._id } },
-        ],
-    }, { $set: { readAt: new Date() } }, { timestamps: false });
+    const result = await messageModel.updateMany(
+        {
+            sender: peerId,
+            recipient: userId,
+            deletedFor: { $ne: new Types.ObjectId(userId) },
+            readAt: { $eq: null, $exists: true },
+            $or: [
+                { createdAt: { $lt: boundary.createdAt } },
+                { createdAt: boundary.createdAt, _id: { $lte: boundary._id } },
+            ],
+        },
+        { $set: { readAt: new Date() } },
+        { timestamps: false },
+    );
     // Обновление идемпотентно; собственные исходящие и чужие диалоги не затрагиваются.
     if (result.modifiedCount > 0) {
         const io = req.app.get("socketIo") as Server | undefined;
@@ -257,11 +274,20 @@ export const deleteConversation: RequestHandler = async (req, res) => {
     if (!userId) return;
     const peerId = req.params.userId;
     const body: unknown = req.body;
-    if (typeof peerId !== "string" || !ID.test(peerId) || peerId.toLowerCase() === userId.toLowerCase() ||
-        !body || typeof body !== "object" || Array.isArray(body) ||
-        Object.keys(body).length !== 1 || !("scope" in body) ||
-        (body.scope !== "me" && body.scope !== "everyone")) {
-        res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid conversation or deletion scope" } });
+    if (
+        typeof peerId !== "string" ||
+        !ID.test(peerId) ||
+        peerId.toLowerCase() === userId.toLowerCase() ||
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        Object.keys(body).length !== 1 ||
+        !("scope" in body) ||
+        (body.scope !== "me" && body.scope !== "everyone")
+    ) {
+        res.status(400).json({
+            error: { code: "VALIDATION_ERROR", message: "Invalid conversation or deletion scope" },
+        });
         return;
     }
     const peer = peerId.toLowerCase();

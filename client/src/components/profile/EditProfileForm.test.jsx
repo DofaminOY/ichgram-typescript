@@ -26,7 +26,12 @@ describe("EditProfileForm", () => {
     });
 
     it("keeps the website label and editable value alongside the icon", () => {
-        const { container } = render(<EditProfileForm profile={{ ...profile, website: "https://example.com" }} onSave={vi.fn()} />);
+        const { container } = render(
+            <EditProfileForm
+                profile={{ ...profile, website: "https://example.com" }}
+                onSave={vi.fn()}
+            />,
+        );
         expect(screen.getByLabelText("Website").value).toBe("https://example.com");
         expect(container.querySelector('[data-icon="website-link"]')).not.toBeNull();
     });

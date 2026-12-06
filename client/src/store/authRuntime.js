@@ -78,8 +78,7 @@ export function createAuthRuntime() {
                     pendingActivity = 0;
                     apply(emptySession);
                 } else {
-                    if (active)
-                        pendingActivity = Math.max(pendingActivity, activityAt);
+                    if (active) pendingActivity = Math.max(pendingActivity, activityAt);
                     // Сбой сети не означает выход: скрываем закрытый UI, если срок уже истёк.
                     if (
                         !previous.token ||
@@ -226,9 +225,27 @@ export function createAuthRuntime() {
 }
 
 // Thunk middleware передаёт экземпляр сервиса, не помещая его в Redux state.
-export const startSession = () => (_dispatch, _getState, { authRuntime }) => authRuntime.start();
-export const refreshSession = () => (_dispatch, _getState, { authRuntime }) => authRuntime.sync();
-export const saveSession = (user, token) => (_dispatch, _getState, { authRuntime }) => authRuntime.setSession(user, token);
-export const endSession = () => (_dispatch, _getState, { authRuntime }) => authRuntime.clearSession();
-export const checkSession = () => (_dispatch, _getState, { authRuntime }) => authRuntime.recheckSession();
-export const extendSession = () => (_dispatch, _getState, { authRuntime }) => authRuntime.staySignedIn();
+export const startSession =
+    () =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.start();
+export const refreshSession =
+    () =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.sync();
+export const saveSession =
+    (user, token) =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.setSession(user, token);
+export const endSession =
+    () =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.clearSession();
+export const checkSession =
+    () =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.recheckSession();
+export const extendSession =
+    () =>
+    (_dispatch, _getState, { authRuntime }) =>
+        authRuntime.staySignedIn();

@@ -305,7 +305,12 @@ export const editPost: RequestHandler = async (req, res) => {
 
     const previousImage = post.image;
     if (req.file) {
-        const image = await storeImage(req.file.buffer, req.file.mimetype, "posts", post._id.toString());
+        const image = await storeImage(
+            req.file.buffer,
+            req.file.mimetype,
+            "posts",
+            post._id.toString(),
+        );
         if (!image) {
             res.status(415).json({
                 error: {

@@ -12,8 +12,13 @@
     color: var(--color-text);
     cursor: pointer;
 }
-.trigger:hover { background: var(--color-surface-alt); }
-.trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.trigger:hover {
+    background: var(--color-surface-alt);
+}
+.trigger:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
 .dialog {
     box-sizing: border-box;
     width: min(400px, calc(100% - 32px));
@@ -28,11 +33,30 @@
     margin: auto;
     overflow-y: auto;
 }
-.dialog::backdrop { background: var(--overlay-color, rgb(0 0 0 / 60%)); }
-.title { margin: 0; padding: 20px 20px 14px; font-size: 17px; line-height: 1.4; }
-.description { margin: 0; padding: 0 24px 18px; font-size: 14px; line-height: 1.5; color: var(--color-muted); }
-.error { padding: 0 16px; color: var(--color-danger); font-size: 13px; overflow-wrap: anywhere; }
-.danger, .cancel {
+.dialog::backdrop {
+    background: var(--overlay-color, rgb(0 0 0 / 60%));
+}
+.title {
+    margin: 0;
+    padding: 20px 20px 14px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.description {
+    margin: 0;
+    padding: 0 24px 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-muted);
+}
+.error {
+    padding: 0 16px;
+    color: var(--color-danger);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.danger,
+.cancel {
     display: block;
     width: 100%;
     min-height: 48px;
@@ -43,9 +67,24 @@
     font: inherit;
     cursor: pointer;
 }
-.danger { color: var(--color-danger, #ed4956); font-weight: 700; }
-.cancel { color: var(--color-text); }
-.danger:disabled, .cancel:disabled { opacity: .5; cursor: default; }
+.danger {
+    color: var(--color-danger, #ed4956);
+    font-weight: 700;
+}
+.cancel {
+    color: var(--color-text);
+}
+.danger:disabled,
+.cancel:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 @media (max-width: 767px) {
-    .dialog { width: min(480px, 100%); max-height: calc(100dvh - 12px); margin: auto auto 0; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .dialog {
+        width: min(480px, 100%);
+        max-height: calc(100dvh - 12px);
+        margin: auto auto 0;
+        border-radius: 16px 16px 0 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 }

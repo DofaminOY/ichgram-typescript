@@ -83,9 +83,13 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
             .getComments(post.id, 1, COMMENTS_PAGE_SIZE, token)
             .then((result) => {
                 if (!active) return;
-                setComments(sortComments(result.comments.filter((item) => !deletedCommentIds.current.has(item.id))));
+                setComments(
+                    sortComments(
+                        result.comments.filter((item) => !deletedCommentIds.current.has(item.id)),
+                    ),
+                );
                 setCommentsPage(1);
-                setCommentsHasMore(result.hasMore ?? (result.comments.length === COMMENTS_PAGE_SIZE));
+                setCommentsHasMore(result.hasMore ?? result.comments.length === COMMENTS_PAGE_SIZE);
                 setCommentsCursor(result.nextCursor ?? null);
                 setCommentsError("");
             })
@@ -98,7 +102,17 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         return () => {
             active = false;
         };
-    }, [detail, post.id, token, setComments, setCommentsPage, setCommentsCursor, setCommentsHasMore, setCommentsLoading, setCommentsError]);
+    }, [
+        detail,
+        post.id,
+        token,
+        setComments,
+        setCommentsPage,
+        setCommentsCursor,
+        setCommentsHasMore,
+        setCommentsLoading,
+        setCommentsError,
+    ]);
 
     /** Получает подтверждённые сервером состояние и количество лайков. */
     async function toggleLike() {
@@ -125,18 +139,24 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         setCommentsError("");
         try {
             const result = await commentsApi.getComments(
-                post.id, page, COMMENTS_PAGE_SIZE, token, page === 1 ? null : commentsCursor,
+                post.id,
+                page,
+                COMMENTS_PAGE_SIZE,
+                token,
+                page === 1 ? null : commentsCursor,
             );
             setComments((current) => {
                 const initial = page === 1 ? [] : current;
                 const known = new Set(initial.map((item) => item.id));
                 return sortComments([
                     ...initial,
-                    ...result.comments.filter((item) => !known.has(item.id) && !deletedCommentIds.current.has(item.id)),
+                    ...result.comments.filter(
+                        (item) => !known.has(item.id) && !deletedCommentIds.current.has(item.id),
+                    ),
                 ]);
             });
             setCommentsPage(page);
-            setCommentsHasMore(result.hasMore ?? (result.comments.length === COMMENTS_PAGE_SIZE));
+            setCommentsHasMore(result.hasMore ?? result.comments.length === COMMENTS_PAGE_SIZE);
             setCommentsCursor(result.nextCursor ?? null);
         } catch (cause) {
             setCommentsError(cause.message || "Could not load comments.");
@@ -192,7 +212,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         await commentsApi.deleteComment(post.id, commentId, token);
         deletedCommentIds.current.add(commentId);
         setComments((current) => current.filter((item) => item.id !== commentId));
-        setReplyTarget((target) => target?.id === commentId ? null : target);
+        setReplyTarget((target) => (target?.id === commentId ? null : target));
         onPostUpdate(post.id, (current) => ({
             commentsCount: Math.max(0, current.commentsCount - 1),
         }));

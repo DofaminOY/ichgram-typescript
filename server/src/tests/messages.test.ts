@@ -19,7 +19,10 @@ test("private message REST endpoints require JWT", async () => {
     const app = createApp();
     assert.equal((await request(app).get("/api/messages/conversations")).status, 401);
     assert.equal((await request(app).get("/api/messages/unread-count")).status, 401);
-    assert.equal((await request(app).put("/api/messages/507f1f77bcf86cd799439011/read")).status, 401);
+    assert.equal(
+        (await request(app).put("/api/messages/507f1f77bcf86cd799439011/read")).status,
+        401,
+    );
     assert.equal((await request(app).get("/api/messages/507f1f77bcf86cd799439011")).status, 401);
     assert.equal(
         (
@@ -175,12 +178,16 @@ test(
 
             // Два собеседника: считаем сообщения, а не диалоги, без повторов доставки.
             const unread = async (id: string) => {
-                const response = await request(app).get("/api/messages/unread-count").set(await auth(id));
+                const response = await request(app)
+                    .get("/api/messages/unread-count")
+                    .set(await auth(id));
                 assert.equal(response.status, 200);
                 return response.body.data.count;
             };
             const send = async (from: string, to: string, id: string) => {
-                const response = await request(app).post(`/api/messages/${to}`).set(await auth(from))
+                const response = await request(app)
+                    .post(`/api/messages/${to}`)
+                    .set(await auth(from))
                     .send({ text: id, clientMessageId: id });
                 assert.equal(response.status, 201);
                 return response.body.data.message.id as string;
@@ -191,16 +198,22 @@ test(
             await send(cId, aId, "unread-charlie-second");
             const cLast = await send(cId, aId, "unread-charlie-third");
             assert.equal(await unread(aId), 5);
-            const retry = await request(app).post(`/api/messages/${aId}`).set(await auth(bId))
+            const retry = await request(app)
+                .post(`/api/messages/${aId}`)
+                .set(await auth(bId))
                 .send({ text: "unread-bob-second", clientMessageId: "unread-bob-second" });
             assert.equal(retry.status, 200);
             assert.equal(await unread(aId), 5);
             // Простое чтение списка/истории не меняет отметки.
-            await request(app).get(`/api/messages/${bId}`).set(await auth(aId));
+            await request(app)
+                .get(`/api/messages/${bId}`)
+                .set(await auth(aId));
             assert.equal(await unread(aId), 5);
-            const mark = async (peer: string, boundary: string) => request(app)
-                .put(`/api/messages/${peer}/read`).set(await auth(aId))
-                .send({ throughMessageId: boundary });
+            const mark = async (peer: string, boundary: string) =>
+                request(app)
+                    .put(`/api/messages/${peer}/read`)
+                    .set(await auth(aId))
+                    .send({ throughMessageId: boundary });
             assert.equal((await mark(bId, cFirst)).status, 404);
             assert.equal((await mark(bId, first.body.data.message.id)).status, 404);
             // Сообщение, пришедшее после загрузки истории, остаётся непрочитанным.
@@ -215,7 +228,10 @@ test(
             assert.equal(await unread(bId), 1);
             assert.equal(await unread(cId), 1);
             // Совместимость с документами, созданными до внедрения readAt.
-            await messageModel.updateOne({ _id: first.body.data.message.id }, { $unset: { readAt: 1 } });
+            await messageModel.updateOne(
+                { _id: first.body.data.message.id },
+                { $unset: { readAt: 1 } },
+            );
             assert.equal(await unread(bId), 0);
         } finally {
             await mongoose.connection.dropDatabase();

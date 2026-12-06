@@ -42,7 +42,11 @@ describe("Post editor", () => {
     });
     it("keeps upload text and opens the emoji picker with the Figma assets", () => {
         const { container } = render(<PostEditorDialog onCreated={vi.fn()} onClose={vi.fn()} />);
-        expect(Array.from(container.querySelectorAll("img")).some((image) => image.getAttribute("src") === uploadPhoto)).toBe(true);
+        expect(
+            Array.from(container.querySelectorAll("img")).some(
+                (image) => image.getAttribute("src") === uploadPhoto,
+            ),
+        ).toBe(true);
         expect(screen.getByText("Choose photo")).toBeTruthy();
         expect(container.querySelector('[data-icon="emoji"]')).not.toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Add emoji" }));

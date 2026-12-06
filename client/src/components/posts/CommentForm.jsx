@@ -38,7 +38,12 @@ export function CommentForm({ onSubmit, disabled = false, replyTarget = null, on
                     {replyTarget ? `Replying to @${replyTarget.author.username}` : "Comment"}
                 </label>
                 {replyTarget && (
-                    <button className={styles.cancelReply} type="button" disabled={disabled} onClick={onCancelReply}>
+                    <button
+                        className={styles.cancelReply}
+                        type="button"
+                        disabled={disabled}
+                        onClick={onCancelReply}
+                    >
                         Cancel reply
                     </button>
                 )}
@@ -47,7 +52,9 @@ export function CommentForm({ onSubmit, disabled = false, replyTarget = null, on
                 id={inputId}
                 ref={inputRef}
                 className={styles.textarea}
-                aria-label={replyTarget ? `Reply to @${replyTarget.author.username}` : "New comment"}
+                aria-label={
+                    replyTarget ? `Reply to @${replyTarget.author.username}` : "New comment"
+                }
                 placeholder={replyTarget ? "Write a reply..." : "Add a comment..."}
                 value={text}
                 onChange={handleChange}

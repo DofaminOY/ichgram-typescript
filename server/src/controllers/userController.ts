@@ -95,7 +95,12 @@ export const updateMe: RequestHandler = async (req, res) => {
             return;
         }
         previousImage = current.profileImage;
-        const image = await storeImage(req.file.buffer, req.file.mimetype, "avatars", current._id.toString());
+        const image = await storeImage(
+            req.file.buffer,
+            req.file.mimetype,
+            "avatars",
+            current._id.toString(),
+        );
         if (!image) throw new Error("Validated image could not be stored");
         changes.profileImage = image;
     }

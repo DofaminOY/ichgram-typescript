@@ -13,7 +13,8 @@ import { HomePage } from "./HomePage";
 describe("Home Redux integration", () => {
     it("reads the server feed from Redux and refreshes it after post creation", async () => {
         mocks.getFeed.mockReset();
-        mocks.getFeed.mockResolvedValueOnce({ posts: [{ id: "one", caption: "First post" }] })
+        mocks.getFeed
+            .mockResolvedValueOnce({ posts: [{ id: "one", caption: "First post" }] })
             .mockResolvedValueOnce({ posts: [{ id: "two", caption: "New post" }] });
         const { store } = renderWithStore(<HomePage />);
         await screen.findByText("First post");

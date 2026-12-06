@@ -3,20 +3,55 @@ import { renderWithStore as render } from "../../test/renderWithStore";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ getComments: vi.fn(), createComment: vi.fn(), editComment: vi.fn(), deleteComment: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+    getComments: vi.fn(),
+    createComment: vi.fn(),
+    editComment: vi.fn(),
+    deleteComment: vi.fn(),
+}));
 vi.mock("../../api/commentsApi", () => ({ commentsApi: mocks }));
 vi.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ token: "jwt", user: { id: "me" } }) }));
 import { PostCard } from "./PostCard";
 import { groupCommentThreads } from "../../lib/commentThreads";
 
-const post = { id: "post-a", author: { id: "owner", username: "owner" }, image: "data:image/png;base64,AA==", caption: "Photo", likesCount: 0, commentsCount: 2 };
-const root = { id: "root", author: { id: "alice", username: "alice" }, text: "Original", createdAt: "2026-01-01T00:00:00.000Z", parentCommentId: null };
-const second = { id: "second", author: { id: "bob", username: "bob" }, text: "Another root", createdAt: "2026-01-02T00:00:00.000Z", parentCommentId: null };
-const reply = { id: "reply", author: { id: "me", username: "me" }, text: "My answer", createdAt: "2026-01-03T00:00:00.000Z", parentCommentId: "root", replyTo: { id: "alice", username: "alice" } };
+const post = {
+    id: "post-a",
+    author: { id: "owner", username: "owner" },
+    image: "data:image/png;base64,AA==",
+    caption: "Photo",
+    likesCount: 0,
+    commentsCount: 2,
+};
+const root = {
+    id: "root",
+    author: { id: "alice", username: "alice" },
+    text: "Original",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    parentCommentId: null,
+};
+const second = {
+    id: "second",
+    author: { id: "bob", username: "bob" },
+    text: "Another root",
+    createdAt: "2026-01-02T00:00:00.000Z",
+    parentCommentId: null,
+};
+const reply = {
+    id: "reply",
+    author: { id: "me", username: "me" },
+    text: "My answer",
+    createdAt: "2026-01-03T00:00:00.000Z",
+    parentCommentId: "root",
+    replyTo: { id: "alice", username: "alice" },
+};
 
 function show() {
     const update = vi.fn();
-    render(<MemoryRouter><PostCard post={post} detail onPostUpdate={update} onPostDelete={vi.fn()} /></MemoryRouter>);
+    render(
+        <MemoryRouter>
+            <PostCard post={post} detail onPostUpdate={update} onPostDelete={vi.fn()} />
+        </MemoryRouter>,
+    );
     return update;
 }
 
@@ -28,9 +63,14 @@ beforeEach(() => {
 describe("Comment replies", () => {
     it("groups chronological replies under their root and preserves orphaned replies", () => {
         expect(groupCommentThreads([root, second, reply])).toEqual([
-            { id: "root", root, replies: [reply] }, { id: "second", root: second, replies: [] },
+            { id: "root", root, replies: [reply] },
+            { id: "second", root: second, replies: [] },
         ]);
-        expect(groupCommentThreads([second, reply])[1]).toEqual({ id: "root", root: null, replies: [reply] });
+        expect(groupCommentThreads([second, reply])[1]).toEqual({
+            id: "root",
+            root: null,
+            replies: [reply],
+        });
     });
 
     it("replies to the selected comment and shows the mention under its thread", async () => {
@@ -44,7 +84,9 @@ describe("Comment replies", () => {
         fireEvent.click(screen.getByRole("button", { name: "Send" }));
         const list = await screen.findByRole("list", { name: "Replies to @alice" });
         expect(within(list).getByText("My answer")).toBeTruthy();
-        expect(within(list).getByRole("link", { name: "@alice" }).getAttribute("href")).toBe("/profile/alice");
+        expect(within(list).getByRole("link", { name: "@alice" }).getAttribute("href")).toBe(
+            "/profile/alice",
+        );
         expect(mocks.createComment).toHaveBeenCalledWith("post-a", "My answer", "jwt", "root");
         expect(update).toHaveBeenCalledTimes(1);
         expect(update.mock.calls[0][1]({ commentsCount: 2 })).toEqual({ commentsCount: 3 });
@@ -77,7 +119,9 @@ describe("Comment replies", () => {
         const update = show();
         const list = await screen.findByRole("list", { name: "Replies to @alice" });
         fireEvent.click(within(list).getByRole("button", { name: "Edit" }));
-        fireEvent.change(within(list).getByRole("textbox", { name: "Edit comment" }), { target: { value: "Edited answer" } });
+        fireEvent.change(within(list).getByRole("textbox", { name: "Edit comment" }), {
+            target: { value: "Edited answer" },
+        });
         fireEvent.click(within(list).getByRole("button", { name: "Save" }));
         expect(await within(list).findByText("Edited answer")).toBeTruthy();
         expect(within(list).getByLabelText(/^Edited /)).toBeTruthy();
@@ -94,11 +138,17 @@ describe("Comment replies", () => {
     });
 
     it("passes the last server cursor to load more without counting local additions", async () => {
-        mocks.getComments.mockResolvedValueOnce({ comments: [root], hasMore: true, nextCursor: "cursor-a" });
+        mocks.getComments.mockResolvedValueOnce({
+            comments: [root],
+            hasMore: true,
+            nextCursor: "cursor-a",
+        });
         mocks.getComments.mockResolvedValueOnce({ comments: [reply], hasMore: false });
         show();
         fireEvent.click(await screen.findByRole("button", { name: "Load more comments" }));
-        await waitFor(() => expect(mocks.getComments).toHaveBeenCalledWith("post-a", 2, 20, "jwt", "cursor-a"));
+        await waitFor(() =>
+            expect(mocks.getComments).toHaveBeenCalledWith("post-a", 2, 20, "jwt", "cursor-a"),
+        );
         expect(await screen.findByRole("list", { name: "Replies to @alice" })).toBeTruthy();
     });
 });

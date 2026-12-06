@@ -10,16 +10,26 @@ export function useReadMessages({ token, peerId, throughMessageId, enabled }) {
         let running = false;
         let done = false;
         function mark() {
-            if (!active || running || done || document.visibilityState !== "visible" || !document.hasFocus()) return;
+            if (
+                !active ||
+                running ||
+                done ||
+                document.visibilityState !== "visible" ||
+                !document.hasFocus()
+            )
+                return;
             running = true;
-            messagesApi.markRead(peerId, throughMessageId, token)
+            messagesApi
+                .markRead(peerId, throughMessageId, token)
                 .then(() => {
                     done = true;
                     // Даже если пользователь уже вышел из диалога, успешно прочитанное учтено сервером.
                     window.dispatchEvent(new Event(MESSAGES_READ_EVENT));
                 })
                 .catch(() => {})
-                .finally(() => { running = false; });
+                .finally(() => {
+                    running = false;
+                });
         }
         window.addEventListener("focus", mark);
         document.addEventListener("visibilitychange", mark);

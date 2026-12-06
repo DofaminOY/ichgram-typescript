@@ -8,7 +8,10 @@ export function MessageNavIcon({ name, count = 0 }) {
         <span className={styles.wrap} aria-hidden="true">
             <Icon name={name} />
             {unread && (
-                <span className={`${styles.badge}${count > 99 ? ` ${styles.wide}` : ""}`} data-unread-badge="true">
+                <span
+                    className={`${styles.badge}${count > 99 ? ` ${styles.wide}` : ""}`}
+                    data-unread-badge="true"
+                >
                     {count > 99 ? "99+" : count}
                 </span>
             )}

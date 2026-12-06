@@ -12,7 +12,10 @@ export function NotFoundPage({ guest = false }) {
                     Oops! Page Not Found (404 Error)
                 </h1>
                 <div className={styles.description}>
-                    <p>We&apos;re sorry, but the page you&apos;re looking for doesn&apos;t seem to exist.</p>
+                    <p>
+                        We&apos;re sorry, but the page you&apos;re looking for doesn&apos;t seem to
+                        exist.
+                    </p>
                     <p>If you typed the URL manually, please double-check the spelling.</p>
                     <p>If you clicked on a link, it may be outdated or broken.</p>
                 </div>

@@ -4,8 +4,12 @@ import { ConversationActions } from "./ConversationActions";
 
 // jsdom не реализует весь API модального dialog.
 beforeEach(() => {
-    HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
-    HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+    HTMLDialogElement.prototype.showModal = function () {
+        this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+        this.removeAttribute("open");
+    };
 });
 function open(onDelete) {
     render(<ConversationActions username="alice" onDelete={onDelete} />);

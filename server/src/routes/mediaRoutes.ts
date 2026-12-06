@@ -17,9 +17,10 @@ mediaRoutes.get("/:kind/:ownerId/:file", async (req, res) => {
         res.status(404).end();
         return;
     }
-    const exists = kind === "posts"
-        ? await postModel.exists({ _id: ownerId, image: path })
-        : await userModel.exists({ _id: ownerId, profileImage: path });
+    const exists =
+        kind === "posts"
+            ? await postModel.exists({ _id: ownerId, image: path })
+            : await userModel.exists({ _id: ownerId, profileImage: path });
     if (!exists) {
         res.status(404).end();
         return;

@@ -56,8 +56,12 @@
 
 /* Адаптив ICHgram: только планшеты и телефоны. */
 @media (max-width: 1023px), (max-width: 1366px) and (hover: none) and (pointer: coarse) {
-    .textarea { font-size: 16px; }
-    .submit { min-height: 44px; }
+    .textarea {
+        font-size: 16px;
+    }
+    .submit {
+        min-height: 44px;
+    }
 }
 
 .replyHeader {
@@ -78,7 +82,12 @@
     cursor: pointer;
     padding: 4px 0;
 }
-.cancelReply:disabled { opacity: 0.5; cursor: default; }
+.cancelReply:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 @media (max-width: 767px), (pointer: coarse) {
-    .cancelReply { min-height: 44px; }
+    .cancelReply {
+        min-height: 44px;
+    }
 }

@@ -10,7 +10,9 @@ export function ResetPasswordPage({ newPassword = false }) {
     return (
         <div className={styles.page}>
             <header className={styles.header}>
-                <Link to="/login" aria-label="ICHgram — back to login"><img src={logo} alt="ICHgram" /></Link>
+                <Link to="/login" aria-label="ICHgram — back to login">
+                    <img src={logo} alt="ICHgram" />
+                </Link>
             </header>
             {newPassword ? <NewPasswordForm key={hash} /> : <ResetPasswordForm />}
         </div>

@@ -28,9 +28,15 @@ function MobileLink({
             className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
         >
             {({ isActive }) =>
-                children || (icon === "messages" ? (
-                    <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
-                ) : <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />)
+                children ||
+                (icon === "messages" ? (
+                    <MessageNavIcon
+                        name={isActive && !activeOverlay ? selectedIcon : icon}
+                        count={unreadCount}
+                    />
+                ) : (
+                    <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                ))
             }
         </NavLink>
     );

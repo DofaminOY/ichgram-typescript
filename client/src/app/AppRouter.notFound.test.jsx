@@ -38,7 +38,9 @@ describe("404 routes", () => {
     it("shows the Figma content and shared navigation to an authenticated user", () => {
         signIn();
         const { container } = show("/missing/deep/path");
-        expect(screen.getByRole("heading", { name: "Oops! Page Not Found (404 Error)" })).toBeTruthy();
+        expect(
+            screen.getByRole("heading", { name: "Oops! Page Not Found (404 Error)" }),
+        ).toBeTruthy();
         expect(screen.getByText(/please double-check the spelling/)).toBeTruthy();
         expect(screen.getByText(/it may be outdated or broken/)).toBeTruthy();
         expect(container.querySelector("main img")?.getAttribute("src")).toBe(authPhones);

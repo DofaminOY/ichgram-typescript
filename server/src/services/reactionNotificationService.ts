@@ -27,7 +27,12 @@ async function upsertNotification(
         );
     } catch (error) {
         // Параллельный upsert того же события может встретить уникальный индекс _id.
-        if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) {
+        if (!(
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === 11000
+        )) {
             throw error;
         }
         if (!(await notificationModel.exists(filter)) && (await sourceExists(reaction, sourceId))) {
@@ -40,7 +45,13 @@ async function upsertNotification(
 async function sourceExists(scope: ReactionScope, id: Types.ObjectId): Promise<boolean> {
     return scope.type === "like"
         ? Boolean(await likeModel.exists({ _id: id, user: scope.actor, post: scope.post }))
-        : Boolean(await followModel.exists({ _id: id, follower: scope.actor, following: scope.recipient }));
+        : Boolean(
+              await followModel.exists({
+                  _id: id,
+                  follower: scope.actor,
+                  following: scope.recipient,
+              }),
+          );
 }
 
 /** Повторный PUT не меняет дату создания и состояние прочтения уведомления. */
@@ -83,11 +94,18 @@ export async function reconcileReactionNotifications(): Promise<number> {
         let source: { _id: Types.ObjectId } | null = null;
         let reaction: Reaction | null = null;
         if (actor !== recipient) {
-            if (notice.type === "like" && post && await postModel.exists({ _id: post, author: recipient })) {
+            if (
+                notice.type === "like" &&
+                post &&
+                (await postModel.exists({ _id: post, author: recipient }))
+            ) {
                 source = await likeModel.findOne({ user: actor, post }).select("_id").lean();
                 reaction = { type: "like", actor, recipient, post };
             } else if (notice.type === "follow" && post === null) {
-                source = await followModel.findOne({ follower: actor, following: recipient }).select("_id").lean();
+                source = await followModel
+                    .findOne({ follower: actor, following: recipient })
+                    .select("_id")
+                    .lean();
                 reaction = { type: "follow", actor, recipient, post: null };
             }
         }

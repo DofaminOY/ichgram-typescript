@@ -20,7 +20,8 @@ const navigationSlice = createSlice({
     },
 });
 
-export const { overlayClosed, overlayToggled, postCreated, navigationReset } = navigationSlice.actions;
+export const { overlayClosed, overlayToggled, postCreated, navigationReset } =
+    navigationSlice.actions;
 export const selectOverlay = (state) => state.navigation.overlay;
 export const selectFeedRevision = (state) => state.navigation.feedRevision;
 export const selectMessagesCanRead = (state) => state.navigation.overlay === null;

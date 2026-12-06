@@ -18,12 +18,13 @@ export function useViewState(slice, initialize) {
     }, [dispatch, slice, scope, initial]);
 
     const actions = useMemo(
-        () => Object.fromEntries(
-            slice.fields.map((field) => [
-                `set${field.charAt(0).toUpperCase()}${field.slice(1)}`,
-                (update) => dispatch(changeViewField(slice, scope, field, update)),
-            ]),
-        ),
+        () =>
+            Object.fromEntries(
+                slice.fields.map((field) => [
+                    `set${field.charAt(0).toUpperCase()}${field.slice(1)}`,
+                    (update) => dispatch(changeViewField(slice, scope, field, update)),
+                ]),
+            ),
         [dispatch, slice, scope],
     );
     return [view, actions];

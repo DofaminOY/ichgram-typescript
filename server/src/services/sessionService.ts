@@ -45,11 +45,13 @@ function activeFilter(now: Date) {
 export async function validateSessionToken(token: string) {
     const claims = readAccessClaims(token);
     if (!claims) return null;
-    const session = await sessionModel.findOne({
-        _id: claims.sessionId,
-        user: claims.userId,
-        ...activeFilter(new Date()),
-    }).select("credentialVersion");
+    const session = await sessionModel
+        .findOne({
+            _id: claims.sessionId,
+            user: claims.userId,
+            ...activeFilter(new Date()),
+        })
+        .select("credentialVersion");
     if (!session) return null;
     const user = await userModel.findById(claims.userId).select("credentialVersion");
     // Старые сессии версии 0 продолжают работать до первой смены пароля.
@@ -60,7 +62,10 @@ export async function validateSessionToken(token: string) {
 /** Создаёт новую сессию с независимым случайным refresh-токеном. */
 export async function createSession(userId: string, credentialVersion?: number) {
     // Логин передаёт версию именно тех credentials, которые были проверены bcrypt.
-    const version = credentialVersion ?? (await userModel.findById(userId).select("credentialVersion").orFail()).credentialVersion ?? 0;
+    const version =
+        credentialVersion ??
+        (await userModel.findById(userId).select("credentialVersion").orFail()).credentialVersion ??
+        0;
     const now = new Date();
     const refresh = randomBytes(32).toString("hex");
     const sessionId = new Types.ObjectId();
@@ -79,7 +84,10 @@ export async function createSession(userId: string, credentialVersion?: number) 
 
 /** Отзывает предыдущую сессию этого браузера, затем записывает новую cookie. */
 export async function startBrowserSession(
-    req: Request, res: Response, userId: string, credentialVersion = 0,
+    req: Request,
+    res: Response,
+    userId: string,
+    credentialVersion = 0,
 ) {
     await revokeBrowserSession(req);
     const session = await createSession(userId, credentialVersion);

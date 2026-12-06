@@ -65,27 +65,41 @@ export function MessagesPage() {
     });
 
     /** Обновляет диалоги после доставки, переподключения или возврата во вкладку. */
-    const refreshDialogs = useCallback((activeToken) => {
-        const request = ++dialogsRequest.current;
-        messagesApi.getConversations(1, CONVERSATIONS_PER_PAGE, activeToken)
-            .then((result) => {
-                if (request !== dialogsRequest.current) return;
-                setDialogs({
-                    key: activeToken,
-                    items: result.conversations,
-                    page: 1,
-                    hasMore: result.conversations.length === CONVERSATIONS_PER_PAGE,
-                    error: "",
+    const refreshDialogs = useCallback(
+        (activeToken) => {
+            const request = ++dialogsRequest.current;
+            messagesApi
+                .getConversations(1, CONVERSATIONS_PER_PAGE, activeToken)
+                .then((result) => {
+                    if (request !== dialogsRequest.current) return;
+                    setDialogs({
+                        key: activeToken,
+                        items: result.conversations,
+                        page: 1,
+                        hasMore: result.conversations.length === CONVERSATIONS_PER_PAGE,
+                        error: "",
+                    });
+                })
+                .catch((cause) => {
+                    if (request !== dialogsRequest.current) return;
+                    setDialogs((previous) =>
+                        previous.key === activeToken
+                            ? {
+                                  ...previous,
+                                  error: cause.message || "Could not load conversations.",
+                              }
+                            : {
+                                  key: activeToken,
+                                  items: [],
+                                  page: 1,
+                                  hasMore: false,
+                                  error: cause.message || "Could not load conversations.",
+                              },
+                    );
                 });
-            })
-            .catch((cause) => {
-                if (request !== dialogsRequest.current) return;
-                setDialogs((previous) => previous.key === activeToken
-                    ? { ...previous, error: cause.message || "Could not load conversations." }
-                    : { key: activeToken, items: [], page: 1, hasMore: false,
-                        error: cause.message || "Could not load conversations." });
-            });
-    }, [setDialogs]);
+        },
+        [setDialogs],
+    );
 
     useEffect(() => {
         if (!token) return;
@@ -112,7 +126,8 @@ export function MessagesPage() {
         const key = `${token}:${selectedUserId}`;
         function loadHistory() {
             const request = ++historyRequest.current;
-            messagesApi.getHistory(selectedUserId, 1, MESSAGES_PER_PAGE, token)
+            messagesApi
+                .getHistory(selectedUserId, 1, MESSAGES_PER_PAGE, token)
                 .then((result) => {
                     if (!active || request !== historyRequest.current) return;
                     // Ответ сервера заменяет снимок: объединение вернуло бы удалённые записи.
@@ -129,10 +144,27 @@ export function MessagesPage() {
                 })
                 .catch((cause) => {
                     if (!active || request !== historyRequest.current) return;
-                    setHistory((previous) => previous.key === key ? { ...previous, items: [], page: 1, hasMore: false, loadingMore: false, error: cause.message || "Could not load messages." } : {
-                        key, peerId: selectedUserId, items: [], page: 1, hasMore: false,
-                        user: null, error: cause.message || "Could not load messages.", loadingMore: false,
-                    });
+                    setHistory((previous) =>
+                        previous.key === key
+                            ? {
+                                  ...previous,
+                                  items: [],
+                                  page: 1,
+                                  hasMore: false,
+                                  loadingMore: false,
+                                  error: cause.message || "Could not load messages.",
+                              }
+                            : {
+                                  key,
+                                  peerId: selectedUserId,
+                                  items: [],
+                                  page: 1,
+                                  hasMore: false,
+                                  user: null,
+                                  error: cause.message || "Could not load messages.",
+                                  loadingMore: false,
+                              },
+                    );
                 });
         }
         function onVisible() {
@@ -177,12 +209,26 @@ export function MessagesPage() {
         };
         function onDeleted({ peerId }) {
             if (!peerId) return;
-            setDialogs((previous) => previous.key === token
-                ? { ...previous, items: previous.items.filter((item) => item.user.id !== peerId) }
-                : previous);
-            setHistory((previous) => previous.key === `${token}:${peerId}`
-                ? { ...previous, items: [], page: 1, hasMore: false, loadingMore: false, error: "" }
-                : previous);
+            setDialogs((previous) =>
+                previous.key === token
+                    ? {
+                          ...previous,
+                          items: previous.items.filter((item) => item.user.id !== peerId),
+                      }
+                    : previous,
+            );
+            setHistory((previous) =>
+                previous.key === `${token}:${peerId}`
+                    ? {
+                          ...previous,
+                          items: [],
+                          page: 1,
+                          hasMore: false,
+                          loadingMore: false,
+                          error: "",
+                      }
+                    : previous,
+            );
             if (peerId === selectedUserId) reloadHistory();
             refreshDialogs(token);
         }
@@ -221,7 +267,18 @@ export function MessagesPage() {
             releaseChat(token, socket);
             if (socketRef.current === socket) socketRef.current = null;
         };
-    }, [token, user?.id, selectedUserId, refreshDialogs, navigate, setHistoryRefresh, setConnected, setConnectionRevision, setDialogs, setHistory]);
+    }, [
+        token,
+        user?.id,
+        selectedUserId,
+        refreshDialogs,
+        navigate,
+        setHistoryRefresh,
+        setConnected,
+        setConnectionRevision,
+        setDialogs,
+        setHistory,
+    ]);
 
     useEffect(() => {
         const query = searchTerm.trim();
@@ -271,7 +328,8 @@ export function MessagesPage() {
                     : previous,
             );
         } catch (cause) {
-            if (request === dialogsRequest.current) setDialogs((previous) => ({ ...previous, error: cause.message }));
+            if (request === dialogsRequest.current)
+                setDialogs((previous) => ({ ...previous, error: cause.message }));
         }
     }
 
@@ -330,7 +388,6 @@ export function MessagesPage() {
                     rejectError.name = "MessageRejectedError";
                     throw rejectError;
                 }
-
             } catch (cause) {
                 // Ошибка подтверждения сокета допускает REST-повтор с тем же ID.
                 // Ошибка валидации сервера передаётся пользователю без повторной отправки.
@@ -340,16 +397,20 @@ export function MessagesPage() {
         } else {
             await messagesApi.send(selectedUserId, text, clientMessageId, token);
         }
-        window.dispatchEvent(new CustomEvent(HISTORY_CHANGED_EVENT, {
-            detail: { userId: user?.id, peerId: selectedUserId },
-        }));
+        window.dispatchEvent(
+            new CustomEvent(HISTORY_CHANGED_EVENT, {
+                detail: { userId: user?.id, peerId: selectedUserId },
+            }),
+        );
     }
 
     async function deleteConversation(scope) {
         await messagesApi.deleteConversation(selectedUserId, scope, token);
-        window.dispatchEvent(new CustomEvent(CONVERSATION_DELETED_EVENT, {
-            detail: { userId: user?.id, peerId: selectedUserId },
-        }));
+        window.dispatchEvent(
+            new CustomEvent(CONVERSATION_DELETED_EVENT, {
+                detail: { userId: user?.id, peerId: selectedUserId },
+            }),
+        );
         window.dispatchEvent(new Event(MESSAGES_READ_EVENT));
     }
 
@@ -452,7 +513,11 @@ export function MessagesPage() {
                                 {selectedUser ? `@${selectedUser.username}` : "Conversation"}
                             </strong>
                             {selectedUser && (
-                                <ConversationActions key={`${user?.id}:${selectedUserId}`} username={selectedUser.username} onDelete={deleteConversation} />
+                                <ConversationActions
+                                    key={`${user?.id}:${selectedUserId}`}
+                                    username={selectedUser.username}
+                                    onDelete={deleteConversation}
+                                />
                             )}
                         </header>
                         {currentHistory?.error && (

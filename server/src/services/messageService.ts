@@ -153,7 +153,12 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
                 };
             }
             if (existing.deletedFor?.some((id) => id.toString() === senderId)) {
-                return { ok: false, status: 409, code: "MESSAGE_DELETED", message: "Message was deleted" };
+                return {
+                    ok: false,
+                    status: 409,
+                    code: "MESSAGE_DELETED",
+                    message: "Message was deleted",
+                };
             }
             return { ok: true, message: serializeMessage(existing), isNew: false };
         }
@@ -161,7 +166,12 @@ export async function sendPrivateMessage(senderId: string, input: unknown): Prom
         const existing = await getExisting();
         if (existing) return existing;
         if (await wasMessageDeleted(senderId, clientMessageId)) {
-            return { ok: false, status: 409, code: "MESSAGE_DELETED", message: "Message was deleted" };
+            return {
+                ok: false,
+                status: 409,
+                code: "MESSAGE_DELETED",
+                message: "Message was deleted",
+            };
         }
         try {
             const created = await messageModel.create({

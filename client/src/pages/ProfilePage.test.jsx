@@ -13,7 +13,9 @@ const mock = vi.hoisted(() => ({
     clearSession: vi.fn(),
 }));
 
-vi.mock("../hooks/useAuth", () => ({ useAuth: () => ({ token: mock.token, user: mock.user, clearSession: mock.clearSession }) }));
+vi.mock("../hooks/useAuth", () => ({
+    useAuth: () => ({ token: mock.token, user: mock.user, clearSession: mock.clearSession }),
+}));
 vi.mock("../api/usersApi", () => ({
     usersApi: { getProfile: mock.getProfile, getPosts: mock.getPosts },
 }));

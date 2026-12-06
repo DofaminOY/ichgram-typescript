@@ -8,7 +8,11 @@ vi.mock("../../api/authApi", () => ({ authApi: { resetPassword: vi.fn() } }));
 vi.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ recheckSession: vi.fn() }) }));
 const token = "a".repeat(64);
 function show(hash = `#token=${token}`) {
-    return render(<MemoryRouter initialEntries={[`/reset-password/new${hash}`]}><NewPasswordForm /></MemoryRouter>);
+    return render(
+        <MemoryRouter initialEntries={[`/reset-password/new${hash}`]}>
+            <NewPasswordForm />
+        </MemoryRouter>,
+    );
 }
 function fill(password, confirm) {
     fireEvent.change(screen.getByLabelText("New password"), { target: { value: password } });
@@ -30,14 +34,20 @@ describe("New password", () => {
         expect((await screen.findByRole("alert")).textContent).toContain("Passwords must match");
         expect(authApi.resetPassword).not.toHaveBeenCalled();
         fill("new password", "new password");
-        await waitFor(() => expect(authApi.resetPassword).toHaveBeenCalledWith(token, "new password"));
-        expect((await screen.findByRole("status")).textContent).toContain("Your password has been changed");
+        await waitFor(() =>
+            expect(authApi.resetPassword).toHaveBeenCalledWith(token, "new password"),
+        );
+        expect((await screen.findByRole("status")).textContent).toContain(
+            "Your password has been changed",
+        );
     });
     it("allows requesting a new link after the server rejects an expired one", async () => {
         authApi.resetPassword.mockRejectedValue({ code: "INVALID_RESET_TOKEN" });
         show();
         fill("new password", "new password");
         expect((await screen.findByRole("alert")).textContent).toContain("expired");
-        expect(screen.getByRole("link", { name: "Request a new link" }).getAttribute("href")).toBe("/reset-password");
+        expect(screen.getByRole("link", { name: "Request a new link" }).getAttribute("href")).toBe(
+            "/reset-password",
+        );
     });
 });

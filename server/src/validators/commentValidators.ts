@@ -29,7 +29,9 @@ export function validateCommentInput(body: unknown): ValidationResult {
 }
 
 /** Только при создании можно указать комментарий, на который отвечаем. */
-export function validateCreateCommentInput(body: unknown):
+export function validateCreateCommentInput(
+    body: unknown,
+):
     | { valid: true; data: CommentInput & { replyToCommentId?: string } }
     | { valid: false; fields: Record<string, string> } {
     if (typeof body !== "object" || body === null || Array.isArray(body)) {

@@ -120,7 +120,12 @@ export const login: RequestHandler = async (req, res) => {
         return;
     }
 
-    const token = await startBrowserSession(req, res, user._id.toString(), user.credentialVersion ?? 0);
+    const token = await startBrowserSession(
+        req,
+        res,
+        user._id.toString(),
+        user.credentialVersion ?? 0,
+    );
 
     res.status(200).json({
         data: {

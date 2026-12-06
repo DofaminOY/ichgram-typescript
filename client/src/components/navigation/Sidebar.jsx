@@ -31,11 +31,15 @@ function SidebarLink({
         >
             {({ isActive }) => (
                 <>
-                    {children || (icon === "messages" ? (
-                        <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
-                    ) : (
-                        <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
-                    ))}
+                    {children ||
+                        (icon === "messages" ? (
+                            <MessageNavIcon
+                                name={isActive && !activeOverlay ? selectedIcon : icon}
+                                count={unreadCount}
+                            />
+                        ) : (
+                            <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                        ))}
                     <span className={styles.label}>{label}</span>
                 </>
             )}
@@ -44,7 +48,14 @@ function SidebarLink({
 }
 
 /** Сохраняет маршруты и действия Sidebar, заменяя временные буквы SVG-иконками Figma. */
-export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, onNavigate, unreadCount = 0 }) {
+export function Sidebar({
+    onSearch,
+    onNotifications,
+    onCreate,
+    activeOverlay,
+    onNavigate,
+    unreadCount = 0,
+}) {
     const { user } = useAuth();
 
     return (
@@ -94,9 +105,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                     onClick={onNotifications}
                     aria-label="Notifications"
                 >
-                    <Icon
-                        name={activeOverlay === "notifications" ? "heart-filled" : "heart"}
-                    />
+                    <Icon name={activeOverlay === "notifications" ? "heart-filled" : "heart"} />
                     <span className={styles.label}>Notifications</span>
                 </button>
                 <button
@@ -122,10 +131,7 @@ export function Sidebar({ onSearch, onNotifications, onCreate, activeOverlay, on
                             decorative
                         />
                     </SidebarLink>
-                    <LogoutButton
-                        className={styles.item}
-                        labelClassName={styles.label}
-                    />
+                    <LogoutButton className={styles.item} labelClassName={styles.label} />
                 </div>
             </nav>
         </aside>

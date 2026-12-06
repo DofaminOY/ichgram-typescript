@@ -11,10 +11,8 @@ import styles from "./ProfileConnectionsDialog.module.css";
 /** Показывает реальные списки связей, сохраняя серверную пагинацию. */
 export function ProfileConnectionsDialog({ userId, kind, onClose }) {
     const { token } = useAuth();
-    const [
-        { view, requestPage, retry },
-        { setView, setRequestPage, setRetry },
-    ] = useViewState(connectionsSlice);
+    const [{ view, requestPage, retry }, { setView, setRequestPage, setRetry }] =
+        useViewState(connectionsSlice);
     const closeRef = useRef(null);
     const panelRef = useRef(null);
     const title = kind === "followers" ? "Followers" : "Following";

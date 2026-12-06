@@ -13,7 +13,11 @@ describe("LogoutButton", () => {
 
     it("uses server logout once while the request is pending", async () => {
         let finish;
-        auth.clearSession.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+        auth.clearSession.mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            }),
+        );
         const { container } = render(<LogoutButton />);
         const button = screen.getByRole("button", { name: "Log out" });
         expect(container.querySelector('[data-icon="logout"]')).not.toBeNull();
