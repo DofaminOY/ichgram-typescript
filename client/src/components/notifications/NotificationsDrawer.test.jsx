@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithStore as render } from "../../test/renderWithStore";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -38,6 +38,7 @@ function response(notifications, hasMore = false) {
 describe("NotificationsDrawer", () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        notificationsApi.markRead.mockResolvedValue({});
     });
     it("renders real events, shared relative time and follows a post after marking read", async () => {
         notificationsApi.getList.mockResolvedValue(response([notice]));
@@ -51,6 +52,139 @@ describe("NotificationsDrawer", () => {
         expect(await screen.findByText("Post page")).toBeTruthy();
         expect(notificationsApi.markRead).toHaveBeenCalledWith("n1", "test-token");
         expect(close).toHaveBeenCalledTimes(1);
+    });
+    it("marks loaded events read while keeping New until the next opening", async () => {
+        let saved = false;
+        notificationsApi.getList.mockImplementation(async () =>
+            response([{ ...notice, isRead: saved }]),
+        );
+        notificationsApi.markRead.mockImplementation(async () => {
+            saved = true;
+        });
+        const first = renderDrawer();
+        expect(await screen.findByText("New")).toBeTruthy();
+        await waitFor(() => expect(saved).toBe(true));
+        expect(screen.queryByText("Earlier")).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+        await waitFor(() => expect(notificationsApi.getList).toHaveBeenCalledTimes(2));
+        await screen.findByRole("button", { name: "Refresh" });
+        expect(screen.getByText("New")).toBeTruthy();
+        first.unmount();
+        renderDrawer();
+        expect(await screen.findByText("Earlier")).toBeTruthy();
+        expect(screen.queryByText("New")).toBeNull();
+        expect(notificationsApi.markRead).toHaveBeenCalledTimes(1);
+    });
+    it("keeps mixed groups on first opening and shows only genuinely new events next time", async () => {
+        const records = [
+            { ...notice },
+            { ...notice, id: "n2", actor: { id: "u2", username: "older" }, isRead: true },
+        ];
+        notificationsApi.getList.mockImplementation(async () =>
+            response(records.map((item) => ({ ...item }))),
+        );
+        notificationsApi.markRead.mockImplementation(async (id) => {
+            const item = records.find((entry) => entry.id === id);
+            item.isRead = true;
+        });
+        const first = renderDrawer();
+        const newGroup = await screen.findByRole("region", { name: "New" });
+        expect(within(newGroup).getByText("sashaa")).toBeTruthy();
+        expect(
+            within(screen.getByRole("region", { name: "Earlier" })).getByText("older"),
+        ).toBeTruthy();
+        await waitFor(() => expect(records.every((item) => item.isRead)).toBe(true));
+        first.unmount();
+
+        const second = renderDrawer();
+        const allEarlier = await screen.findByRole("region", { name: "Earlier" });
+        expect(within(allEarlier).getByText("sashaa")).toBeTruthy();
+        expect(within(allEarlier).getByText("older")).toBeTruthy();
+        expect(screen.queryByRole("region", { name: "New" })).toBeNull();
+        second.unmount();
+
+        records.unshift({ ...notice, id: "n3", actor: { id: "u3", username: "newcomer" } });
+        renderDrawer();
+        const nextNew = await screen.findByRole("region", { name: "New" });
+        expect(within(nextNew).getByText("newcomer")).toBeTruthy();
+        expect(within(nextNew).queryByText("sashaa")).toBeNull();
+        expect(
+            within(screen.getByRole("region", { name: "Earlier" })).getByText("sashaa"),
+        ).toBeTruthy();
+        await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledTimes(2));
+    });
+    it("marks every loaded page without moving events until reopening", async () => {
+        const records = [notice, { ...notice, id: "n2", actor: { id: "u2", username: "alex" } }]
+            .map((item) => ({ ...item }));
+        notificationsApi.getList.mockImplementation(async (page) =>
+            response([{ ...records[page - 1] }], page === 1),
+        );
+        notificationsApi.markRead.mockImplementation(async (id) => {
+            records.find((item) => item.id === id).isRead = true;
+        });
+        const first = renderDrawer();
+        fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
+        await waitFor(() => expect(records.every((item) => item.isRead)).toBe(true));
+        expect(
+            within(screen.getByRole("region", { name: "New" })).getByText("alex"),
+        ).toBeTruthy();
+        expect(screen.queryByRole("region", { name: "Earlier" })).toBeNull();
+        first.unmount();
+        renderDrawer();
+        fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
+        expect(await screen.findByText("alex")).toBeTruthy();
+        expect(
+            within(screen.getByRole("region", { name: "Earlier" })).getByText("sashaa"),
+        ).toBeTruthy();
+        expect(screen.queryByRole("region", { name: "New" })).toBeNull();
+        expect(notificationsApi.markRead).toHaveBeenCalledTimes(2);
+    });
+    it("waits for pending read requests on immediate reopen", async () => {
+        let saved = false;
+        let finishRead;
+        notificationsApi.getList.mockImplementation(async () =>
+            response([{ ...notice, isRead: saved }]),
+        );
+        notificationsApi.markRead.mockImplementation(
+            () => new Promise((resolve) => {
+                finishRead = () => {
+                    saved = true;
+                    resolve({});
+                };
+            }),
+        );
+        const first = renderDrawer();
+        expect(await screen.findByText("New")).toBeTruthy();
+        await waitFor(() => expect(finishRead).toBeTypeOf("function"));
+        first.unmount();
+        renderDrawer();
+        expect(notificationsApi.getList).toHaveBeenCalledTimes(1);
+        await act(async () => finishRead());
+        expect(await screen.findByText("Earlier")).toBeTruthy();
+        expect(notificationsApi.markRead).toHaveBeenCalledTimes(1);
+    });
+    it("does not mark unloaded pages or previously read events", async () => {
+        notificationsApi.getList.mockResolvedValue(
+            response([notice, { ...notice, id: "n2", isRead: true }], true),
+        );
+        renderDrawer();
+        expect(await screen.findByText("New")).toBeTruthy();
+        expect(screen.getByText("Earlier")).toBeTruthy();
+        await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledTimes(1));
+        expect(notificationsApi.markRead).toHaveBeenCalledWith("n1", "test-token");
+        expect(notificationsApi.getList).toHaveBeenCalledTimes(1);
+    });
+    it("reports failed read saving and retries on refresh", async () => {
+        notificationsApi.getList.mockResolvedValue(response([notice]));
+        notificationsApi.markRead
+            .mockRejectedValueOnce(new Error("Read save failed"))
+            .mockResolvedValueOnce({});
+        renderDrawer();
+        expect(await screen.findByText("Read save failed")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+        await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledTimes(2));
+        expect(screen.queryByText("Read save failed")).toBeNull();
+        expect(screen.getByText("New")).toBeTruthy();
     });
     it("shows empty state and retries a failed request", async () => {
         notificationsApi.getList
@@ -106,6 +240,7 @@ describe("NotificationsDrawer", () => {
         await waitFor(() => expect(notificationsApi.getList).toHaveBeenCalledWith(2, "test-token"));
         fireEvent.click(screen.getByRole("button", { name: "Open profile of alex" }));
         expect(await screen.findByText("Profile page")).toBeTruthy();
-        expect(notificationsApi.markRead).not.toHaveBeenCalled();
+        expect(notificationsApi.markRead).toHaveBeenCalledTimes(1);
+        expect(notificationsApi.markRead).toHaveBeenCalledWith("n1", "test-token");
     });
 });
