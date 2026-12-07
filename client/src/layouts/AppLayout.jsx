@@ -16,6 +16,7 @@ import { NotificationsDrawer } from "../components/notifications/NotificationsDr
 import { PostEditorDialog } from "../components/posts/PostEditorDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useUnreadMessages } from "../hooks/useUnreadMessages";
+import { useUnreadNotifications } from "../hooks/useUnreadNotifications";
 import styles from "./AppLayout.module.css";
 /** Строит оболочку основных страниц с навигацией и временными диалогами. */
 export function AppLayout() {
@@ -30,6 +31,8 @@ export function AppLayout() {
     const navigate = useNavigate();
     const { token, user } = useAuth();
     const unreadCount = useUnreadMessages(token, user?.id);
+    const { hasUnread: hasUnreadNotifications, dismiss: dismissNotifications } =
+        useUnreadNotifications(token, user?.id, overlay === "notifications");
     useEffect(() => {
         if (overlay === null || overlay === "create") return;
         /** Закрывает открытую панель или диалог по клавише Escape. */
@@ -42,7 +45,10 @@ export function AppLayout() {
     /** Закрывает текущую боковую панель или диалог. */
     const close = () => dispatch(overlayClosed());
     /** Открывает запрошенную панель или диалог. */
-    const open = (next) => dispatch(overlayToggled(next));
+    const open = (next) => {
+        if (next === "notifications" && overlay !== "notifications") dismissNotifications();
+        dispatch(overlayToggled(next));
+    };
     /** Закрывает редактор, обновляет ленту и открывает Home после сохранения. */
     const handlePostCreated = () => {
         dispatch(postCreated());
@@ -53,6 +59,7 @@ export function AppLayout() {
             <Sidebar
                 activeOverlay={overlay}
                 unreadCount={unreadCount}
+                hasUnreadNotifications={hasUnreadNotifications}
                 onNavigate={close}
                 onSearch={() => open("search")}
                 onNotifications={() => open("notifications")}
@@ -65,16 +72,12 @@ export function AppLayout() {
                 <main className={styles.main} id="main-content">
                     <Outlet />
                 </main>
-                <Footer
-                    onNavigate={close}
-                    onSearch={() => open("search")}
-                    onNotifications={() => open("notifications")}
-                    onCreate={() => open("create")}
-                />
+                <Footer onNavigate={close} onSearch={() => open("search")} onNotifications={() => open("notifications")} onCreate={() => open("create")} />
             </div>
             <MobileNavigation
                 activeOverlay={overlay}
                 unreadCount={unreadCount}
+                hasUnreadNotifications={hasUnreadNotifications}
                 onNavigate={close}
                 onSearch={() => open("search")}
                 onNotifications={() => open("notifications")}

@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { notifyNotificationsChanged } from "../sockets/notificationEvents.js";
 import { followModel } from "../models/followModel.js";
 import { userModel } from "../models/userModel.js";
 import {
@@ -100,15 +101,14 @@ export const followUser: RequestHandler = async (req, res) => {
         }
     }
 
-    const follow = await followModel
-        .findOne({ follower: actorId, following: targetId })
-        .select("_id createdAt");
+    const follow = await followModel.findOne({ follower: actorId, following: targetId }).select("_id createdAt");
     if (follow) {
         await ensureReactionNotification(
             { type: "follow", actor: actorId, recipient: targetId, post: null },
             follow._id,
             follow.createdAt,
         );
+        notifyNotificationsChanged(req, targetId);
     }
 
     const followersCount = await followModel.countDocuments({ following: targetId });
@@ -130,11 +130,8 @@ export const unfollowUser: RequestHandler = async (req, res) => {
     }
 
     await followModel.deleteOne({ follower: actorId, following: targetId });
-    await removeInactiveReactionNotifications({
-        type: "follow",
-        actor: actorId,
-        recipient: targetId,
-    });
+    await removeInactiveReactionNotifications({ type: "follow", actor: actorId, recipient: targetId });
+    notifyNotificationsChanged(req, targetId);
     const followersCount = await followModel.countDocuments({ following: targetId });
     res.status(200).json({ data: { userId: targetId, isFollowing: false, followersCount } });
 };

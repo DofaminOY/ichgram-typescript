@@ -1,14 +1,12 @@
 import type { RequestHandler } from "express";
+import { notifyNotificationsChanged } from "../sockets/notificationEvents.js";
 import { Types } from "mongoose";
 import { commentModel } from "../models/commentModel.js";
 import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { createNotification } from "../services/notificationService.js";
-import {
-    validateCommentInput,
-    validateCreateCommentInput,
-} from "../validators/commentValidators.js";
+import { validateCommentInput, validateCreateCommentInput } from "../validators/commentValidators.js";
 
 const COMMENT_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -126,25 +124,15 @@ export const listComments: RequestHandler = async (req, res) => {
     const cursor = req.query.cursor;
     let after: { date: Date; id: Types.ObjectId } | undefined;
     if (cursor !== undefined) {
-        const match =
-            typeof cursor === "string" &&
-            /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z):([a-f\d]{24})$/i.exec(cursor);
+        const match = typeof cursor === "string" && /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z):([a-f\d]{24})$/i.exec(cursor);
         if (!match || !match[1] || !match[2] || !Number.isFinite(Date.parse(match[1]))) {
-            res.status(400).json({
-                error: { code: "INVALID_PAGINATION", message: "Invalid cursor" },
-            });
+            res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid cursor" } });
             return;
         }
         after = { date: new Date(match[1]), id: new Types.ObjectId(match[2]) };
     }
     const query = after
-        ? {
-              post: postId,
-              $or: [
-                  { createdAt: { $gt: after.date } },
-                  { createdAt: after.date, _id: { $gt: after.id } },
-              ],
-          }
+        ? { post: postId, $or: [{ createdAt: { $gt: after.date } }, { createdAt: after.date, _id: { $gt: after.id } }] }
         : { post: postId };
     const [total, records] = await Promise.all([
         commentModel.countDocuments({ post: postId }),
@@ -159,19 +147,11 @@ export const listComments: RequestHandler = async (req, res) => {
     ]);
 
     const hasMore = records.length > limit;
-    const comments = (records.slice(0, limit) as unknown as PopulatedComment[]).map(
-        serializeComment,
-    );
+    const comments = (records.slice(0, limit) as unknown as PopulatedComment[]).map(serializeComment);
     const last = comments.at(-1);
     res.status(200).json({
         data: { postId, comments },
-        meta: {
-            page,
-            limit,
-            total,
-            hasMore,
-            nextCursor: hasMore && last ? `${last.createdAt.toISOString()}:${last.id}` : null,
-        },
+        meta: { page, limit, total, hasMore, nextCursor: hasMore && last ? `${last.createdAt.toISOString()}:${last.id}` : null },
     });
 };
 
@@ -197,15 +177,11 @@ export const createComment: RequestHandler = async (req, res) => {
 
     // Проверяем, что адресат действительно написал комментарий в этой публикации.
     const target = validation.data.replyToCommentId
-        ? await commentModel
-              .findOne({ _id: validation.data.replyToCommentId, post: postId })
-              .select("author parentComment")
-              .lean()
+        ? await commentModel.findOne({ _id: validation.data.replyToCommentId, post: postId })
+            .select("author parentComment").lean()
         : null;
     if (validation.data.replyToCommentId && !target) {
-        res.status(404).json({
-            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
-        });
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
         return;
     }
     // Свойство author берём из JWT. Ответ на ответ остаётся в той же ветке.
@@ -227,23 +203,13 @@ export const createComment: RequestHandler = async (req, res) => {
     const postOwner = post.author.toString();
     // Владелец поста по-прежнему получает комментарии. Адресат получает Reply;
     // если это один пользователь, отправляем только одно уведомление.
-    if (recipient && (await userModel.exists({ _id: recipient }))) {
-        await createNotification({
-            recipientId: recipient,
-            actorId: userId,
-            type: "reply",
-            postId,
-            commentId: created._id.toString(),
-        });
+    if (recipient && await userModel.exists({ _id: recipient })) {
+        await createNotification({ recipientId: recipient, actorId: userId, type: "reply", postId, commentId: created._id.toString() });
+        if (recipient !== userId) notifyNotificationsChanged(req, recipient);
     }
     if (postOwner !== recipient) {
-        await createNotification({
-            recipientId: postOwner,
-            actorId: userId,
-            type: "comment",
-            postId,
-            commentId: created._id.toString(),
-        });
+        await createNotification({ recipientId: postOwner, actorId: userId, type: "comment", postId, commentId: created._id.toString() });
+        if (postOwner !== userId) notifyNotificationsChanged(req, postOwner);
     }
 
     const populated = await commentModel
@@ -253,9 +219,7 @@ export const createComment: RequestHandler = async (req, res) => {
         .lean();
 
     if (!populated) {
-        res.status(404).json({
-            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
-        });
+        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
         return;
     }
     res.status(201).json({

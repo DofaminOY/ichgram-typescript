@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { MessageNavIcon } from "./MessageNavIcon";
+import { NotificationNavIcon } from "./NotificationNavIcon";
 import { LogoutButton } from "../auth/LogoutButton";
 import logo from "../../assets/brand/ichgram-logo.webp";
 import styles from "./Sidebar.module.css";
@@ -31,15 +32,11 @@ function SidebarLink({
         >
             {({ isActive }) => (
                 <>
-                    {children ||
-                        (icon === "messages" ? (
-                            <MessageNavIcon
-                                name={isActive && !activeOverlay ? selectedIcon : icon}
-                                count={unreadCount}
-                            />
-                        ) : (
-                            <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
-                        ))}
+                    {children || (icon === "messages" ? (
+                        <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
+                    ) : (
+                        <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                    ))}
                     <span className={styles.label}>{label}</span>
                 </>
             )}
@@ -55,8 +52,10 @@ export function Sidebar({
     activeOverlay,
     onNavigate,
     unreadCount = 0,
+    hasUnreadNotifications = false,
 }) {
     const { user } = useAuth();
+    const notificationDot = hasUnreadNotifications && activeOverlay !== "notifications";
 
     return (
         <aside className={styles.sidebar} aria-label="Primary navigation">
@@ -103,9 +102,9 @@ export function Sidebar({
                     className={activeOverlay === "notifications" ? styles.active : styles.item}
                     aria-expanded={activeOverlay === "notifications"}
                     onClick={onNotifications}
-                    aria-label="Notifications"
+                    aria-label={notificationDot ? "Notifications, unread" : "Notifications"}
                 >
-                    <Icon name={activeOverlay === "notifications" ? "heart-filled" : "heart"} />
+                    <NotificationNavIcon unread={notificationDot} />
                     <span className={styles.label}>Notifications</span>
                 </button>
                 <button
@@ -131,7 +130,10 @@ export function Sidebar({
                             decorative
                         />
                     </SidebarLink>
-                    <LogoutButton className={styles.item} labelClassName={styles.label} />
+                    <LogoutButton
+                        className={styles.item}
+                        labelClassName={styles.label}
+                    />
                 </div>
             </nav>
         </aside>

@@ -19,6 +19,9 @@ test("notification routes require authorization", async () => {
     const list = await request(app).get("/api/notifications");
     const read = await request(app).patch("/api/notifications/507f1f77bcf86cd799439011/read");
     assert.equal(list.status, 401);
+    const count = await request(app).get("/api/notifications/unread-count");
+    assert.equal(count.status, 401);
+    assert.equal((await request(app).patch("/api/notifications/read-all").send({ before: new Date().toISOString() })).status, 401);
     assert.equal(read.status, 401);
 });
 
@@ -108,6 +111,13 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         );
         assert.equal(await notificationModel.countDocuments({ recipient: owner._id }), 3);
 
+        const unreadUrl = "/api/notifications/unread-count";
+        const ownerCount = await request(app).get(unreadUrl).set(ownerHeaders);
+        assert.equal(ownerCount.status, 200);
+        assert.deepEqual(ownerCount.body.data, { count: 3 });
+        const actorCount = await request(app).get(unreadUrl).set(actorHeaders);
+        assert.equal(actorCount.status, 200);
+        assert.deepEqual(actorCount.body.data, { count: 0 });
         const list = await request(app).get("/api/notifications?page=1&limit=2").set(ownerHeaders);
         assert.equal(list.status, 200);
         assert.equal(list.body.data.notifications.length, 2);
@@ -178,6 +188,33 @@ test("follow, like and comment create private notifications", { timeout: 20000 }
         assert.equal(again.body.data.notification.readAt, firstRead.body.data.notification.readAt);
         const afterRead = await request(app).get("/api/notifications").set(ownerHeaders);
         assert.equal(afterRead.body.data.unreadCount, 2);
+        const unreadAfter = await request(app).get(unreadUrl).set(ownerHeaders);
+        assert.equal(unreadAfter.status, 200);
+        assert.deepEqual(unreadAfter.body.data, { count: 2 });
+
+        // Массовое чтение включает незагруженную страницу, но не чужие и не более новые события.
+        const older = new Date(Date.now() - 60_000);
+        // createdAt неизменяем в Mongoose; заменяем только тестовую дату через collection.
+        await notificationModel.collection.updateMany({ recipient: owner._id }, { $set: { createdAt: older } });
+        const opening = await request(app).get("/api/notifications?limit=1").set(ownerHeaders);
+        assert.equal(opening.body.data.notifications.length, 1);
+        const before: string = opening.body.data.readThrough;
+        const future = new Date(Date.parse(before) + 1);
+        const newer = await notificationModel.create({ recipient: owner._id, actor: actor._id, type: "follow" });
+        await notificationModel.collection.updateOne({ _id: newer._id }, { $set: { createdAt: future } });
+        const foreign = await notificationModel.create({ recipient: actor._id, actor: owner._id, type: "follow" });
+        const bulkUrl = "/api/notifications/read-all";
+        assert.equal((await request(app).patch(bulkUrl).set(ownerHeaders).send({ before: "invalid" })).status, 400);
+        assert.equal((await request(app).patch(bulkUrl).set(ownerHeaders).send({ before: new Date(Date.now() + 60_000).toISOString() })).status, 400);
+        const bulk = await request(app).patch(bulkUrl).set(ownerHeaders).send({ before });
+        assert.equal(bulk.status, 200);
+        assert.equal(bulk.body.data.count, 2);
+        assert.equal((await notificationModel.findById(newer._id))?.readAt, null);
+        assert.equal((await notificationModel.findById(foreign._id))?.readAt, null);
+        assert.equal((await notificationModel.findById(id))?.readAt?.toISOString(), firstRead.body.data.notification.readAt);
+        assert.deepEqual((await request(app).get(unreadUrl).set(ownerHeaders)).body.data, { count: 1 });
+        assert.equal((await request(app).patch(bulkUrl).set(ownerHeaders).send({ before })).body.data.count, 0);
+        await notificationModel.deleteMany({ _id: { $in: [newer._id, foreign._id] } });
 
         // Удаление поста должно удалить связанные лайки, комментарии и уведомления.
         const removedPost = await request(app).delete(postUrl).set(ownerHeaders);

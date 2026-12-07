@@ -4,36 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { notificationsApi } from "../../api/notificationsApi";
+import { markAllReadOnce, markReadOnce, waitForReads } from "../../lib/notificationReads";
 import { NotificationItem } from "./NotificationItem";
 import styles from "./NotificationsDrawer.module.css";
 
-// Незавершённые отметки сохраняются между открытиями панели, но не между аккаунтами.
-const pendingReads = new Map();
-
-/** Не отправляет повторный PATCH, пока сохраняется прочтение того же события. */
-function markReadOnce(accountId, id, token) {
-    let reads = pendingReads.get(accountId);
-    if (!reads) {
-        reads = new Map();
-        pendingReads.set(accountId, reads);
-    }
-    if (reads.has(id)) return reads.get(id);
-    const request = Promise.resolve()
-        .then(() => notificationsApi.markRead(id, token))
-        .finally(() => {
-            reads.delete(id);
-            if (reads.size === 0) pendingReads.delete(accountId);
-        });
-    reads.set(id, request);
-    return request;
-}
-
-/** Дожидается сохранения прочтения предыдущего открытия перед новым GET. */
-function waitForReads(accountId) {
-    return Promise.allSettled([...(pendingReads.get(accountId)?.values() ?? [])]);
-}
-
-/** Сохраняет прочтение загруженных событий, не меняя группы до закрытия панели. */
+/** Сохраняет прочтение событий открытия, не меняя группы до закрытия панели. */
 export function NotificationsDrawer({ onClose }) {
     const { token, user } = useAuth();
     const accountId = user?.id ?? token;
@@ -47,6 +22,9 @@ export function NotificationsDrawer({ onClose }) {
     // New остаётся снимком текущего открытия, даже после Refresh или смены фокуса.
     const displayedNew = useRef(new Set());
     const confirmedReads = useRef(new Set());
+    const openingBoundary = useRef(null);
+    const batchReadAt = useRef(null);
+    const batchComplete = useRef(false);
 
     useEffect(() => {
         mounted.current = true;
@@ -69,12 +47,22 @@ export function NotificationsDrawer({ onClose }) {
             .then((response) => {
                 if (!active || !response) return;
                 const { data, meta } = response;
+                // Первый успешный ответ задаёт границу всего открытия, а не только 8 записей.
+                if (openingBoundary.current === null && typeof data.readThrough === "string") {
+                    openingBoundary.current = data.readThrough;
+                }
+                const boundary = openingBoundary.current;
+                const coveredByOpening = (item) =>
+                    boundary !== null && Date.parse(item.createdAt) <= Date.parse(boundary);
                 const unread = data.notifications.filter(
                     (item) => !item.isRead && !confirmedReads.current.has(item.id),
                 );
                 for (const item of data.notifications) {
                     if (item.isRead) confirmedReads.current.add(item.id);
-                    else displayedNew.current.add(item.id);
+                    // При Load more сохраняем New и для событий, прочитанных общим PATCH.
+                    if (!item.isRead || (batchReadAt.current && item.readAt === batchReadAt.current)) {
+                        displayedNew.current.add(item.id);
+                    }
                 }
                 const itemsToDisplay = data.notifications.map((item) =>
                     displayedNew.current.has(item.id) ? { ...item, isRead: false } : item,
@@ -92,8 +80,24 @@ export function NotificationsDrawer({ onClose }) {
                         error: "",
                     };
                 });
-                // Отмечаем только события успешно загруженной страницы, не весь архив.
-                for (const item of unread) {
+                // Один PATCH охватывает весь архив на момент открытия, без загрузки фотографий.
+                if (boundary !== null && !batchComplete.current) {
+                    markAllReadOnce(accountId, boundary, token)
+                        .then((result) => {
+                            if (!mounted.current) return;
+                            batchComplete.current = true;
+                            batchReadAt.current = result.readAt;
+                            for (const item of unread) {
+                                if (coveredByOpening(item)) confirmedReads.current.add(item.id);
+                            }
+                        })
+                        .catch((error) => {
+                            if (active) setActionError(error?.message || "Could not mark notifications as read.");
+                        });
+                }
+                // Новые события после границы читаем только если они действительно загружены.
+                // При ответе старой версии API остаётся совместимое чтение по одному событию.
+                for (const item of unread.filter((item) => !coveredByOpening(item))) {
                     markReadOnce(accountId, item.id, token)
                         .then(() => {
                             if (mounted.current) confirmedReads.current.add(item.id);

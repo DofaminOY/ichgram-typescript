@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { MessageNavIcon } from "./MessageNavIcon";
+import { NotificationNavIcon } from "./NotificationNavIcon";
 import styles from "./MobileNavigation.module.css";
 
 /** Сохраняет доступное название при отображении только иконки. */
@@ -28,15 +29,9 @@ function MobileLink({
             className={({ isActive }) => (isActive && !activeOverlay ? styles.active : styles.item)}
         >
             {({ isActive }) =>
-                children ||
-                (icon === "messages" ? (
-                    <MessageNavIcon
-                        name={isActive && !activeOverlay ? selectedIcon : icon}
-                        count={unreadCount}
-                    />
-                ) : (
-                    <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
-                ))
+                children || (icon === "messages" ? (
+                    <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
+                ) : <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />)
             }
         </NavLink>
     );
@@ -50,8 +45,10 @@ export function MobileNavigation({
     activeOverlay,
     onNavigate,
     unreadCount = 0,
+    hasUnreadNotifications = false,
 }) {
     const { user } = useAuth();
+    const notificationDot = hasUnreadNotifications && activeOverlay !== "notifications";
 
     return (
         <nav className={styles.nav} aria-label="Mobile navigation">
@@ -95,9 +92,9 @@ export function MobileNavigation({
                 className={activeOverlay === "notifications" ? styles.active : styles.item}
                 aria-expanded={activeOverlay === "notifications"}
                 onClick={onNotifications}
-                aria-label="Notifications"
+                aria-label={notificationDot ? "Notifications, unread" : "Notifications"}
             >
-                <Icon name={activeOverlay === "notifications" ? "heart-filled" : "heart"} />
+                <NotificationNavIcon unread={notificationDot} />
             </button>
             <button
                 type="button"

@@ -8,7 +8,7 @@ import { formatRelativeTime } from "../../lib/formatRelativeTime";
 
 vi.mock("../../hooks/useAuth", () => ({ useAuth: () => ({ token: "test-token" }) }));
 vi.mock("../../api/notificationsApi", () => ({
-    notificationsApi: { getList: vi.fn(), markRead: vi.fn() },
+    notificationsApi: { getList: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn() },
 }));
 const createdAt = new Date(Date.now() - 120_000).toISOString();
 const notice = {
@@ -112,6 +112,46 @@ describe("NotificationsDrawer", () => {
             within(screen.getByRole("region", { name: "Earlier" })).getByText("sashaa"),
         ).toBeTruthy();
         await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledTimes(2));
+    });
+    it("marks unloaded older pages on opening, but preserves new activity after the boundary", async () => {
+        let before = new Date(Date.now() - 1000).toISOString();
+        let readAt = new Date().toISOString();
+        const records = Array.from({ length: 10 }, (_, i) => ({
+            ...notice, id: `batch-${i}`, actor: { id: `u${i}`, username: `actor${i}` },
+        }));
+        notificationsApi.getList.mockImplementation(async (page) => ({
+            data: { notifications: records.slice((page - 1) * 8, page * 8).map((item) => ({ ...item })),
+                readThrough: before },
+            meta: { hasMore: page * 8 < records.length },
+        }));
+        notificationsApi.markAllRead.mockImplementation(async (cutoff) => {
+            let count = 0;
+            for (const item of records) {
+                if (!item.isRead && item.createdAt <= cutoff) {
+                    Object.assign(item, { isRead: true, readAt });
+                    count++;
+                }
+            }
+            return { count, readAt };
+        });
+        const first = renderDrawer();
+        expect(await screen.findByText("New")).toBeTruthy();
+        await waitFor(() => expect(records.every((item) => item.isRead)).toBe(true));
+        expect(notificationsApi.markAllRead).toHaveBeenCalledWith(before, "test-token");
+        expect(notificationsApi.markRead).not.toHaveBeenCalled();
+        expect(screen.getByText("New")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+        expect(await within(await screen.findByRole("region", { name: "New" })).findByText("actor9")).toBeTruthy();
+        first.unmount();
+        records.unshift({ ...notice, id: "later", createdAt: new Date().toISOString(), actor: { id: "later", username: "newcomer" } });
+        before = new Date(Date.now() + 1).toISOString();
+        readAt = new Date(Date.now() + 2).toISOString();
+        renderDrawer();
+        expect(within(await screen.findByRole("region", { name: "New" })).getByText("newcomer")).toBeTruthy();
+        expect(within(screen.getByRole("region", { name: "Earlier" })).getByText("actor0")).toBeTruthy();
+        await waitFor(() => expect(notificationsApi.markAllRead).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(records[0].isRead).toBe(true));
+        expect(notificationsApi.markRead).not.toHaveBeenCalled();
     });
     it("marks every loaded page without moving events until reopening", async () => {
         const records = [notice, { ...notice, id: "n2", actor: { id: "u2", username: "alex" } }]

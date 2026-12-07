@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { notifyNotificationsChanged } from "../sockets/notificationEvents.js";
 import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
@@ -71,6 +72,38 @@ async function currentUserId(res: Parameters<RequestHandler>[1]): Promise<string
     return userId;
 }
 
+/** Возвращает только число своих непрочитанных, не загружая изображения. */
+export const getUnreadNotificationCount: RequestHandler = async (_req, res) => {
+    const userId = await currentUserId(res);
+    if (!userId) return;
+    const count = await notificationModel.countDocuments({ recipient: userId, readAt: null });
+    res.set("Cache-Control", "no-store").status(200).json({ data: { count } });
+};
+
+/** Отмечает все свои непрочитанные события до границы открытия панели.
+ * Новые события после этой границы и время первого чтения не меняются.
+ */
+export const markAllNotificationsRead: RequestHandler = async (req, res) => {
+    const userId = await currentUserId(res);
+    if (!userId) return;
+    const before: unknown = req.body?.before;
+    const readAt = new Date();
+    const cutoff = typeof before === "string" ? new Date(before) : null;
+    if (!cutoff || !Number.isFinite(cutoff.getTime()) ||
+        cutoff.toISOString() !== before || cutoff.getTime() > readAt.getTime()) {
+        res.status(400).json({
+            error: { code: "INVALID_READ_BOUNDARY", message: "Invalid notification read boundary" },
+        });
+        return;
+    }
+    const result = await notificationModel.updateMany(
+        { recipient: userId, readAt: null, createdAt: { $lte: cutoff } },
+        { $set: { readAt } },
+    );
+    if (result.modifiedCount > 0) notifyNotificationsChanged(req, userId);
+    res.status(200).json({ data: { count: result.modifiedCount, readAt } });
+};
+
 /** Возвращает страницу только своих уведомлений и число непрочитанных. */
 export const listNotifications: RequestHandler = async (req, res) => {
     const userId = await currentUserId(res);
@@ -92,6 +125,8 @@ export const listNotifications: RequestHandler = async (req, res) => {
         });
         return;
     }
+    // Серверная граница фиксируется до чтения страницы, без часов браузера.
+    const readThrough = new Date().toISOString();
     const filter = { recipient: userId };
     const [total, unreadCount, records] = await Promise.all([
         notificationModel.countDocuments(filter),
@@ -129,6 +164,7 @@ export const listNotifications: RequestHandler = async (req, res) => {
                   }))
                 : notifications,
             unreadCount,
+            readThrough,
         },
         meta: { page, limit, total, hasMore: page * limit < total },
     });
@@ -158,6 +194,7 @@ export const markNotificationRead: RequestHandler = async (req, res) => {
     if (!notification.readAt) {
         notification.readAt = new Date();
         await notification.save();
+        notifyNotificationsChanged(req, userId);
     }
     await notification.populate("actor", "username fullName profileImage");
 

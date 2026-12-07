@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { notifyNotificationsChanged } from "../sockets/notificationEvents.js";
 import { likeModel } from "../models/likeModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
@@ -85,6 +86,7 @@ export const addLike: RequestHandler = async (req, res) => {
             like._id,
             like.createdAt,
         );
+        if (post.author.toString() !== userId) notifyNotificationsChanged(req, post.author.toString());
     }
 
     const likesCount = await likeModel.countDocuments({ post: postId });
@@ -107,6 +109,8 @@ export const removeLike: RequestHandler = async (req, res) => {
 
     await likeModel.deleteOne({ user: userId, post: postId });
     await removeInactiveReactionNotifications({ type: "like", actor: userId, post: postId });
+    const post = await postModel.findById(postId).select("author");
+    if (post && post.author.toString() !== userId) notifyNotificationsChanged(req, post.author.toString());
     const likesCount = await likeModel.countDocuments({ post: postId });
     res.status(200).json({ data: { postId, isLiked: false, likesCount } });
 };
