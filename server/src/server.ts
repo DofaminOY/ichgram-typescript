@@ -31,7 +31,7 @@ await Promise.all([
 await scheduleDeletedMessagePurge();
 const removedNotices = await reconcileReactionNotifications();
 console.info(`Reaction notifications reconciled: ${removedNotices} legacy/stale records removed`);
-const app = createApp(env.CLIENT_URL);
+const app = createApp(env.CLIENT_URL, env.TRUST_PROXY_HOPS);
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: env.CLIENT_URL } });
 registerSocketHandlers(io);

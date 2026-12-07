@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 
-/** Ограничивает частоту запросов в одном процессе. Не доверяет заголовкам X-Forwarded-For. */
+/** Ограничивает запросы по IP в одном процессе. req.ip учитывает настройку trust proxy. */
 export function passwordResetRateLimit(limit: number): RequestHandler {
     const buckets = new Map<string, { count: number; expiresAt: number }>();
     const windowMs = 15 * 60 * 1000;
@@ -15,20 +15,15 @@ export function passwordResetRateLimit(limit: number): RequestHandler {
         let bucket = buckets.get(key);
         if (!bucket || bucket.expiresAt <= now) {
             if (!bucket && buckets.size >= 10_000) {
-                res.status(429)
-                    .set("Retry-After", "60")
-                    .json({ error: { code: "RATE_LIMITED", message: "Try again later" } });
+                res.status(429).set("Retry-After", "60").json({ error: { code: "RATE_LIMITED", message: "Try again later" } });
                 return;
             }
             bucket = { count: 0, expiresAt: now + windowMs };
             buckets.set(key, bucket);
         }
         if (bucket.count >= limit) {
-            res.status(429)
-                .set("Retry-After", String(Math.ceil((bucket.expiresAt - now) / 1000)))
-                .json({
-                    error: { code: "RATE_LIMITED", message: "Too many requests. Try again later." },
-                });
+            res.status(429).set("Retry-After", String(Math.ceil((bucket.expiresAt - now) / 1000)))
+                .json({ error: { code: "RATE_LIMITED", message: "Too many requests. Try again later." } });
             return;
         }
         bucket.count++;

@@ -15,10 +15,15 @@ import { notFoundMiddleware } from "./middlewares/notFoundMiddleware.js";
 import { errorMiddleware } from "./middlewares/errorMiddleware.js";
 
 /** Настраивает Express, middleware и API-маршруты без запуска HTTP-сервера. */
-export function createApp(clientOrigin = "http://localhost:5173"): Express {
+export function createApp(
+    clientOrigin = "http://localhost:5173",
+    trustProxyHops: 0 | 1 | 2 = 0,
+): Express {
     const app = express();
     app.disable("x-powered-by");
-    app.use(cors({ origin: clientOrigin, credentials: true }));
+    // Прямой запуск: false. EC2: два прокси, внешний очищает X-Forwarded-For.
+    app.set("trust proxy", trustProxyHops === 0 ? false : trustProxyHops);
+    app.use(cors({ origin: clientOrigin, credentials: true, exposedHeaders: ["Retry-After"] }));
     app.use(express.json({ limit: "1mb" }));
     // Обработчик health-check доступен без авторизации и обращения к MongoDB.
     app.get("/api/health", (_req, res) => {

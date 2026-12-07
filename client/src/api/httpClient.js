@@ -74,11 +74,19 @@ export async function httpClient(
             }
         }
 
-        throw new ApiError(
+        const failure = new ApiError(
             status,
             details?.code ?? "HTTP_ERROR",
             details?.message ?? (status ? "Request failed" : "Network error"),
             details?.fields ?? {},
         );
+        // Retry-After относится к IP-лимиту, а не к существованию аккаунта.
+        if (status === 429) {
+            const retryAfter = Number(error.response?.headers?.["retry-after"]);
+            if (Number.isSafeInteger(retryAfter) && retryAfter > 0) {
+                failure.retryAfterSeconds = retryAfter;
+            }
+        }
+        throw failure;
     }
 }
