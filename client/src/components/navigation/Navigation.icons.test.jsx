@@ -48,7 +48,7 @@ describe("Figma icon navigation", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
         expect(props.onSearch).toHaveBeenCalledTimes(1);
     });
-    it("uses the Figma brand and active message and search assets and original notification heart", () => {
+    it("uses the Figma brand and active message and search assets and active notification heart", () => {
         const props = actions();
         const { container, rerender } = render(
             <MemoryRouter initialEntries={["/messages"]}>
@@ -62,7 +62,7 @@ describe("Figma icon navigation", () => {
         expect(container.querySelector('[data-icon="search-filled"]')).not.toBeNull();
         expect(screen.getByRole("button", { name: "Search" }).getAttribute("aria-expanded")).toBe("true");
         rerender(<MemoryRouter><Sidebar {...props} activeOverlay="notifications" /></MemoryRouter>);
-        expect(container.querySelector('[data-icon="heart"]')).not.toBeNull();
+        expect(container.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
         expect(screen.getByText("Notifications")).toBeTruthy();
     });
     it("preserves active mobile icons and accessible button names", () => {
@@ -73,7 +73,7 @@ describe("Figma icon navigation", () => {
         rerender(<MemoryRouter><MobileNavigation {...actions()} activeOverlay="search" /></MemoryRouter>);
         expect(container.querySelector('[data-icon="search-filled"]')).not.toBeNull();
         rerender(<MemoryRouter><MobileNavigation {...actions()} activeOverlay="notifications" /></MemoryRouter>);
-        expect(container.querySelector('[data-icon="heart"]')).not.toBeNull();
+        expect(container.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
         expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
     });
     it("places Log out directly after Profile without adding an eighth mobile item", () => {

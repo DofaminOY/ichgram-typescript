@@ -17,7 +17,7 @@ function Navigation({ unread, open = false }) {
 }
 
 describe("notification dot", () => {
-    it("keeps the original heart in both navigation versions and shows only a separate dot", () => {
+    it("switches the active heart and keeps the unread dot independent", () => {
         const { rerender } = render(<Navigation unread />);
         const navs = [screen.getByLabelText("Primary navigation"), screen.getByRole("navigation", { name: "Mobile navigation" })];
         for (const nav of navs) {
@@ -28,7 +28,8 @@ describe("notification dot", () => {
         rerender(<Navigation unread open />);
         for (const nav of navs) {
             const button = within(nav).getByRole("button", { name: "Notifications" });
-            expect(button.querySelector('[data-icon="heart"]')).not.toBeNull();
+            expect(button.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
+            expect(button.querySelector('[data-icon="heart"]')).toBeNull();
             expect(button.querySelector('[data-notification-dot]')).toBeNull();
         }
         rerender(<Navigation unread={false} />);

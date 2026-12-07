@@ -94,7 +94,10 @@ export function MobileNavigation({
                 onClick={onNotifications}
                 aria-label={notificationDot ? "Notifications, unread" : "Notifications"}
             >
-                <NotificationNavIcon unread={notificationDot} />
+                <NotificationNavIcon
+                    active={activeOverlay === "notifications"}
+                    unread={notificationDot}
+                />
             </button>
             <button
                 type="button"

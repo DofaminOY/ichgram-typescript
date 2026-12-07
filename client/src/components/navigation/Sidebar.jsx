@@ -104,7 +104,10 @@ export function Sidebar({
                     onClick={onNotifications}
                     aria-label={notificationDot ? "Notifications, unread" : "Notifications"}
                 >
-                    <NotificationNavIcon unread={notificationDot} />
+                    <NotificationNavIcon
+                        active={activeOverlay === "notifications"}
+                        unread={notificationDot}
+                    />
                     <span className={styles.label}>Notifications</span>
                 </button>
                 <button

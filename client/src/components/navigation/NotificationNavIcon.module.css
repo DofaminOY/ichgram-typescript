@@ -5,6 +5,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    pointer-events: none;
     width: 24px;
     height: 24px;
 }
