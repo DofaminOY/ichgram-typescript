@@ -1,5 +1,7 @@
 import type { RequestHandler } from "express";
 import { Types } from "mongoose";
+import { commentLikeModel } from "../models/commentLikeModel.js";
+import { topCommentPreviews } from "../services/commentReactionService.js";
 import { commentModel } from "../models/commentModel.js";
 import { likeModel } from "../models/likeModel.js";
 import { notificationModel } from "../models/notificationModel.js";
@@ -72,11 +74,11 @@ function serializePost(post: PopulatedPost, viewerId: string | null, counts: Cou
 }
 
 /** Возвращает счётчики и флаг лайка одним набором запросов для страницы постов. */
-async function serializePosts(posts: PopulatedPost[], viewerId: string | null) {
+async function serializePosts(posts: PopulatedPost[], viewerId: string | null, includePreview = false) {
     if (posts.length === 0) return [];
     const ids = posts.map((post) => post._id);
 
-    const [likes, comments, ownLikes] = await Promise.all([
+    const [likes, comments, ownLikes, previews] = await Promise.all([
         likeModel.aggregate<{ _id: Types.ObjectId; count: number }>([
             { $match: { post: { $in: ids } } },
             { $group: { _id: "$post", count: { $sum: 1 } } },
@@ -91,6 +93,7 @@ async function serializePosts(posts: PopulatedPost[], viewerId: string | null) {
                   .select("post")
                   .lean()
             : Promise.resolve([]),
+        includePreview ? topCommentPreviews(ids, viewerId) : Promise.resolve(new Map()),
     ]);
 
     const likesCount = new Map(likes.map((entry) => [entry._id.toString(), entry.count]));
@@ -99,11 +102,11 @@ async function serializePosts(posts: PopulatedPost[], viewerId: string | null) {
 
     return posts.map((post) => {
         const id = post._id.toString();
-        return serializePost(post, viewerId, {
+        return { ...serializePost(post, viewerId, {
             likesCount: likesCount.get(id) ?? 0,
             commentsCount: commentsCount.get(id) ?? 0,
             isLiked: likedIds.has(id),
-        });
+        }), ...(includePreview ? { previewComment: previews.get(id) ?? null } : {}) };
     });
 }
 
@@ -138,7 +141,7 @@ export const listPosts: RequestHandler = async (req, res) => {
 
     res.status(200).json({
         data: {
-            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res)),
+            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res), true),
         },
         meta: { page, limit, total, hasMore: page * limit < total },
     });
@@ -365,6 +368,7 @@ export const deletePost: RequestHandler = async (req, res) => {
     await Promise.all([
         likeModel.deleteMany({ post: post._id }),
         commentModel.deleteMany({ post: post._id }),
+        commentLikeModel.deleteMany({ post: post._id }),
         notificationModel.deleteMany({ post: post._id }),
     ]);
 

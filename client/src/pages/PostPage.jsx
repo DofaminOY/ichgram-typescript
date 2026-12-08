@@ -54,6 +54,7 @@ export function PostPage() {
             ) : (
                 view.post && (
                     <div className={styles.post}>
+                        <Link className={styles.close} to="/" aria-label="Close post details">×</Link>
                         <PostCard
                             key={view.post.id}
                             post={view.post}

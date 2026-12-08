@@ -18,6 +18,8 @@ export function CommentList({
     onDelete,
     onReply,
     replyDisabled,
+    onToggleLike,
+    focusCommentId,
 }) {
     const now = useNow(1000);
     const threads = groupCommentThreads(comments);
@@ -49,6 +51,8 @@ export function CommentList({
                         : undefined
                 }
                 replyDisabled={replyDisabled}
+                onToggleLike={onToggleLike}
+                focused={focusCommentId === comment.id}
             />
         );
     }

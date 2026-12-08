@@ -1,10 +1,12 @@
 import { useViewState } from "../store/useViewState";
 import { feedSlice } from "../store/viewSlices";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { selectFeedRevision } from "../store/navigationSlice";
 import { postsApi } from "../api/postsApi";
 import { StoriesTray } from "../components/stories/StorySurfaces";
+import { PostDetailsDialog } from "../components/posts/PostDetailsDialog";
 import { PostCard } from "../components/posts/PostCard";
 import { FeedEndState } from "../components/posts/FeedEndState";
 import { useAuth } from "../hooks/useAuth";
@@ -14,7 +16,9 @@ const PAGE_SIZE = 10;
 
 /** Загружает ленту публикаций и не показывает данные предыдущей сессии. */
 export function HomePage() {
-    const { token } = useAuth();
+    const { token, user } = useAuth();
+    const location = useLocation();
+    const navigate = useNavigate();
     const feedRevision = useSelector(selectFeedRevision);
     // После создания поста revision меняется, и Home заново читает первую страницу.
     const feedKey = `${token}:${feedRevision}`;
@@ -27,6 +31,33 @@ export function HomePage() {
     const hasMore = isCurrentFeed && feed.hasMore;
     const loadingMore = isCurrentFeed && feed.loadingMore;
     const error = isCurrentFeed ? feed.error : "";
+    // История браузера закрывает диалог, не размонтируя ленту. JWT в history не записываем.
+    const selection = location.state?.homePost;
+    const selectedPost = selection?.userId === user?.id ? posts.find((post) => post.id === selection?.postId) : null;
+    const closePost = useCallback(() => navigate(-1), [navigate]);
+    const trigger = useRef(null);
+    const modalOpen = Boolean(selectedPost);
+    // Не прокручиваем фон и возвращаем фокус на кнопку открытия после закрытия.
+    useEffect(() => {
+        if (!modalOpen) return undefined;
+        const previousOverflow = document.body.style.overflow;
+        const previousGutter = document.documentElement.style.scrollbarGutter;
+        const opener = trigger.current;
+        document.documentElement.style.scrollbarGutter = "stable";
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.documentElement.style.scrollbarGutter = previousGutter;
+            if (opener?.isConnected) opener.focus({ preventScroll: true });
+        };
+    }, [modalOpen]);
+    function openPost(post, options = {}) {
+        trigger.current = document.activeElement;
+        navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, {
+            state: { homePost: { postId: post.id, userId: user?.id, ...options } },
+            preventScrollReset: true,
+        });
+    }
 
     useEffect(() => {
         let active = true;
@@ -129,7 +160,7 @@ export function HomePage() {
 
     return (
         <div className={styles.page}>
-            <section className={styles.feed} aria-label="Post feed">
+            <section className={styles.feed} aria-label="Post feed" inert={Boolean(selectedPost)}>
                 <h1 className={styles.heading}>Home</h1>
                 <StoriesTray />
 
@@ -150,6 +181,7 @@ export function HomePage() {
                         <PostCard
                             key={post.id}
                             post={post}
+                            onOpenPost={(options) => openPost(post, options)}
                             onPostUpdate={updatePost}
                             onPostDelete={deletePost}
                         />
@@ -173,6 +205,10 @@ export function HomePage() {
                 )}
                 {!loading && !error && posts.length > 0 && !hasMore && <FeedEndState />}
             </section>
+            <PostDetailsDialog post={selectedPost} open={Boolean(selectedPost)}
+                onClose={closePost} onPostUpdate={updatePost} onPostDelete={deletePost}
+                focusCommentId={selection?.focusCommentId} focusComposer={selection?.focusComposer}
+                historyModal />
         </div>
     );
 }

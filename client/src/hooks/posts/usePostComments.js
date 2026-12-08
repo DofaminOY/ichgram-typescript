@@ -2,6 +2,24 @@ import { useEffect, useRef } from "react";
 import { commentsApi } from "../../api/commentsApi";
 
 const COMMENTS_PAGE_SIZE = 20;
+// Последовательность мутаций одного поста общая для ленты и диалога.
+const mutationTails = new Map();
+function queueMutation(key, work) {
+    const previous = mutationTails.get(key) ?? Promise.resolve();
+    const next = previous.catch(() => {}).then(work);
+    mutationTails.set(key, next);
+    const release = () => {
+        if (mutationTails.get(key) === next) mutationTails.delete(key);
+    };
+    void next.then(release, release);
+    return next;
+}
+
+function summaryPatch(result, fallback = {}) {
+    return Object.hasOwn(result, "previewComment")
+        ? { previewComment: result.previewComment, commentsCount: result.commentsCount }
+        : fallback;
+}
 
 /** Сохраняет хронологический порядок после дозагрузки и нового комментария. */
 function sortComments(items) {
@@ -12,7 +30,7 @@ function sortComments(items) {
 }
 
 /** Загружает комментарии и управляет их изменениями в рамках одной карточки. */
-export function usePostComments({ post, detail, token, onPostUpdate, view, actions }) {
+export function usePostComments({ post, detail, token, onPostUpdate, view, actions, focusCommentId }) {
     const {
         commentsOpen,
         comments,
@@ -38,18 +56,37 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
         setSubmitError,
     } = actions;
     const deletedCommentIds = useRef(new Set());
+    const changedComments = useRef(new Map());
+    const mutationKey = `${token}:${post.id}`;
+    function mergeChanged(items) {
+        return items.filter((item) => !deletedCommentIds.current.has(item.id))
+            .map((item) => changedComments.current.get(item.id) ?? item);
+    }
 
     /** В подробном режиме сразу загружает комментарии. */
     useEffect(() => {
         if (!detail || !token) return undefined;
         let active = true;
-        commentsApi
-            .getComments(post.id, 1, COMMENTS_PAGE_SIZE, token)
-            .then((result) => {
+        // Если диалог открыли во время реакции в ленте, сначала дождёмся её результата.
+        const pending = mutationTails.get(mutationKey) ?? Promise.resolve();
+        pending.catch(() => {}).then(() => active
+            ? commentsApi.getComments(post.id, 1, COMMENTS_PAGE_SIZE, token)
+            : null)
+            .then(async (result) => {
+                if (!active || !result) return;
+                let items = result.comments;
+                if (focusCommentId && !items.some((item) => item.id === focusCommentId)) {
+                    try {
+                        const { comment } = await commentsApi.getComment(post.id, focusCommentId, token);
+                        items = [...items, comment];
+                    } catch {
+                        // Комментарий мог быть удалён: обычный список всё равно доступен.
+                    }
+                }
                 if (!active) return;
                 setComments(
                     sortComments(
-                        result.comments.filter((item) => !deletedCommentIds.current.has(item.id)),
+                        items.filter((item) => !deletedCommentIds.current.has(item.id)).map((item) => changedComments.current.get(item.id) ?? item),
                     ),
                 );
                 setCommentsPage(1);
@@ -68,6 +105,8 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
         };
     }, [
         detail,
+        focusCommentId,
+        mutationKey,
         post.id,
         token,
         setComments,
@@ -96,9 +135,7 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
                 const known = new Set(initial.map((item) => item.id));
                 return sortComments([
                     ...initial,
-                    ...result.comments.filter(
-                        (item) => !known.has(item.id) && !deletedCommentIds.current.has(item.id),
-                    ),
+                    ...mergeChanged(result.comments).filter((item) => !known.has(item.id)),
                 ]);
             });
             setCommentsPage(page);
@@ -126,16 +163,19 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
         setSendingComment(true);
         setSubmitError("");
         try {
-            const result = replyTarget
-                ? await commentsApi.createComment(post.id, text, token, replyTarget.id)
-                : await commentsApi.createComment(post.id, text, token);
-            setComments((current) =>
-                current.some((item) => item.id === result.comment.id)
-                    ? current
-                    : sortComments([...current, result.comment]),
-            );
-            onPostUpdate(post.id, (current) => ({ commentsCount: current.commentsCount + 1 }));
-            setReplyTarget(null);
+            await queueMutation(mutationKey, async () => {
+                const result = replyTarget
+                    ? await commentsApi.createComment(post.id, text, token, replyTarget.id)
+                    : await commentsApi.createComment(post.id, text, token);
+                changedComments.current.set(result.comment.id, result.comment);
+                setComments((current) =>
+                    current.some((item) => item.id === result.comment.id)
+                        ? current
+                        : sortComments([...current, result.comment]),
+                );
+                onPostUpdate(post.id, (current) => summaryPatch(result, { commentsCount: current.commentsCount + 1 }));
+                setReplyTarget(null);
+            });
             return true;
         } catch (cause) {
             setSubmitError(cause.message || "Could not post the comment.");
@@ -147,21 +187,38 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
 
     /** Обновляет только свой комментарий после подтверждения сервером. */
     async function editComment(commentId, text) {
-        const result = await commentsApi.editComment(post.id, commentId, text, token);
-        setComments((current) =>
-            current.map((item) => (item.id === commentId ? result.comment : item)),
-        );
+        await queueMutation(mutationKey, async () => {
+            const result = await commentsApi.editComment(post.id, commentId, text, token);
+            changedComments.current.set(commentId, result.comment);
+            setComments((current) => current.map((item) => item.id === commentId ? result.comment : item));
+            if (Object.hasOwn(result, "previewComment")) onPostUpdate(post.id, summaryPatch(result));
+        });
     }
 
     /** Удаляет свой комментарий и синхронно обновляет счётчик поста. */
     async function deleteComment(commentId) {
-        await commentsApi.deleteComment(post.id, commentId, token);
-        deletedCommentIds.current.add(commentId);
-        setComments((current) => current.filter((item) => item.id !== commentId));
-        setReplyTarget((target) => (target?.id === commentId ? null : target));
-        onPostUpdate(post.id, (current) => ({
-            commentsCount: Math.max(0, current.commentsCount - 1),
-        }));
+        await queueMutation(mutationKey, async () => {
+            const result = await commentsApi.deleteComment(post.id, commentId, token);
+            deletedCommentIds.current.add(commentId);
+            changedComments.current.delete(commentId);
+            setComments((current) => current.filter((item) => item.id !== commentId));
+            setReplyTarget((target) => (target?.id === commentId ? null : target));
+            onPostUpdate(post.id, (current) => summaryPatch(result ?? {}, {
+                commentsCount: Math.max(0, current.commentsCount - 1),
+            }));
+        });
+    }
+
+    async function toggleCommentLike(commentId, liked) {
+        if (!token) return;
+        await queueMutation(mutationKey, async () => {
+            const result = await commentsApi.setLike(post.id, commentId, liked, token);
+            const patch = { likesCount: result.likesCount, isLiked: result.isLiked };
+            const existing = changedComments.current.get(commentId) ?? comments.find((item) => item.id === commentId);
+            if (existing) changedComments.current.set(commentId, { ...existing, ...patch });
+            setComments((current) => current.map((item) => item.id === commentId ? { ...item, ...patch } : item));
+            if (Object.hasOwn(result, "previewComment")) onPostUpdate(post.id, summaryPatch(result));
+        });
     }
 
     function selectReply(comment) {
@@ -189,6 +246,7 @@ export function usePostComments({ post, detail, token, onPostUpdate, view, actio
         submitComment,
         editComment,
         deleteComment,
+        toggleCommentLike,
         selectReply,
         cancelReply,
     };

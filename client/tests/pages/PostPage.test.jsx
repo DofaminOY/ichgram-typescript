@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderWithStore as render } from "../helpers/renderWithStore";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
@@ -16,6 +16,7 @@ function show() {
         <MemoryRouter initialEntries={["/posts/post-a"]}>
             <Routes>
                 <Route path="/posts/:postId" element={<PostPage />} />
+                <Route path="/" element={<p>Home page</p>} />
             </Routes>
         </MemoryRouter>,
     );
@@ -27,6 +28,12 @@ describe("Direct post page", () => {
         show();
         expect(await screen.findByText("A real caption")).toBeTruthy();
         expect(mocks.getPost).toHaveBeenCalledWith("post-a", "jwt");
+    });
+    it("closes a directly opened post safely to Home", async () => {
+        mocks.getPost.mockResolvedValueOnce({ post: { id: "post-a", caption: "A real caption" } });
+        show();
+        fireEvent.click(await screen.findByRole("link", { name: "Close post details" }));
+        expect(await screen.findByText("Home page")).toBeTruthy();
     });
     it("shows a meaningful error for a deleted post", async () => {
         mocks.getPost.mockRejectedValueOnce(new Error("Post not found"));

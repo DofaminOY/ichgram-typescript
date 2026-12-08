@@ -6,6 +6,7 @@ import { reconcileReactionNotifications } from "./services/reactionNotificationS
 import { messageModel } from "./models/messageModel.js";
 import { deletedMessageReceiptModel } from "./models/deletedMessageReceiptModel.js";
 import { scheduleDeletedMessagePurge } from "./services/conversationDeletionService.js";
+import { commentLikeModel } from "./models/commentLikeModel.js";
 import { likeModel } from "./models/likeModel.js";
 import { followModel } from "./models/followModel.js";
 import { notificationModel } from "./models/notificationModel.js";
@@ -23,6 +24,7 @@ await storyModel.createIndexes();
 // Уникальные индексы связей и очистка старых уведомлений до приёма запросов.
 await Promise.all([
     likeModel.createIndexes(),
+    commentLikeModel.createIndexes(),
     followModel.createIndexes(),
     notificationModel.createIndexes(),
     messageModel.createIndexes(),

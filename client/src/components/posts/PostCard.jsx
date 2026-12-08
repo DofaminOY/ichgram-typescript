@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useViewState } from "../../store/useViewState";
 import { commentsSlice } from "../../store/viewSlices";
 import { Link } from "react-router";
@@ -7,6 +8,8 @@ import { useNow } from "../../hooks/useNow";
 import { usePostLikes } from "../../hooks/posts/usePostLikes";
 import { usePostComments } from "../../hooks/posts/usePostComments";
 import { usePostActions } from "../../hooks/posts/usePostActions";
+import { PostTextPreview } from "./PostTextPreview";
+import { CommentLikeButton } from "./CommentLikeButton";
 import { CommentForm } from "./CommentForm";
 import { CommentList } from "./CommentList";
 import { PostEditorDialog } from "./PostEditorDialog";
@@ -15,7 +18,7 @@ import { Icon } from "../ui/Icon";
 import styles from "./PostCard.module.css";
 
 /** Собирает интерфейс публикации и подключает логику её действий. */
-export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onNavigate }) {
+export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onNavigate, onOpenPost, focusCommentId, focusComposer }) {
     const { token, user } = useAuth();
     const [view, actions] = useViewState(commentsSlice, () => ({
         commentsOpen: detail,
@@ -49,9 +52,10 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         submitComment,
         editComment,
         deleteComment,
+        toggleCommentLike,
         selectReply,
         cancelReply,
-    } = usePostComments({ post, detail, token, onPostUpdate, view, actions });
+    } = usePostComments({ post, detail, token, onPostUpdate, view, actions, focusCommentId });
     const {
         postActionsOpen,
         editingPost,
@@ -64,6 +68,17 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
         completeEdit,
         deleteOwnPost,
     } = usePostActions({ post, token, isOwner, onPostUpdate, onPostDelete, view, actions });
+
+    const composerRef = useRef(null);
+    const didFocus = useRef(false);
+    useEffect(() => {
+        if (focusComposer && !commentsLoading && !didFocus.current) {
+            composerRef.current?.querySelector("textarea")?.focus();
+            didFocus.current = true;
+        }
+    }, [focusComposer, commentsLoading]);
+    const compact = !detail && Boolean(onOpenPost);
+    const preview = post.previewComment;
 
     return (
         <article className={`${styles.card} ${detail ? styles.detail : ""}`}>
@@ -117,6 +132,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                 <Link
                     className={`${styles.media} ${styles.mediaLink}`}
                     to={`/posts/${post.id}`}
+                    onClick={onOpenPost ? (event) => {
+                        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        onOpenPost();
+                    } : undefined}
                     aria-label={`Open full photo by @${author.username}`}
                 >
                     <img
@@ -152,10 +172,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                                           .getElementById(`post-comments-${post.id}`)
                                           ?.querySelector("textarea")
                                           ?.focus()
-                                : toggleComments
+                                : compact ? () => onOpenPost({ focusComposer: true }) : toggleComments
                         }
-                        aria-expanded={commentsOpen}
-                        aria-controls={`post-comments-${post.id}`}
+                        aria-haspopup={compact ? "dialog" : undefined}
+                        aria-expanded={compact ? undefined : commentsOpen}
+                        aria-controls={compact ? undefined : `post-comments-${post.id}`}
                         aria-label={
                             detail
                                 ? "Add comment"
@@ -165,7 +186,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                         }
                     >
                         <Icon name="comment" />
-                        <span className={styles.actionText}>Comments</span>
+                        {!compact && <span className={styles.actionText}>Comments</span>}
                     </button>
                 </div>
                 {likeError && (
@@ -177,11 +198,12 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                     <span>
                         {post.likesCount} {post.likesCount === 1 ? "like" : "likes"}
                     </span>
-                    <span>
+                    {!compact && <span>
                         {post.commentsCount} {post.commentsCount === 1 ? "comment" : "comments"}
-                    </span>
+                    </span>}
                 </p>
-                {post.caption && (
+                {compact && post.caption && <PostTextPreview author={author} text={post.caption} />}
+                {!compact && post.caption && (
                     <p className={styles.caption}>
                         <Link to={`/profile/${author.id}`} className={styles.captionAuthor}>
                             {author.username}
@@ -189,12 +211,26 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                         {post.caption}
                     </p>
                 )}
-                {commentsOpen && (
+                {compact && preview && (
+                    <div className={styles.commentPreview}>
+                        <PostTextPreview key={preview.id} author={preview.author} text={preview.text}
+                            onMore={() => onOpenPost({ focusCommentId: preview.id })} />
+                        <CommentLikeButton key={`${preview.id}-like`} comment={preview} onToggle={toggleCommentLike} disabled={!token} />
+                    </div>
+                )}
+                {compact && <button type="button" className={styles.previewLink}
+                    onClick={() => onOpenPost(post.commentsCount ? {} : { focusComposer: true })}>
+                    {post.commentsCount === 0 ? "Add a comment..." : post.commentsCount === 1 ? "View 1 comment" : `View all comments (${post.commentsCount})`}
+                </button>}
+                {!compact && commentsOpen && (
                     <section
                         id={`post-comments-${post.id}`}
                         className={styles.comments}
                         aria-label="Post comments"
                     >
+                        {focusCommentId && !commentsLoading && !comments.some((comment) => comment.id === focusCommentId) && (
+                            <p className={styles.previewNotice} role="status">The selected comment is unavailable. You can still read the other comments.</p>
+                        )}
                         <div className={styles.commentList}>
                             <CommentList
                                 comments={comments}
@@ -202,6 +238,8 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                                 onEdit={editComment}
                                 onDelete={deleteComment}
                                 onReply={selectReply}
+                                onToggleLike={toggleCommentLike}
+                                focusCommentId={focusCommentId}
                                 replyDisabled={sendingComment || !token}
                                 loading={commentsLoading && commentsPage === 0}
                                 loadingMore={commentsLoading && commentsPage > 0}
@@ -211,7 +249,7 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
                                 onRetry={() => loadComments(commentsPage + 1)}
                             />
                         </div>
-                        <div className={styles.commentComposer}>
+                        <div ref={composerRef} className={styles.commentComposer}>
                             <CommentForm
                                 onSubmit={submitComment}
                                 replyTarget={replyTarget}

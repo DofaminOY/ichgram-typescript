@@ -3,8 +3,9 @@ import { PostCard } from "./PostCard";
 import styles from "./PostDetailsDialog.module.css";
 
 /** Открывает публикацию через существующую карточку с лайками и комментариями. */
-export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDelete }) {
+export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDelete, focusCommentId, focusComposer, historyModal = false }) {
     const closeRef = useRef(null);
+    const dialogRef = useRef(null);
 
     useEffect(() => {
         if (!open) return undefined;
@@ -13,7 +14,20 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
         closeRef.current?.focus();
 
         function handleEscape(event) {
-            if (event.key === "Escape" && !document.querySelector("[data-post-child]")) onClose();
+            if (document.querySelector("[data-post-child]")) return;
+            if (event.key === "Escape") onClose();
+            if (historyModal && event.key === "Tab") {
+                const items = [...(dialogRef.current?.querySelectorAll(
+                    'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex="0"]',
+                ) ?? [])].filter((item) => item.getClientRects().length > 0);
+                const first = items[0];
+                const last = items.at(-1);
+                if (!first) return;
+                if (!dialogRef.current.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first).focus();
+                }
+            }
         }
 
         document.addEventListener("keydown", handleEscape);
@@ -21,7 +35,7 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
             document.removeEventListener("keydown", handleEscape);
             previousFocus?.focus?.();
         };
-    }, [open, onClose]);
+    }, [open, onClose, historyModal]);
 
     if (!open || !post) return null;
 
@@ -40,6 +54,7 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
             }}
         >
             <section
+                ref={dialogRef}
                 className={styles.dialog}
                 role="dialog"
                 aria-modal="true"
@@ -58,7 +73,9 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
                     key={post.id}
                     post={post}
                     detail
-                    onNavigate={onClose}
+                    focusCommentId={focusCommentId}
+                    focusComposer={focusComposer}
+                    onNavigate={historyModal ? undefined : onClose}
                     onPostUpdate={onPostUpdate}
                     onPostDelete={deletePost}
                 />

@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { canEditComment } from "../../lib/commentEditWindow";
 import { formatExactDateTime, formatRelativeTime } from "../../lib/formatRelativeTime";
+import { CommentLikeButton } from "./CommentLikeButton";
 import styles from "./CommentList.module.css";
 
 const MAX_COMMENT_LENGTH = 1000;
 
 /** Показывает комментарий и разрешённые его автору действия. */
-export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, replyDisabled }) {
+export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, replyDisabled, onToggleLike, focused }) {
+    const itemRef = useRef(null);
+    useEffect(() => {
+        if (!focused) return;
+        itemRef.current?.scrollIntoView?.({ block: "nearest" });
+        itemRef.current?.focus({ preventScroll: true });
+    }, [focused]);
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(comment.text);
     const [busy, setBusy] = useState(false);
@@ -67,7 +74,7 @@ export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onR
     }
 
     return (
-        <div className={styles.item}>
+        <div ref={itemRef} tabIndex={focused ? -1 : undefined} className={styles.item}>
             <div className={styles.body}>
                 {comment.author ? (
                     <Link className={styles.author} to={`/profile/${comment.author.id}`}>
@@ -128,6 +135,7 @@ export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onR
                 </form>
             )}
             <div className={styles.meta}>
+                {onToggleLike && <CommentLikeButton comment={comment} onToggle={onToggleLike} disabled={!currentUserId || busy} />}
                 {createdTime && (
                     <time
                         dateTime={comment.createdAt}
