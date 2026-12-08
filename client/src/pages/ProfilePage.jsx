@@ -33,6 +33,7 @@ export function ProfilePage() {
             <section
                 className={styles.content}
                 aria-label="User profile"
+                inert={Boolean(selectedPost)}
                 data-own-profile={isSelf ? "true" : undefined}
             >
                 {loading && (
@@ -100,6 +101,7 @@ export function ProfilePage() {
                 post={selectedPost}
                 open={Boolean(selectedPost)}
                 onClose={closePost}
+                historyModal
                 onPostUpdate={updatePost}
                 onPostDelete={deletePost}
             />

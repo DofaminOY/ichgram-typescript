@@ -31,6 +31,8 @@
     --icon-sidebar-width: 72px;
     --bottom-nav-height: 56px;
     --drawer-width: 397px;
+    /* Общий диапазон плавного перехода от Figma (1440px) к широкому desktop (1920px). */
+    --wide-desktop-remaining: clamp(0px, calc(1920px - 100vw), 480px);
     --feed-card-width: 404px;
     --feed-gap: 39px;
     --profile-grid-width: 931px;

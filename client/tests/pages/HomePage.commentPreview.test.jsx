@@ -69,7 +69,7 @@ describe("Home comment preview and modal", () => {
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(mocks.getFeed).toHaveBeenCalledTimes(1);
     });
-    it("opens an empty post at the comment composer and closes with the close button", async () => {
+    it("opens an empty post at the comment composer and closes with Escape", async () => {
         mocks.getFeed.mockResolvedValue({ posts: [{ ...post, commentsCount: 0, previewComment: null }] });
         mocks.getComments.mockResolvedValue({ comments: [], hasMore: false });
         show();
@@ -77,7 +77,7 @@ describe("Home comment preview and modal", () => {
         const dialog = await screen.findByRole("dialog");
         const input = within(dialog).getByRole("textbox", { name: "New comment" });
         await waitFor(() => expect(document.activeElement).toBe(input));
-        fireEvent.click(within(dialog).getByRole("button", { name: "Close post details" }));
+        fireEvent.keyDown(document, { key: "Escape" });
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(mocks.getFeed).toHaveBeenCalledTimes(1);
     });
@@ -154,7 +154,7 @@ describe("Home comment preview and modal", () => {
         fireEvent.change(within(dialog).getByRole("textbox", { name: "New comment" }), { target: { value: "Fresh comment" } });
         fireEvent.click(within(dialog).getByRole("button", { name: "Send" }));
         expect(await within(dialog).findByText("Fresh comment")).toBeTruthy();
-        fireEvent.click(within(dialog).getByRole("button", { name: "Close post details" }));
+        fireEvent.keyDown(document, { key: "Escape" });
         await screen.findByRole("button", { name: "View all comments (3)" });
         expect(screen.getByText("Preview body")).toBeTruthy();
         expect(screen.queryByText("Fresh comment")).toBeNull();
@@ -177,7 +177,7 @@ describe("Home comment preview and modal", () => {
             expect(await within(dialog).findByText("Edited preview")).toBeTruthy();
             fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
             await waitFor(() => expect(within(dialog).queryByText("Edited preview")).toBeNull());
-            fireEvent.click(within(dialog).getByRole("button", { name: "Close post details" }));
+            fireEvent.keyDown(document, { key: "Escape" });
             expect(await screen.findByRole("button", { name: "View 1 comment" })).toBeTruthy();
             expect(screen.getByText("Other comment")).toBeTruthy();
             expect(screen.queryByText("Edited preview")).toBeNull();

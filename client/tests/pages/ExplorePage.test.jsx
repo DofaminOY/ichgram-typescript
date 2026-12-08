@@ -1,5 +1,6 @@
-import { act, fireEvent, screen } from "@testing-library/react";
-import { renderWithStore as render } from "../helpers/renderWithStore";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithStore } from "../helpers/renderWithStore";
+import { MemoryRouter, useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -54,6 +55,17 @@ function post(id) {
 
 function page(posts, hasMore = false) {
     return { data: { posts }, meta: { limit: 20, total: posts.length, hasMore } };
+}
+
+function BrowserHistory({ children }) {
+    return <MemoryRouter><BackButton />{children}</MemoryRouter>;
+}
+function BackButton() {
+    const navigate = useNavigate();
+    return <button type="button" onClick={() => navigate(-1)}>Browser Back</button>;
+}
+function render(ui) {
+    return renderWithStore(ui, { wrapper: BrowserHistory });
 }
 
 describe("ExplorePage", () => {
@@ -129,6 +141,16 @@ describe("ExplorePage", () => {
         expect(screen.getByRole("dialog").textContent).toContain("a");
         fireEvent.click(screen.getByRole("button", { name: "Close" }));
         expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("closes on browser Back without fetching the grid again", async () => {
+        mocks.getExplore.mockResolvedValue(page([post("a")], false));
+        render(<ExplorePage />);
+        fireEvent.click(await screen.findByRole("button", { name: "a" }));
+        expect(screen.getByRole("dialog")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Browser Back" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(mocks.getExplore).toHaveBeenCalledTimes(1);
     });
 
     it("shows an empty state when no posts are available", async () => {

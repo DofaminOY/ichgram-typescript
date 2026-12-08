@@ -32,7 +32,7 @@ describe("Direct post page", () => {
     it("closes a directly opened post safely to Home", async () => {
         mocks.getPost.mockResolvedValueOnce({ post: { id: "post-a", caption: "A real caption" } });
         show();
-        fireEvent.click(await screen.findByRole("link", { name: "Close post details" }));
+        fireEvent.click(await screen.findByRole("link", { name: "Back to Home" }));
         expect(await screen.findByText("Home page")).toBeTruthy();
     });
     it("shows a meaningful error for a deleted post", async () => {

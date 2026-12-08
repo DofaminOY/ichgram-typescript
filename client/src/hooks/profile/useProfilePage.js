@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { usePostDialogHistory } from "../posts/usePostDialogHistory";
 import { followsApi } from "../../api/followsApi";
 import { usersApi } from "../../api/usersApi";
 import { useViewState } from "../../store/useViewState";
@@ -19,7 +20,7 @@ function uniquePosts(items, existing = []) {
 /** Управляет данными профиля и выбранной публикацией в одной области Redux. */
 export function useProfilePage({ profileId, viewerId, token }) {
     const requestKey = `${token ?? ""}:${profileId ?? ""}`;
-    const [{ selected, view }, { setSelected, setView }] = useViewState(profileSlice);
+    const [{ view }, { setView }] = useViewState(profileSlice);
 
     const current = view.key === requestKey;
     const loading = !current;
@@ -29,10 +30,9 @@ export function useProfilePage({ profileId, viewerId, token }) {
     const isSelf = Boolean(
         profile?.id && viewerId && profile.id.toLowerCase() === viewerId.toLowerCase(),
     );
-    const selectedPost =
-        selected.key === requestKey
-            ? (posts.find((post) => post.id === selected.postId) ?? null)
-            : null;
+    const { selectedPost, openPost: selectPost, closePost } = usePostDialogHistory({
+        posts, userId: viewerId, stateKey: "profilePost", scope: profileId,
+    });
 
     useEffect(() => {
         if (!profileId || !token) return undefined;
@@ -175,14 +175,6 @@ export function useProfilePage({ profileId, viewerId, token }) {
                   },
         );
         closePost();
-    }
-
-    function selectPost(post) {
-        setSelected({ key: requestKey, postId: post.id });
-    }
-
-    function closePost() {
-        setSelected({ key: requestKey, postId: null });
     }
 
     return {

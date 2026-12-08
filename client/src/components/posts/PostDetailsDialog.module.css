@@ -19,22 +19,6 @@
     border-radius: 12px;
 }
 
-.close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 2;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-size: 28px;
-    line-height: 1;
-    cursor: pointer;
-}
-
 @media (max-width: 767px) {
     .backdrop {
         padding: 0;
@@ -56,12 +40,6 @@
         padding-bottom: env(safe-area-inset-bottom);
         overscroll-behavior: contain;
     }
-    .close {
-        width: 44px;
-        height: 44px;
-        top: 4px;
-        right: 4px;
-    }
 }
 
 /* Адаптив ICHgram: только планшеты и телефоны. */
@@ -73,10 +51,6 @@
         width: min(100%, 640px);
         max-height: calc(100dvh - 32px);
         overscroll-behavior: contain;
-    }
-    .close {
-        width: 44px;
-        height: 44px;
     }
 }
 @media (max-width: 767px),
@@ -90,10 +64,6 @@
         max-height: 100dvh;
         border-radius: 0;
         padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .close {
-        top: 4px;
-        right: 4px;
     }
 }
 

@@ -9,6 +9,7 @@ import { usePostLikes } from "../../hooks/posts/usePostLikes";
 import { usePostComments } from "../../hooks/posts/usePostComments";
 import { usePostActions } from "../../hooks/posts/usePostActions";
 import { PostTextPreview } from "./PostTextPreview";
+import { PostDetailMedia } from "./PostDetailMedia";
 import { CommentLikeButton } from "./CommentLikeButton";
 import { CommentForm } from "./CommentForm";
 import { CommentList } from "./CommentList";
@@ -18,7 +19,7 @@ import { Icon } from "../ui/Icon";
 import styles from "./PostCard.module.css";
 
 /** Собирает интерфейс публикации и подключает логику её действий. */
-export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onNavigate, onOpenPost, focusCommentId, focusComposer }) {
+export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onNavigate, onOpenPost, focusCommentId, focusComposer, onDismissPhoto }) {
     const { token, user } = useAuth();
     const [view, actions] = useViewState(commentsSlice, () => ({
         commentsOpen: detail,
@@ -120,14 +121,11 @@ export function PostCard({ post, onPostUpdate, onPostDelete, detail = false, onN
 
             {/* В ленте открываем полную фотографию по постоянному адресу публикации. */}
             {detail ? (
-                <div className={styles.media}>
-                    <img
-                        className={styles.photo}
-                        src={post.image}
-                        alt={post.caption?.trim() || `Post by @${author.username}`}
-                        decoding="async"
-                    />
-                </div>
+                <PostDetailMedia
+                    src={post.image}
+                    alt={post.caption?.trim() || `Post by @${author.username}`}
+                    onDismiss={onDismissPhoto}
+                />
             ) : (
                 <Link
                     className={`${styles.media} ${styles.mediaLink}`}

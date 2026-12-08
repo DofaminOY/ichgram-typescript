@@ -1,6 +1,7 @@
 import { useViewState } from "../store/useViewState";
 import { exploreSlice } from "../store/viewSlices";
 import { useEffect } from "react";
+import { usePostDialogHistory } from "../hooks/posts/usePostDialogHistory";
 import { postsApi } from "../api/postsApi";
 import { PostDetailsDialog } from "../components/posts/PostDetailsDialog";
 import { PostGrid } from "../components/posts/PostGrid";
@@ -12,8 +13,8 @@ const MAX_EXPLORE_POSTS = 100;
 
 /** Загружает случайные публикации без повторов и изолирует данные разных сессий. */
 export function ExplorePage() {
-    const { token } = useAuth();
-    const [{ selection, explore }, { setSelection, setExplore }] = useViewState(exploreSlice);
+    const { token, user } = useAuth();
+    const [{ explore }, { setExplore }] = useViewState(exploreSlice);
 
     // Не показываем публикации прежней сессии до завершения нового запроса.
     const isCurrent = explore.sessionToken === token;
@@ -22,10 +23,9 @@ export function ExplorePage() {
     const hasMore = isCurrent && explore.hasMore;
     const loadingMore = isCurrent && explore.loadingMore;
     const error = isCurrent ? explore.error : "";
-    const selectedPost =
-        selection.token === token
-            ? (posts.find((post) => post.id === selection.postId) ?? null)
-            : null;
+    const { selectedPost, openPost, closePost } = usePostDialogHistory({
+        posts, userId: user?.id, stateKey: "explorePost",
+    });
 
     useEffect(() => {
         let active = true;
@@ -142,12 +142,12 @@ export function ExplorePage() {
                 ? current
                 : { ...current, posts: current.posts.filter((post) => post.id !== postId) },
         );
-        setSelection({ token, postId: null });
+        closePost();
     }
 
     return (
         <div className={styles.page}>
-            <section className={styles.content} aria-label="Explore posts">
+            <section className={styles.content} aria-label="Explore posts" inert={Boolean(selectedPost)}>
                 <h1 className={styles.heading}>Explore</h1>
 
                 {loading && (
@@ -166,7 +166,7 @@ export function ExplorePage() {
                 {!loading && posts.length > 0 && (
                     <PostGrid
                         posts={posts}
-                        onPostSelect={(post) => setSelection({ token, postId: post.id })}
+                        onPostSelect={openPost}
                     />
                 )}
 
@@ -195,7 +195,8 @@ export function ExplorePage() {
             <PostDetailsDialog
                 post={selectedPost}
                 open={Boolean(selectedPost)}
-                onClose={() => setSelection({ token, postId: null })}
+                onClose={closePost}
+                historyModal
                 onPostUpdate={updatePost}
                 onPostDelete={deletePost}
             />

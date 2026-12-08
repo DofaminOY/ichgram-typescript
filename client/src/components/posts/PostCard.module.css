@@ -188,7 +188,7 @@
     grid-column: 2;
     grid-row: 1;
     margin: 0;
-    padding: 12px 48px 12px 16px;
+    padding: 12px 28px 12px 16px;
     border-bottom: 1px solid var(--color-border);
 }
 .detail .media {
@@ -279,7 +279,7 @@
         min-height: 0;
     }
     .detail .header {
-        padding: 12px 48px 12px 16px;
+        padding: 12px 28px 12px 16px;
     }
     .detail .media {
         display: flex;
@@ -372,7 +372,7 @@
         max-height: min(45dvh, 320px);
     }
     .detail .header {
-        padding-right: 56px;
+        padding-right: 28px;
     }
 }
 
@@ -420,7 +420,7 @@
         max-height: none;
     }
     .detail .header {
-        padding: 8px 56px 8px 16px;
+        padding: 8px 28px 8px 16px;
     }
     .detail .media {
         display: flex;
@@ -493,3 +493,26 @@
 .commentPreview .previewText { flex: 1; }
 
 .previewNotice { color: var(--color-muted); margin: 0; font-size: 12px; flex-shrink: 0; }
+
+/* Жесты только на открытом фото; размер блока и исходный object-fit не меняются. */
+.detail .gestureMedia {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.detail .gestureMedia .photo {
+    transform-origin: 0 0;
+    transition: transform 180ms ease-out;
+}
+.detail .gestureMedia[data-gesture-active="true"] .photo {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .detail .gestureMedia .photo {
+        transition: none;
+    }
+}
+.detail .headerRight {
+    margin-inline-start: auto;
+    flex: none;
+}

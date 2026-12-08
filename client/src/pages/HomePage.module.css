@@ -192,3 +192,16 @@
         padding-inline-start: clamp(24px, calc(100% - 871px), 79px);
     }
 }
+
+/* Широкий desktop: размеры Figma в 1440 px, затем плавное увеличение и центрирование. */
+@media (min-width: 1440px) {
+    .page {
+        --feed-card-width: clamp(404px, calc(176px + 15.833333vw), 480px);
+        /* До 1920 px постепенно убираем левое смещение, учитывая реальную ширину области. */
+        justify-content: start;
+        padding-inline-start: max(79px, calc(
+            (100% - 2 * var(--feed-card-width) - var(--feed-gap)) / 2
+            - calc(var(--wide-desktop-remaining) * 0.1989583333)
+        ));
+    }
+}

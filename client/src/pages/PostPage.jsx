@@ -53,16 +53,21 @@ export function PostPage() {
                 </>
             ) : (
                 view.post && (
-                    <div className={styles.post}>
-                        <Link className={styles.close} to="/" aria-label="Close post details">×</Link>
-                        <PostCard
-                            key={view.post.id}
-                            post={view.post}
-                            detail
-                            onPostUpdate={updatePost}
-                            onPostDelete={() => navigate("/")}
-                        />
-                    </div>
+                    <>
+                        <div className={styles.returnRow}>
+                            <Link to="/">Back to Home</Link>
+                        </div>
+                        <div className={styles.post}>
+                            <PostCard
+                                key={view.post.id}
+                                post={view.post}
+                                detail
+                                onDismissPhoto={() => navigate("/")}
+                                onPostUpdate={updatePost}
+                                onPostDelete={() => navigate("/")}
+                            />
+                        </div>
+                    </>
                 )
             )}
         </div>

@@ -30,6 +30,7 @@ describe("Post photo presentation", () => {
         expect(screen.getByRole("img", { name: "Original photo" }).getAttribute("src")).toBe(
             post.image,
         );
+        expect(screen.getByRole("img", { name: "Original photo" }).style.transform).toBe("");
     });
 
     it("shows the original image without a self-link in the detailed view", () => {

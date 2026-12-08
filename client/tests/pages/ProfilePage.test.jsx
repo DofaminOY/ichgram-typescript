@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderWithStore as render } from "../helpers/renderWithStore";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({
@@ -80,9 +80,14 @@ function post(id) {
         caption: "",
     };
 }
+function BackButton() {
+    const navigate = useNavigate();
+    return <button type="button" onClick={() => navigate(-1)}>Browser Back</button>;
+}
 function show(path = "/profile/me") {
     return render(
         <MemoryRouter initialEntries={[path]}>
+            <BackButton />
             <Routes>
                 <Route path="/profile/:userId" element={<ProfilePage />} />
             </Routes>
@@ -160,6 +165,7 @@ describe("ProfilePage", () => {
         mock.token = "jwt-b";
         view.rerender(
             <MemoryRouter initialEntries={["/profile/me"]}>
+                <BackButton />
                 <Routes>
                     <Route path="/profile/:userId" element={<ProfilePage />} />
                 </Routes>
@@ -244,7 +250,7 @@ describe("ProfilePage", () => {
         expect(within(dialog).getByText("Edited")).toBeTruthy();
         fireEvent.click(within(dialog).getByRole("button", { name: "Patch fixture post" }));
         expect(within(dialog).getByText("Edited!")).toBeTruthy();
-        expect(screen.getByRole("img", { name: "Edited!" })).toBeTruthy();
+        expect(screen.getByAltText("Edited!")).toBeTruthy();
         fireEvent.click(within(dialog).getByRole("button", { name: "Close fixture post" }));
         expect(screen.queryByRole("dialog")).toBeNull();
         fireEvent.click(screen.getAllByRole("button", { name: "Open post by @other" })[0]);
@@ -253,6 +259,18 @@ describe("ProfilePage", () => {
         expect(screen.queryByRole("dialog")).toBeNull();
         expect(screen.getAllByRole("button", { name: "Open post by @other" })).toHaveLength(1);
         expect(screen.getByText("1")).toBeTruthy();
+    });
+
+    it("closes the profile post on browser Back without refetching the profile", async () => {
+        mock.getProfile.mockResolvedValue(profile(mock.user.id, "owner"));
+        mock.getPosts.mockResolvedValue(posts([post("a")]));
+        show();
+        fireEvent.click(await screen.findByRole("button", { name: "Open post by @other" }));
+        expect(screen.getByRole("dialog")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Browser Back" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(mock.getProfile).toHaveBeenCalledTimes(1);
+        expect(mock.getPosts).toHaveBeenCalledTimes(1);
     });
 
     it("ignores a pending follow response after switching to a new JWT session", async () => {
@@ -269,6 +287,7 @@ describe("ProfilePage", () => {
         mock.token = "jwt-b";
         view.rerender(
             <MemoryRouter initialEntries={[`/profile/${otherId}`]}>
+                <BackButton />
                 <Routes>
                     <Route path="/profile/:userId" element={<ProfilePage />} />
                 </Routes>
@@ -294,6 +313,7 @@ describe("ProfilePage", () => {
         mock.token = "jwt-b";
         view.rerender(
             <MemoryRouter initialEntries={[`/profile/${otherId}`]}>
+                <BackButton />
                 <Routes>
                     <Route path="/profile/:userId" element={<ProfilePage />} />
                 </Routes>
