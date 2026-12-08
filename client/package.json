@@ -12,8 +12,8 @@
         "preview": "vite preview",
         "check": "eslint .",
         "lint": "eslint .",
-        "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"vite.config.js\"",
-        "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"vite.config.js\"",
+        "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"tests/**/*.{js,jsx,css}\" \"vite.config.js\"",
+        "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"tests/**/*.{js,jsx,css}\" \"vite.config.js\"",
         "test": "vitest run",
         "test:watch": "vitest"
     },

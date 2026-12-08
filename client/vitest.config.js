@@ -8,7 +8,8 @@ export default mergeConfig(
     defineConfig({
         test: {
             environment: "jsdom",
-            setupFiles: ["./src/test/setup.js"],
+            include: ["tests/**/*.test.{js,jsx}"],
+            setupFiles: ["./tests/setup.js"],
         },
     }),
 );
