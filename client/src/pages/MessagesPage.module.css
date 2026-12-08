@@ -281,3 +281,50 @@
         height: 56px;
     }
 }
+
+/* Новые элементы показываем только в desktop-композиции из Figma. */
+.desktopPeerAvatar,
+.peerSummary {
+    display: none;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .desktopPeerAvatar {
+        display: flex;
+        flex: none;
+    }
+    .chatHeader strong {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .peerSummary {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 48px 16px 32px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+    .peerSummary strong {
+        margin-top: 12px;
+        font: 600 20px/24px var(--font-family);
+    }
+    .peerSummary > span:not(:first-child) {
+        color: var(--color-muted);
+    }
+    .peerSummary a {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 32px;
+        min-width: min(174px, 100%);
+        margin-top: 12px;
+        padding: 6px 16px;
+        border-radius: var(--radius-button);
+        background: var(--color-surface-alt);
+        color: var(--color-text);
+        font-weight: 600;
+        text-decoration: none;
+    }
+}

@@ -184,3 +184,11 @@
         min-height: 44px;
     }
 }
+
+/* Desktop Figma: сохраняем компактные и сенсорные варианты без изменений. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .page {
+        justify-content: start;
+        padding-inline-start: clamp(24px, calc(100% - 871px), 79px);
+    }
+}

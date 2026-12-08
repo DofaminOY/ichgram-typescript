@@ -117,3 +117,17 @@
         padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 }
+
+/* Desktop Figma: сохраняем компактные и сенсорные варианты без изменений. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .overlay {
+        padding-inline-start: calc(var(--sidebar-width) + 16px);
+    }
+    .backdrop {
+        background: linear-gradient(
+            to right,
+            transparent var(--sidebar-width),
+            var(--overlay-color) var(--sidebar-width)
+        );
+    }
+}

@@ -130,3 +130,11 @@
         grid-auto-rows: calc((100cqw - 4px) / 3);
     }
 }
+
+/* Desktop Figma: сохраняем компактные и сенсорные варианты без изменений. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .content {
+        margin-inline-start: clamp(0px, calc(100% - var(--explore-grid-width)), 100px);
+        margin-inline-end: auto;
+    }
+}

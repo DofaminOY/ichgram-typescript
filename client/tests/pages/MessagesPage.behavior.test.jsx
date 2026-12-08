@@ -75,6 +75,25 @@ describe("MessagesPage: поведение после разделения ло�
         mocks.send.mockResolvedValue({});
     });
 
+    it("links the conversation profile to the current peer without replacing message actions", async () => {
+        openChat();
+        const summary = await screen.findByLabelText("Conversation profile");
+        expect(summary.querySelector("a").getAttribute("href")).toBe("/profile/peer");
+        expect(screen.getByRole("button", { name: "Conversation actions" })).toBeTruthy();
+        expect(screen.getByPlaceholderText("Message...")).toBeTruthy();
+    });
+
+    it("uses existing participant photos without replacing the message text", async () => {
+        mocks.history.mockResolvedValue({
+            user: { ...peer, profileImage: "/api/media/avatars/peer.jpg" },
+            messages: [message("avatar", 2)],
+        });
+        openChat();
+        const list = await screen.findByRole("list", { name: "Conversation messages" });
+        expect(list.querySelector("img").getAttribute("src")).toBe("/api/media/avatars/peer.jpg");
+        expect(list.textContent).toContain("message avatar");
+    });
+
     it("sends through Socket.IO on acknowledgment without a duplicate REST request", async () => {
         mocks.emit.mockImplementation((_event, _payload, ack) => ack(null, { ok: true }));
         openChat();

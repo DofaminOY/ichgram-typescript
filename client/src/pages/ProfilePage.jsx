@@ -30,7 +30,11 @@ export function ProfilePage() {
 
     return (
         <div className={styles.page}>
-            <section className={styles.content} aria-label="User profile">
+            <section
+                className={styles.content}
+                aria-label="User profile"
+                data-own-profile={isSelf ? "true" : undefined}
+            >
                 {loading && (
                     <p role="status" className={styles.message}>
                         Loading profile...

@@ -142,3 +142,20 @@
         cursor: pointer;
     }
 }
+
+/* Desktop Figma: сохраняем компактные и сенсорные варианты без изменений. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .content {
+        margin-inline-start: clamp(0px, calc(100% - var(--profile-grid-width)), 158.5px);
+        margin-inline-end: auto;
+    }
+    .content[data-own-profile="true"] {
+        margin-inline-start: clamp(0px, calc(100% - var(--profile-grid-width)), 146px);
+    }
+    .content > header {
+        padding-inline-start: 7px;
+    }
+    .content[data-own-profile="true"] > header {
+        padding-inline-start: 19px;
+    }
+}

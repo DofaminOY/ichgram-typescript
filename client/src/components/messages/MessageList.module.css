@@ -65,3 +65,28 @@
         min-width: 0;
     }
 }
+
+/* Аватары рядом с сообщениями не меняют мобильную историю. */
+.messageAvatar {
+    display: none;
+}
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .list li {
+        position: relative;
+        max-width: min(80%, 440px);
+    }
+    .list {
+        padding-inline: 52px;
+    }
+    .messageAvatar {
+        position: absolute;
+        top: 0;
+        display: flex;
+    }
+    .received .messageAvatar {
+        inset-inline-end: calc(100% + 10px);
+    }
+    .own .messageAvatar {
+        inset-inline-start: calc(100% + 10px);
+    }
+}

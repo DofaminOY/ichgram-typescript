@@ -1,13 +1,14 @@
 import { useViewState } from "../store/useViewState";
 import { messagesSlice } from "../store/viewSlices";
 import { useRef } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { useSelector } from "react-redux";
 import { selectMessagesCanRead } from "../store/navigationSlice";
 import { ConversationList } from "../components/messages/ConversationList";
 import { MessageList } from "../components/messages/MessageList";
 import { MessageComposer } from "../components/messages/MessageComposer";
 import { ConversationActions } from "../components/messages/ConversationActions";
+import { Avatar } from "../components/ui/Avatar";
 import { useAuth } from "../hooks/useAuth";
 import { useReadMessages } from "../hooks/useReadMessages";
 import { useConversations } from "../hooks/messages/useConversations";
@@ -175,6 +176,11 @@ export function MessagesPage() {
                             >
                                 ‹
                             </button>
+                            {selectedUser && (
+                                <span className={styles.desktopPeerAvatar}>
+                                    <Avatar src={selectedUser.profileImage} size={44} decorative />
+                                </span>
+                            )}
                             <strong>
                                 {selectedUser ? `@${selectedUser.username}` : "Conversation"}
                             </strong>
@@ -193,6 +199,20 @@ export function MessagesPage() {
                         )}
                         {currentHistory ? (
                             <div className={styles.scroll}>
+                                {currentHistory.user && (
+                                    <section className={styles.peerSummary} aria-label="Conversation profile">
+                                        <Avatar
+                                            src={currentHistory.user.profileImage}
+                                            size={96}
+                                            decorative
+                                        />
+                                        <strong>{currentHistory.user.username}</strong>
+                                        <span>{currentHistory.user.username} · ICHgram</span>
+                                        <Link to={`/profile/${currentHistory.user.id}`}>
+                                            View profile
+                                        </Link>
+                                    </section>
+                                )}
                                 {currentHistory.hasMore && (
                                     <button
                                         className={styles.more}
@@ -208,6 +228,8 @@ export function MessagesPage() {
                                 <MessageList
                                     messages={currentHistory.items}
                                     currentUserId={user?.id}
+                                    currentUser={user}
+                                    peer={currentHistory.user}
                                 />
                             </div>
                         ) : (

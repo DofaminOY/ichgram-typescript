@@ -80,3 +80,13 @@
         padding: 4px 8px;
     }
 }
+
+/* Desktop Figma: сохраняем компактные и сенсорные варианты без изменений. */
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine), (min-width: 1367px) {
+    .form {
+        border-top: 0;
+    }
+    .row {
+        border-radius: 24px;
+    }
+}
