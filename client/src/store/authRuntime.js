@@ -136,15 +136,27 @@ export function createAuthRuntime() {
     async function clearSession() {
         if (loggingOut) return;
         loggingOut = true;
-        generation++;
+        const revision = ++generation;
+        const sessionId = selectSession(store.getState()).sessionId;
         inFlight = null;
         pendingActivity = 0;
         try {
             await authApi.logout();
-            apply(emptySession);
-            notifyTabs();
+            // Ответ выхода не должен очищать сессию, появившуюся после начала запроса.
+            if (revision === generation) {
+                apply(emptySession);
+                notifyTabs();
+            }
         } finally {
             loggingOut = false;
+            // Перезапуск или сигнал другой вкладки могли отложить проверку до завершения выхода.
+            if (
+                alive &&
+                revision !== generation &&
+                selectSession(store.getState()).sessionId === sessionId
+            ) {
+                void sync();
+            }
         }
     }
 
@@ -187,6 +199,10 @@ export function createAuthRuntime() {
         document.addEventListener("visibilitychange", onVisible);
         return () => {
             alive = false;
+            // Следующий запуск не должен использовать запрос предыдущего жизненного цикла.
+            generation++;
+            inFlight = null;
+            pendingActivity = 0;
             disconnectRecovery();
             clearInterval(timer);
             events.forEach((name) => window.removeEventListener(name, onActivity, true));
