@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
                     Enter your email or username and we&apos;ll send you a link to get back into your
                     account.
                 </p>
-                <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
+                <form className={styles.form} onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
                     <label className={styles.srOnly} htmlFor="reset-identifier">
                         Email or Username
                     </label>
