@@ -41,6 +41,22 @@ describe("EditProfilePage", () => {
         mock.navigate.mockReset();
     });
 
+    it("updates the Redux session with a null avatar after removal", async () => {
+        mock.getProfile.mockResolvedValue({ user: { ...profile, profileImage: "/old.png" } });
+        mock.updateProfile.mockResolvedValue({ user: profile });
+        render(<EditProfilePage />);
+        fireEvent.click(await screen.findByRole("button", { name: "Remove photo" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        await waitFor(() =>
+            expect(mock.setSession).toHaveBeenCalledWith({ ...mock.user, ...profile }, "jwt"),
+        );
+        expect(mock.updateProfile).toHaveBeenCalledWith(
+            { username: "owner", website: "", bio: "", image: null, removePhoto: true },
+            "jwt",
+        );
+        expect(mock.navigate).toHaveBeenCalledWith("/profile/me");
+    });
+
     it("saves through the existing API and refreshes Redux auth state", async () => {
         mock.getProfile.mockResolvedValue({ user: profile });
         mock.updateProfile.mockResolvedValue({ user: { ...profile, username: "new_owner" } });

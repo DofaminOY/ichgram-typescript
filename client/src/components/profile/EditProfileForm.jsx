@@ -16,6 +16,7 @@ export function EditProfileForm({ profile, onSave }) {
         bio: profile.bio ?? "",
     });
     const [fileData, setFileData] = useState({ file: null, preview: null });
+    const [removePhoto, setRemovePhoto] = useState(false);
     const [cropSource, setCropSource] = useState(null);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState("");
@@ -59,7 +60,16 @@ export function EditProfileForm({ profile, onSave }) {
     /** Применяет кадр локально; загрузка произойдёт только после Save. */
     function applyCrop(file) {
         setFileData({ file, preview: URL.createObjectURL(file) });
+        setRemovePhoto(false);
         setCropSource(null);
+    }
+
+    /** Удаление подтверждается только общей кнопкой Save. */
+    function togglePhotoRemoval() {
+        if (pending || cropSource) return;
+        setFileData({ file: null, preview: null });
+        setRemovePhoto((current) => !current && Boolean(profile.profileImage));
+        setError("");
     }
 
     /** Сохраняет изменения один раз и отображает ошибки сервера без перезагрузки. */
@@ -89,12 +99,19 @@ export function EditProfileForm({ profile, onSave }) {
         setPending(true);
         setError("");
         try {
-            await onSave({ username, website, bio: fields.bio, image: fileData.file });
+            await onSave({
+                username,
+                website,
+                bio: fields.bio,
+                image: fileData.file,
+                ...(removePhoto ? { removePhoto: true } : {}),
+            });
         } catch (cause) {
             setError(
                 cause?.fields?.username ||
                     cause?.fields?.website ||
                     cause?.fields?.bio ||
+                    cause?.fields?.remove_profile_image ||
                     cause.message ||
                     "Could not save your profile.",
             );
@@ -107,7 +124,7 @@ export function EditProfileForm({ profile, onSave }) {
         <form className={styles.root} onSubmit={submit} noValidate>
             <div className={styles.photoRow}>
                 <Avatar
-                    src={fileData.preview || profile.profileImage}
+                    src={removePhoto ? null : fileData.preview || profile.profileImage}
                     username={profile.username}
                     size={56}
                     decorative
@@ -124,14 +141,26 @@ export function EditProfileForm({ profile, onSave }) {
                     onChange={selectImage}
                     aria-label="Choose profile photo"
                 />
-                <button
-                    className={styles.newPhoto}
-                    type="button"
-                    disabled={pending || Boolean(cropSource)}
-                    onClick={() => fileInput.current?.click()}
-                >
-                    New photo
-                </button>
+                <div className={styles.photoActions}>
+                    <button
+                        className={styles.newPhoto}
+                        type="button"
+                        disabled={pending || Boolean(cropSource)}
+                        onClick={() => fileInput.current?.click()}
+                    >
+                        New photo
+                    </button>
+                    {(profile.profileImage || fileData.file || removePhoto) && (
+                        <button
+                            className={removePhoto ? styles.undoPhoto : styles.removePhoto}
+                            type="button"
+                            disabled={pending || Boolean(cropSource)}
+                            onClick={togglePhotoRemoval}
+                        >
+                            {removePhoto ? "Undo removal" : "Remove photo"}
+                        </button>
+                    )}
+                </div>
             </div>
             <label className={styles.field} htmlFor="edit-username">
                 <strong>Username</strong>

@@ -32,6 +32,20 @@ describe("profile transport", () => {
         expect(options.data.get("username")).toBe("new_user");
         expect(options.data.get("bio")).toBe("hi");
         expect(options.data.has("profile_image")).toBe(false);
+        expect(options.data.has("remove_profile_image")).toBe(false);
+    });
+
+    it("sends an explicit removal flag without uploading an image", async () => {
+        await usersApi.updateProfile(
+            { username: "owner", website: "", bio: "", image: null, removePhoto: true },
+            "jwt",
+        );
+        const [path, options, token] = httpClient.mock.calls[0];
+        expect(path).toBe("/users/me");
+        expect(token).toBe("jwt");
+        expect(options.method).toBe("PATCH");
+        expect(options.data.get("remove_profile_image")).toBe("true");
+        expect(options.data.has("profile_image")).toBe(false);
     });
 
     it("follows and unfollows through the existing JWT endpoints", async () => {

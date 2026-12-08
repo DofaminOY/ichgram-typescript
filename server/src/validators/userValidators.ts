@@ -7,7 +7,8 @@ export interface ProfileUpdateData {
 }
 
 type ValidationResult =
-    { valid: true; data: ProfileUpdateData } | { valid: false; fields: Record<string, string> };
+    | { valid: true; data: ProfileUpdateData; removeProfileImage?: true }
+    | { valid: false; fields: Record<string, string> };
 
 /** Проверяет только разрешённые поля и нормализует введённые данные. */
 export function validateProfileUpdate(body: unknown, allowEmpty = false): ValidationResult {
@@ -18,14 +19,21 @@ export function validateProfileUpdate(body: unknown, allowEmpty = false): Valida
     const input = body as Record<string, unknown>;
     const data: ProfileUpdateData = {};
     const fields: Record<string, string> = {};
-    const allowed = new Set(["username", "fullName", "bio", "website"]);
+    const allowed = new Set(["username", "fullName", "bio", "website", "remove_profile_image"]);
+    const removeProfileImage =
+        input.remove_profile_image === true || input.remove_profile_image === "true";
 
     if (Object.keys(input).length === 0 && !allowEmpty) {
         fields.body = "Provide at least one field";
     }
 
     if (Object.keys(input).some((key) => !allowed.has(key))) {
-        fields.body = "Only username, fullName, bio and website can be changed";
+        fields.body =
+            "Only username, fullName, bio, website and remove_profile_image can be changed";
+    }
+
+    if ("remove_profile_image" in input && !removeProfileImage) {
+        fields.remove_profile_image = "Use true to remove the profile photo";
     }
 
     if ("username" in input) {
@@ -91,5 +99,9 @@ export function validateProfileUpdate(body: unknown, allowEmpty = false): Valida
         return { valid: false, fields };
     }
 
-    return { valid: true, data };
+    return {
+        valid: true,
+        data,
+        ...(removeProfileImage ? { removeProfileImage: true as const } : {}),
+    };
 }

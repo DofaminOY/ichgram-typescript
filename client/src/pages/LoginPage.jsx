@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router";
 import { LoginForm } from "../components/auth/LoginForm";
 import { useAuth } from "../hooks/useAuth";
-import authPhones from "../assets/images/auth-phones.webp";
+import authPhones from "../assets/images/auth-phones.png";
 import styles from "./LoginPage.module.css";
 
 /** Показывает форму входа гостю и перенаправляет авторизованного пользователя домой. */

@@ -70,6 +70,41 @@ function choosePhoto() {
 }
 
 describe("EditProfileForm image selection", () => {
+    it("replaces a pending removal with a newly cropped photo", async () => {
+        const save = vi.fn().mockResolvedValue({});
+        const cropped = new File(["crop"], "avatar.png", { type: "image/png" });
+        vi.mocked(createAvatarFile).mockResolvedValueOnce(cropped);
+        render(
+            <EditProfileForm profile={{ ...profile, profileImage: "/old.png" }} onSave={save} />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Remove photo" }));
+        choosePhoto();
+        fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        expect(save).toHaveBeenCalledWith({
+            username: "owner",
+            website: "",
+            bio: "",
+            image: cropped,
+        });
+    });
+
+    it("discards an unsaved new photo without asking the server to remove a nonexistent photo", async () => {
+        const save = vi.fn().mockResolvedValue({});
+        vi.mocked(createAvatarFile).mockResolvedValueOnce(
+            new File(["crop"], "avatar.png", { type: "image/png" }),
+        );
+        render(<EditProfileForm profile={profile} onSave={save} />);
+        choosePhoto();
+        fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        fireEvent.click(screen.getByRole("button", { name: "Remove photo" }));
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-2");
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        expect(save).toHaveBeenCalledWith({ username: "owner", website: "", bio: "", image: null });
+    });
+
     it("does not accidentally submit a previously selected photo after an invalid replacement", () => {
         const save = vi.fn().mockResolvedValue({});
         render(<EditProfileForm profile={profile} onSave={save} />);

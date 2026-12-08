@@ -45,6 +45,37 @@
     padding: 8px 16px;
     white-space: nowrap;
 }
+.photoActions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.removePhoto,
+.undoPhoto {
+    border: 0;
+    background: transparent;
+    color: var(--color-danger);
+    font: 600 12px/18px var(--font-family);
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.undoPhoto {
+    color: var(--color-primary);
+}
+.removePhoto:disabled,
+.undoPhoto:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+@media (hover: none) and (pointer: coarse) {
+    .removePhoto,
+    .undoPhoto {
+        min-height: 44px;
+    }
+}
 .field {
     display: flex;
     flex-direction: column;

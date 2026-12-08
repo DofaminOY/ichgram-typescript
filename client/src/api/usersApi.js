@@ -17,12 +17,13 @@ export const usersApi = {
         );
     },
 
-    /** Сохраняет профиль, отправляя файл только при явном выборе фото. */
-    updateProfile({ username, website, bio, image }, token) {
+    /** Сохраняет профиль; замена и удаление фото передаются явно. */
+    updateProfile({ username, website, bio, image, removePhoto }, token) {
         const data = new FormData();
         data.append("username", username);
         data.append("website", website);
         data.append("bio", bio);
+        if (removePhoto) data.append("remove_profile_image", "true");
         if (image) data.append("profile_image", image);
         return httpClient("/users/me", { method: "PATCH", data }, token);
     },

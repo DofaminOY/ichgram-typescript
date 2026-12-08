@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import authPhones from "../assets/images/auth-phones.webp";
+import authPhones from "../assets/images/auth-phones.png";
 import styles from "./NotFoundPage.module.css";
 
 /** Показывает страницу 404 по макету; гостю предлагает перейти к авторизации. */

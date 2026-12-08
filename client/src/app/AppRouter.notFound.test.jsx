@@ -13,7 +13,7 @@ vi.mock("../components/search/SearchDrawer", () => ({
 }));
 
 import { AppRouter } from "./AppRouter";
-import authPhones from "../assets/images/auth-phones.webp";
+import authPhones from "../assets/images/auth-phones.png";
 
 function show(path) {
     return render(

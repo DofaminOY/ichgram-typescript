@@ -44,6 +44,24 @@ test("profile update validator rejects forbidden and invalid fields", () => {
     });
 });
 
+test("profile validator accepts only an explicit avatar removal flag", () => {
+    assert.deepEqual(validateProfileUpdate({ remove_profile_image: "true" }), {
+        valid: true,
+        data: {},
+        removeProfileImage: true,
+    });
+    assert.deepEqual(validateProfileUpdate({ remove_profile_image: true }), {
+        valid: true,
+        data: {},
+        removeProfileImage: true,
+    });
+    for (const value of [false, "false", "", 1, null, ["true", "true"], {}]) {
+        assert.equal(validateProfileUpdate({ remove_profile_image: value }).valid, false);
+    }
+    assert.equal(validateProfileUpdate({ profileImage: null }).valid, false);
+    assert.equal(validateProfileUpdate({ remove_profile_image: true, _id: "other" }).valid, false);
+});
+
 /** Запрещает редактирование без авторизации. */
 test("PATCH /users/me requires authorization", async () => {
     const response = await request(createApp())

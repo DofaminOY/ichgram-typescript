@@ -74,12 +74,24 @@ export const updateMe: RequestHandler = async (req, res) => {
         return;
     }
 
-    // В body разрешены только поля профиля, изображение приходит отдельным файлом.
+    if (req.file && validation.removeProfileImage) {
+        res.status(400).json({
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Choose either a new photo or removal",
+                fields: { remove_profile_image: "Cannot upload and remove a photo together" },
+            },
+        });
+        return;
+    }
+
+    // В body разрешены только поля профиля и явный флаг удаления.
     const changes: Record<string, string | null> = { ...validation.data };
 
     let previousImage: string | null | undefined;
-    if (req.file) {
-        if (detectImageMime(req.file.buffer) !== req.file.mimetype) {
+    const changesImage = Boolean(req.file || validation.removeProfileImage);
+    if (changesImage) {
+        if (req.file && detectImageMime(req.file.buffer) !== req.file.mimetype) {
             res.status(415).json({
                 error: {
                     code: "UNSUPPORTED_IMAGE_TYPE",
@@ -95,33 +107,50 @@ export const updateMe: RequestHandler = async (req, res) => {
             return;
         }
         previousImage = current.profileImage;
-        const image = await storeImage(
-            req.file.buffer,
-            req.file.mimetype,
-            "avatars",
-            current._id.toString(),
-        );
-        if (!image) throw new Error("Validated image could not be stored");
-        changes.profileImage = image;
+        if (req.file) {
+            const image = await storeImage(
+                req.file.buffer,
+                req.file.mimetype,
+                "avatars",
+                current._id.toString(),
+            );
+            if (!image) throw new Error("Validated image could not be stored");
+            changes.profileImage = image;
+        } else {
+            changes.profileImage = null;
+        }
     }
 
     try {
         // Обновляем только проверенные поля текущего пользователя.
-        const user = await userModel.findByIdAndUpdate(
-            userId,
+        // Проверяем прежний аватар атомарно: параллельная замена не будет потеряна.
+        const filter = changesImage
+            ? { _id: userId, profileImage: previousImage ?? null }
+            : { _id: userId };
+        const user = await userModel.findOneAndUpdate(
+            filter,
             { $set: changes },
             { returnDocument: "after", runValidators: true },
         );
 
         if (!user) {
             if (req.file) await removeStoredImage(changes.profileImage, "avatars", userId);
+            if (changesImage && (await userModel.exists({ _id: userId }))) {
+                res.status(409).json({
+                    error: {
+                        code: "PROFILE_IMAGE_CHANGED",
+                        message: "Profile photo changed. Reload the page and try again.",
+                    },
+                });
+                return;
+            }
             res.status(404).json({
                 error: { code: "USER_NOT_FOUND", message: "User not found" },
             });
             return;
         }
 
-        if (req.file && previousImage !== changes.profileImage) {
+        if (changesImage && previousImage !== changes.profileImage) {
             await removeStoredImage(previousImage, "avatars", userId);
         }
         res.status(200).json({ data: { user: serializeUser(user) } });
