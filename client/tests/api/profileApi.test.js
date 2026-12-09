@@ -31,8 +31,19 @@ describe("profile transport", () => {
         expect(token).toBe("jwt");
         expect(options.data.get("username")).toBe("new_user");
         expect(options.data.get("bio")).toBe("hi");
+        expect(options.data.has("fullName")).toBe(false);
         expect(options.data.has("profile_image")).toBe(false);
         expect(options.data.has("remove_profile_image")).toBe(false);
+    });
+
+    it("sends a changed full name through the existing multipart endpoint", async () => {
+        await usersApi.updateProfile({ username: "owner", fullName: "New name", website: "", bio: "", image: null }, "jwt");
+        const [path, options, token] = httpClient.mock.calls[0];
+        expect(path).toBe("/users/me");
+        expect(options.method).toBe("PATCH");
+        expect(options.data.get("fullName")).toBe("New name");
+        expect(options.data.has("fullNameChangedAt")).toBe(false);
+        expect(token).toBe("jwt");
     });
 
     it("sends an explicit removal flag without uploading an image", async () => {

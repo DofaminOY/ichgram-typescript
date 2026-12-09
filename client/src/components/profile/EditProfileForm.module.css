@@ -218,3 +218,93 @@
 .websiteField input {
     padding-inline-start: 34px;
 }
+
+/* Ограничение относится только к полному имени. */
+.field input:disabled {
+    background: var(--color-surface-alt);
+    color: var(--color-muted);
+    cursor: not-allowed;
+}
+.nameNotice {
+    margin: 0;
+    color: var(--color-muted);
+    font: 400 13px/18px var(--font-family);
+    overflow-wrap: anywhere;
+}
+
+/* Подтверждение имени не меняет размеры и расположение остальных полей. */
+.nameRemaining {
+    margin: 0;
+    color: var(--color-text);
+    font: 600 13px/18px var(--font-family);
+    font-variant-numeric: tabular-nums;
+}
+.nameDialog {
+    box-sizing: border-box;
+    width: min(400px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: var(--radius-dialog);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: 400 14px/20px var(--font-family);
+    text-align: center;
+}
+.nameDialog::backdrop {
+    background: var(--overlay-color);
+}
+.nameDialog h2 {
+    margin: 0;
+    padding: 22px 20px 10px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+.nameDialog p {
+    margin: 0;
+    padding: 0 24px 16px;
+    color: var(--color-muted);
+}
+.nameComparison {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0 24px 20px;
+}
+.nameComparison dt {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+.nameComparison dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.nameActions {
+    display: flex;
+    border-top: 1px solid var(--color-border);
+}
+.nameActions button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+.nameActions .confirmName {
+    border-inline-start: 1px solid var(--color-border);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+.nameActions button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -3px;
+}

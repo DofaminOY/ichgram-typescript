@@ -12,6 +12,8 @@ const userModelSchema = new Schema(
             select: false,
         },
         fullName: { type: String, required: true, trim: true },
+        // Время последней смены имени задаётся только сервером.
+        fullNameChangedAt: { type: Date, select: false },
         passwordHash: { type: String, required: true, select: false },
         credentialVersion: { type: Number, default: 0, select: false },
         passwordResetHash: { type: String, select: false },

@@ -18,9 +18,10 @@ export const usersApi = {
     },
 
     /** Сохраняет профиль; замена и удаление фото передаются явно. */
-    updateProfile({ username, website, bio, image, removePhoto }, token) {
+    updateProfile({ username, fullName, website, bio, image, removePhoto }, token) {
         const data = new FormData();
         data.append("username", username);
+        if (fullName !== undefined) data.append("fullName", fullName);
         data.append("website", website);
         data.append("bio", bio);
         if (removePhoto) data.append("remove_profile_image", "true");
