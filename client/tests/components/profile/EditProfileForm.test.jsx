@@ -123,7 +123,9 @@ describe("full name cooldown", () => {
         render(<EditProfileForm profile={profile} onSave={save} />);
         expect(screen.getByText(/only once every 15 days/)).toBeTruthy();
         expect(screen.getByLabelText("Full name").value).toBe("Owner Name");
-        fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "  Нове ім’я  " } });
+        fireEvent.change(screen.getByLabelText("Full name"), {
+            target: { value: "  Нове ім’я  " },
+        });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         const dialog = screen.getByRole("dialog", { name: "Change your full name?" });
         expect(within(dialog).getByText("Owner Name")).toBeTruthy();
@@ -131,27 +133,54 @@ describe("full name cooldown", () => {
         expect(save).not.toHaveBeenCalled();
         expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
         fireEvent.click(within(dialog).getByRole("button", { name: "Confirm change" }));
-        await waitFor(() => expect(save).toHaveBeenCalledWith({
-            username: "owner", fullName: "Нове ім’я", website: "", bio: "", image: null,
-        }));
+        await waitFor(() =>
+            expect(save).toHaveBeenCalledWith({
+                username: "owner",
+                fullName: "Нове ім’я",
+                website: "",
+                bio: "",
+                image: null,
+            }),
+        );
     });
 
     it("locks only the full name and permits editing the username and bio", async () => {
         const save = vi.fn().mockResolvedValue({});
-        render(<EditProfileForm profile={{ ...profile, fullNameChangeAvailableAt: new Date(Date.now() + 86400000).toISOString() }} onSave={save} />);
+        render(
+            <EditProfileForm
+                profile={{
+                    ...profile,
+                    fullNameChangeAvailableAt: new Date(Date.now() + 86400000).toISOString(),
+                }}
+                onSave={save}
+            />,
+        );
         expect(screen.getByLabelText("Full name").disabled).toBe(true);
         expect(screen.getByText(/change your full name again on/)).toBeTruthy();
         expect(screen.getByLabelText("Username").disabled).toBe(false);
         fireEvent.change(screen.getByLabelText("About"), { target: { value: "New bio" } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
-        await waitFor(() => expect(save).toHaveBeenCalledWith({
-            username: "owner", website: "", bio: "New bio", image: null,
-        }));
+        await waitFor(() =>
+            expect(save).toHaveBeenCalledWith({
+                username: "owner",
+                website: "",
+                bio: "New bio",
+                image: null,
+            }),
+        );
     });
 
     it("permits an expired cooldown and rejects empty or overly long names", () => {
         const save = vi.fn();
-        render(<EditProfileForm profile={{ ...profile, fullNameChangeAvailableAt: new Date(Date.now() - 1000).toISOString() }} onSave={save} />);
+        render(
+            <EditProfileForm
+                profile={{
+                    ...profile,
+                    fullNameChangeAvailableAt: new Date(Date.now() - 1000).toISOString(),
+                }}
+                onSave={save}
+            />,
+        );
         const input = screen.getByLabelText("Full name");
         expect(input.disabled).toBe(false);
         for (const value of [" ", "x".repeat(81)]) {
@@ -167,12 +196,17 @@ describe("full name cooldown", () => {
         try {
             render(
                 <EditProfileForm
-                    profile={{ ...profile, fullNameChangeAvailableAt: new Date(Date.now() + 1000).toISOString() }}
+                    profile={{
+                        ...profile,
+                        fullNameChangeAvailableAt: new Date(Date.now() + 1000).toISOString(),
+                    }}
                     onSave={vi.fn()}
                 />,
             );
             expect(screen.getByLabelText("Full name").disabled).toBe(true);
-            act(() => { vi.advanceTimersByTime(1000); });
+            act(() => {
+                vi.advanceTimersByTime(1000);
+            });
             expect(screen.getByLabelText("Full name").disabled).toBe(false);
         } finally {
             vi.useRealTimers();
@@ -180,7 +214,11 @@ describe("full name cooldown", () => {
     });
 
     it("shows a server cooldown conflict without discarding other unsaved fields", async () => {
-        const save = vi.fn().mockRejectedValue({ fields: { fullName: "You can change your full name again tomorrow." } });
+        const save = vi
+            .fn()
+            .mockRejectedValue({
+                fields: { fullName: "You can change your full name again tomorrow." },
+            });
         render(<EditProfileForm profile={profile} onSave={save} />);
         fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Another name" } });
         fireEvent.change(screen.getByLabelText("About"), { target: { value: "Unsaved bio" } });
@@ -222,14 +260,24 @@ describe("full name cooldown", () => {
         fireEvent.change(screen.getByLabelText("Full name"), { target: { value: " Owner Name " } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(screen.queryByRole("dialog")).toBeNull();
-        await waitFor(() => expect(save).toHaveBeenCalledWith({
-            username: "owner", website: "", bio: "", image: null,
-        }));
+        await waitFor(() =>
+            expect(save).toHaveBeenCalledWith({
+                username: "owner",
+                website: "",
+                bio: "",
+                image: null,
+            }),
+        );
     });
 
     it("sends only one confirmed request while a save is pending", async () => {
         let resolve;
-        const save = vi.fn(() => new Promise((done) => { resolve = done; }));
+        const save = vi.fn(
+            () =>
+                new Promise((done) => {
+                    resolve = done;
+                }),
+        );
         render(<EditProfileForm profile={profile} onSave={save} />);
         fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "New name" } });
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -240,24 +288,40 @@ describe("full name cooldown", () => {
         });
         expect(save).toHaveBeenCalledTimes(1);
         expect(screen.getByRole("button", { name: "Saving..." }).disabled).toBe(true);
-        await act(async () => { resolve({}); });
+        await act(async () => {
+            resolve({});
+        });
     });
 
     it("updates remaining minutes and unlocks precisely at the deadline", () => {
         vi.useFakeTimers();
         const start = Date.parse("2026-12-09T00:00:00Z");
         vi.setSystemTime(start);
-        render(<EditProfileForm profile={{
-            ...profile, fullNameChangeAvailableAt: new Date(start + 121000).toISOString(),
-        }} onSave={vi.fn()} />);
+        render(
+            <EditProfileForm
+                profile={{
+                    ...profile,
+                    fullNameChangeAvailableAt: new Date(start + 121000).toISOString(),
+                }}
+                onSave={vi.fn()}
+            />,
+        );
         expect(screen.getByText("Available again in 0d 0h 3m")).toBeTruthy();
-        act(() => { vi.advanceTimersByTime(1000); });
+        act(() => {
+            vi.advanceTimersByTime(1000);
+        });
         expect(screen.getByText("Available again in 0d 0h 2m")).toBeTruthy();
-        act(() => { vi.advanceTimersByTime(60000); });
+        act(() => {
+            vi.advanceTimersByTime(60000);
+        });
         expect(screen.getByText("Available again in 0d 0h 1m")).toBeTruthy();
-        act(() => { vi.advanceTimersByTime(59999); });
+        act(() => {
+            vi.advanceTimersByTime(59999);
+        });
         expect(screen.getByLabelText("Full name").disabled).toBe(true);
-        act(() => { vi.advanceTimersByTime(1); });
+        act(() => {
+            vi.advanceTimersByTime(1);
+        });
         expect(screen.getByLabelText("Full name").disabled).toBe(false);
         expect(screen.queryByText(/Available again in/)).toBeNull();
     });
@@ -266,9 +330,15 @@ describe("full name cooldown", () => {
         vi.useFakeTimers();
         const start = Date.parse("2026-12-09T00:00:00Z");
         vi.setSystemTime(start);
-        const { unmount } = render(<EditProfileForm profile={{
-            ...profile, fullNameChangeAvailableAt: new Date(start + 15 * 86400000).toISOString(),
-        }} onSave={vi.fn()} />);
+        const { unmount } = render(
+            <EditProfileForm
+                profile={{
+                    ...profile,
+                    fullNameChangeAvailableAt: new Date(start + 15 * 86400000).toISOString(),
+                }}
+                onSave={vi.fn()}
+            />,
+        );
         expect(screen.getByText("Available again in 15d 0h 0m")).toBeTruthy();
         act(() => {
             vi.setSystemTime(start + 86400000 + 3660000);
@@ -278,5 +348,4 @@ describe("full name cooldown", () => {
         unmount();
         expect(vi.getTimerCount()).toBe(0);
     });
-
 });
