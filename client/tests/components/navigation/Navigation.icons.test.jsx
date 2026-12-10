@@ -58,31 +58,59 @@ describe("Figma icon navigation", () => {
         expect(screen.getByRole("img", { name: "ICHgram" }).getAttribute("src")).toBe(logo);
         expect(container.querySelector('img[data-icon="messages-filled"]')).not.toBeNull();
         expect(screen.getByText("Messages")).toBeTruthy();
-        rerender(<MemoryRouter><Sidebar {...props} activeOverlay="search" /></MemoryRouter>);
+        rerender(
+            <MemoryRouter>
+                <Sidebar {...props} activeOverlay="search" />
+            </MemoryRouter>,
+        );
         expect(container.querySelector('[data-icon="search-filled"]')).not.toBeNull();
-        expect(screen.getByRole("button", { name: "Search" }).getAttribute("aria-expanded")).toBe("true");
-        rerender(<MemoryRouter><Sidebar {...props} activeOverlay="notifications" /></MemoryRouter>);
+        expect(screen.getByRole("button", { name: "Search" }).getAttribute("aria-expanded")).toBe(
+            "true",
+        );
+        rerender(
+            <MemoryRouter>
+                <Sidebar {...props} activeOverlay="notifications" />
+            </MemoryRouter>,
+        );
         expect(container.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
         expect(screen.getByText("Notifications")).toBeTruthy();
     });
     it("preserves active mobile icons and accessible button names", () => {
         const { container, rerender } = render(
-            <MemoryRouter initialEntries={["/messages"]}><MobileNavigation {...actions()} /></MemoryRouter>,
+            <MemoryRouter initialEntries={["/messages"]}>
+                <MobileNavigation {...actions()} />
+            </MemoryRouter>,
         );
         expect(container.querySelector('img[data-icon="messages-filled"]')).not.toBeNull();
-        rerender(<MemoryRouter><MobileNavigation {...actions()} activeOverlay="search" /></MemoryRouter>);
+        rerender(
+            <MemoryRouter>
+                <MobileNavigation {...actions()} activeOverlay="search" />
+            </MemoryRouter>,
+        );
         expect(container.querySelector('[data-icon="search-filled"]')).not.toBeNull();
-        rerender(<MemoryRouter><MobileNavigation {...actions()} activeOverlay="notifications" /></MemoryRouter>);
+        rerender(
+            <MemoryRouter>
+                <MobileNavigation {...actions()} activeOverlay="notifications" />
+            </MemoryRouter>,
+        );
         expect(container.querySelector('[data-icon="heart-filled"]')).not.toBeNull();
         expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
     });
     it("places Log out directly after Profile without adding an eighth mobile item", () => {
-        const { container } = render(<MemoryRouter><Sidebar {...actions()} /><MobileNavigation {...actions()} /></MemoryRouter>);
+        const { container } = render(
+            <MemoryRouter>
+                <Sidebar {...actions()} />
+                <MobileNavigation {...actions()} />
+            </MemoryRouter>,
+        );
         const sidebar = screen.getByLabelText("Primary navigation");
         const profile = sidebar.querySelector('a[aria-label="Profile"]');
         const logout = sidebar.querySelector('button[aria-label="Log out"]');
         expect(profile.nextElementSibling.contains(logout)).toBe(true);
-        expect(container.querySelector('nav[aria-label="Mobile navigation"] button[aria-label="Log out"]')).toBeNull();
+        expect(
+            container.querySelector(
+                'nav[aria-label="Mobile navigation"] button[aria-label="Log out"]',
+            ),
+        ).toBeNull();
     });
-
 });

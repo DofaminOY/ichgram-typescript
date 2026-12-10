@@ -2,7 +2,15 @@ import { useState } from "react";
 import { postsApi } from "../../api/postsApi";
 
 /** Управляет меню, редактором и удалением публикации. */
-export function usePostActions({ post, token, isOwner, onPostUpdate, onPostDelete, view, actions }) {
+export function usePostActions({
+    post,
+    token,
+    isOwner,
+    onPostUpdate,
+    onPostDelete,
+    view,
+    actions,
+}) {
     const { deletingPost, deleteError } = view;
     const { setDeletingPost, setDeleteError } = actions;
     const [postActionsOpen, setPostActionsOpen] = useState(false);

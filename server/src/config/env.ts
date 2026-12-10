@@ -13,7 +13,8 @@ export function loadEnv(): ServerEnv {
     const MAX_UPLOAD_BYTES = Number(process.env.MAX_UPLOAD_BYTES ?? "5242880");
     const proxyHops = process.env.TRUST_PROXY_HOPS ?? "0";
     // Доверие включается явно, только для известной схемы reverse proxy.
-    if (!/^[012]$/.test(proxyHops)) throw new Error("Invalid TRUST_PROXY_HOPS (expected 0, 1 or 2)");
+    if (!/^[012]$/.test(proxyHops))
+        throw new Error("Invalid TRUST_PROXY_HOPS (expected 0, 1 or 2)");
     const TRUST_PROXY_HOPS = Number(proxyHops) as 0 | 1 | 2;
     const MONGO_URL = process.env.MONGO_URL?.trim() ?? "";
     const JWT_SECRET = process.env.JWT_SECRET?.trim() ?? "";

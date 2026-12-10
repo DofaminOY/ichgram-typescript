@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
     deleteComment: vi.fn(),
 }));
 vi.mock("../../../src/api/commentsApi", () => ({ commentsApi: mocks }));
-vi.mock("../../../src/hooks/useAuth", () => ({ useAuth: () => ({ token: "jwt", user: { id: "me" } }) }));
+vi.mock("../../../src/hooks/useAuth", () => ({
+    useAuth: () => ({ token: "jwt", user: { id: "me" } }),
+}));
 import { PostCard } from "../../../src/components/posts/PostCard";
 import { groupCommentThreads } from "../../../src/lib/commentThreads";
 

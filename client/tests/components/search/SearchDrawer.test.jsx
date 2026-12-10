@@ -5,7 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchDrawer } from "../../../src/components/search/SearchDrawer";
 import { searchApi } from "../../../src/api/searchApi";
 import { usersApi } from "../../../src/api/usersApi";
-import { historyKey, rememberUser, readHistory } from "../../../src/components/search/searchHistory";
+import {
+    historyKey,
+    rememberUser,
+    readHistory,
+} from "../../../src/components/search/searchHistory";
 
 vi.mock("../../../src/hooks/useAuth", () => ({
     useAuth: () => ({ user: { id: "viewer" }, token: "jwt" }),

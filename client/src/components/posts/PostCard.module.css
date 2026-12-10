@@ -410,7 +410,7 @@
         height: 44px;
     }
     .actions {
-        gap: 8px;
+        gap: 0;
     }
     .detail {
         display: flex;
@@ -484,15 +484,48 @@
 }
 
 /* Компактная лента: один комментарий, без изменения размеров изображения. */
-.previewText { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.clampedText { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.expandedText { white-space: pre-wrap; }
-.previewLink { border: 0; background: transparent; padding: 3px 0; color: var(--color-muted); font: inherit; cursor: pointer; text-align: left; }
-.previewLink:hover { text-decoration: underline; }
-.commentPreview { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
-.commentPreview .previewText { flex: 1; }
+.previewText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.clampedText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.expandedText {
+    white-space: pre-wrap;
+}
+.previewLink {
+    border: 0;
+    background: transparent;
+    padding: 3px 0;
+    color: var(--color-muted);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+.previewLink:hover {
+    text-decoration: underline;
+}
+.commentPreview {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+}
+.commentPreview .previewText {
+    flex: 1;
+}
 
-.previewNotice { color: var(--color-muted); margin: 0; font-size: 12px; flex-shrink: 0; }
+.previewNotice {
+    color: var(--color-muted);
+    margin: 0;
+    font-size: 12px;
+    flex-shrink: 0;
+}
 
 /* Жесты только на открытом фото; размер блока и исходный object-fit не меняются. */
 .detail .gestureMedia {

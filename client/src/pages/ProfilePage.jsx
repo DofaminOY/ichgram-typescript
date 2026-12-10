@@ -69,10 +69,7 @@ export function ProfilePage() {
                         )}
                         <section className={styles.gallery} aria-label="Profile posts">
                             {posts.length > 0 ? (
-                                <PostGrid
-                                    posts={posts}
-                                    onPostSelect={selectPost}
-                                />
+                                <PostGrid posts={posts} onPostSelect={selectPost} />
                             ) : (
                                 <div className={styles.empty}>
                                     <h2>No posts yet</h2>

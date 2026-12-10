@@ -3,7 +3,16 @@ import { PostCard } from "./PostCard";
 import styles from "./PostDetailsDialog.module.css";
 
 /** Открывает публикацию через существующую карточку с лайками и комментариями. */
-export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDelete, focusCommentId, focusComposer, historyModal = false }) {
+export function PostDetailsDialog({
+    post,
+    open,
+    onClose,
+    onPostUpdate,
+    onPostDelete,
+    focusCommentId,
+    focusComposer,
+    historyModal = false,
+}) {
     const dialogRef = useRef(null);
     const backdropPointer = useRef(null);
     const postId = post?.id;
@@ -13,7 +22,8 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
         const previousFocus = document.activeElement;
         dialogRef.current?.focus({ preventScroll: true });
         return () => {
-            if (!historyModal && previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+            if (!historyModal && previousFocus?.isConnected)
+                previousFocus.focus({ preventScroll: true });
         };
     }, [open, postId, historyModal]);
 
@@ -28,16 +38,23 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
             if (event.key !== "Tab") return;
             const dialog = dialogRef.current;
             if (!dialog) return;
-            const items = [...dialog.querySelectorAll(
-                'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex="0"]',
-            )].filter((item) => item.getClientRects().length > 0);
+            const items = [
+                ...dialog.querySelectorAll(
+                    'button:not([disabled]), a[href], textarea:not([disabled]), input:not([disabled]), [tabindex="0"]',
+                ),
+            ].filter((item) => item.getClientRects().length > 0);
             const first = items[0];
             const last = items.at(-1);
             if (!first) {
                 event.preventDefault();
                 return;
             }
-            if (!dialog.contains(document.activeElement) || document.activeElement === dialog || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+            if (
+                !dialog.contains(document.activeElement) ||
+                document.activeElement === dialog ||
+                (event.shiftKey && document.activeElement === first) ||
+                (!event.shiftKey && document.activeElement === last)
+            ) {
                 event.preventDefault();
                 (event.shiftKey ? last : first).focus();
             }
@@ -59,18 +76,25 @@ export function PostDetailsDialog({ post, open, onClose, onPostUpdate, onPostDel
             className={styles.backdrop}
             role="presentation"
             onPointerDown={(event) => {
-                backdropPointer.current = event.target === event.currentTarget && event.button === 0 && event.isPrimary
-                    ? { id: event.pointerId, x: event.clientX, y: event.clientY }
-                    : null;
+                backdropPointer.current =
+                    event.target === event.currentTarget && event.button === 0 && event.isPrimary
+                        ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+                        : null;
             }}
             onPointerUp={(event) => {
                 const start = backdropPointer.current;
                 backdropPointer.current = null;
-                if (start?.id === event.pointerId && event.target === event.currentTarget &&
+                if (
+                    start?.id === event.pointerId &&
+                    event.target === event.currentTarget &&
                     Math.hypot(event.clientX - start.x, event.clientY - start.y) < 12 &&
-                    !document.querySelector("[data-post-child]")) onClose();
+                    !document.querySelector("[data-post-child]")
+                )
+                    onClose();
             }}
-            onPointerCancel={() => { backdropPointer.current = null; }}
+            onPointerCancel={() => {
+                backdropPointer.current = null;
+            }}
         >
             <section
                 ref={dialogRef}

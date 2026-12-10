@@ -24,7 +24,9 @@ export function ExplorePage() {
     const loadingMore = isCurrent && explore.loadingMore;
     const error = isCurrent ? explore.error : "";
     const { selectedPost, openPost, closePost } = usePostDialogHistory({
-        posts, userId: user?.id, stateKey: "explorePost",
+        posts,
+        userId: user?.id,
+        stateKey: "explorePost",
     });
 
     useEffect(() => {
@@ -147,7 +149,11 @@ export function ExplorePage() {
 
     return (
         <div className={styles.page}>
-            <section className={styles.content} aria-label="Explore posts" inert={Boolean(selectedPost)}>
+            <section
+                className={styles.content}
+                aria-label="Explore posts"
+                inert={Boolean(selectedPost)}
+            >
                 <h1 className={styles.heading}>Explore</h1>
 
                 {loading && (
@@ -163,12 +169,7 @@ export function ExplorePage() {
                     </div>
                 )}
 
-                {!loading && posts.length > 0 && (
-                    <PostGrid
-                        posts={posts}
-                        onPostSelect={openPost}
-                    />
-                )}
+                {!loading && posts.length > 0 && <PostGrid posts={posts} onPostSelect={openPost} />}
 
                 {error && (
                     <p role="alert" className={styles.error}>

@@ -145,10 +145,13 @@
         --wide-explore-width: clamp(var(--explore-grid-width), calc(416px + 37.708333vw), 1140px);
         width: min(100%, var(--wide-explore-width));
         /* Плавно убираем смещение Figma на 5.5 px; учитываем реальную ширину контейнера. */
-        margin-inline-start: max(100px, calc(
-            (100% - var(--wide-explore-width)) / 2
-            + calc(var(--wide-desktop-remaining) * 0.0114583333)
-        ));
+        margin-inline-start: max(
+            100px,
+            calc(
+                (100% - var(--wide-explore-width)) / 2 +
+                    calc(var(--wide-desktop-remaining) * 0.0114583333)
+            )
+        );
         margin-inline-end: auto;
     }
 }

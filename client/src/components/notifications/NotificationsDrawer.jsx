@@ -60,7 +60,10 @@ export function NotificationsDrawer({ onClose }) {
                 for (const item of data.notifications) {
                     if (item.isRead) confirmedReads.current.add(item.id);
                     // При Load more сохраняем New и для событий, прочитанных общим PATCH.
-                    if (!item.isRead || (batchReadAt.current && item.readAt === batchReadAt.current)) {
+                    if (
+                        !item.isRead ||
+                        (batchReadAt.current && item.readAt === batchReadAt.current)
+                    ) {
                         displayedNew.current.add(item.id);
                     }
                 }
@@ -92,7 +95,10 @@ export function NotificationsDrawer({ onClose }) {
                             }
                         })
                         .catch((error) => {
-                            if (active) setActionError(error?.message || "Could not mark notifications as read.");
+                            if (active)
+                                setActionError(
+                                    error?.message || "Could not mark notifications as read.",
+                                );
                         });
                 }
                 // Новые события после границы читаем только если они действительно загружены.

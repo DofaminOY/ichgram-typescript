@@ -8,7 +8,17 @@ import styles from "./CommentList.module.css";
 const MAX_COMMENT_LENGTH = 1000;
 
 /** Показывает комментарий и разрешённые его автору действия. */
-export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onReply, replyDisabled, onToggleLike, focused }) {
+export function CommentItem({
+    comment,
+    currentUserId,
+    now,
+    onEdit,
+    onDelete,
+    onReply,
+    replyDisabled,
+    onToggleLike,
+    focused,
+}) {
     const itemRef = useRef(null);
     useEffect(() => {
         if (!focused) return;
@@ -135,7 +145,13 @@ export function CommentItem({ comment, currentUserId, now, onEdit, onDelete, onR
                 </form>
             )}
             <div className={styles.meta}>
-                {onToggleLike && <CommentLikeButton comment={comment} onToggle={onToggleLike} disabled={!currentUserId || busy} />}
+                {onToggleLike && (
+                    <CommentLikeButton
+                        comment={comment}
+                        onToggle={onToggleLike}
+                        disabled={!currentUserId || busy}
+                    />
+                )}
                 {createdTime && (
                     <time
                         dateTime={comment.createdAt}

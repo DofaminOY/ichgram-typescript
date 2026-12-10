@@ -101,7 +101,9 @@ export const followUser: RequestHandler = async (req, res) => {
         }
     }
 
-    const follow = await followModel.findOne({ follower: actorId, following: targetId }).select("_id createdAt");
+    const follow = await followModel
+        .findOne({ follower: actorId, following: targetId })
+        .select("_id createdAt");
     if (follow) {
         await ensureReactionNotification(
             { type: "follow", actor: actorId, recipient: targetId, post: null },
@@ -130,7 +132,11 @@ export const unfollowUser: RequestHandler = async (req, res) => {
     }
 
     await followModel.deleteOne({ follower: actorId, following: targetId });
-    await removeInactiveReactionNotifications({ type: "follow", actor: actorId, recipient: targetId });
+    await removeInactiveReactionNotifications({
+        type: "follow",
+        actor: actorId,
+        recipient: targetId,
+    });
     notifyNotificationsChanged(req, targetId);
     const followersCount = await followModel.countDocuments({ following: targetId });
     res.status(200).json({ data: { userId: targetId, isFollowing: false, followersCount } });

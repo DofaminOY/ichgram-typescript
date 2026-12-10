@@ -214,11 +214,9 @@ describe("full name cooldown", () => {
     });
 
     it("shows a server cooldown conflict without discarding other unsaved fields", async () => {
-        const save = vi
-            .fn()
-            .mockRejectedValue({
-                fields: { fullName: "You can change your full name again tomorrow." },
-            });
+        const save = vi.fn().mockRejectedValue({
+            fields: { fullName: "You can change your full name again tomorrow." },
+        });
         render(<EditProfileForm profile={profile} onSave={save} />);
         fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Another name" } });
         fireEvent.change(screen.getByLabelText("About"), { target: { value: "Unsaved bio" } });

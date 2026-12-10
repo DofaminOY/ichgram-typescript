@@ -117,11 +117,15 @@ describe("NotificationsDrawer", () => {
         let before = new Date(Date.now() - 1000).toISOString();
         let readAt = new Date().toISOString();
         const records = Array.from({ length: 10 }, (_, i) => ({
-            ...notice, id: `batch-${i}`, actor: { id: `u${i}`, username: `actor${i}` },
+            ...notice,
+            id: `batch-${i}`,
+            actor: { id: `u${i}`, username: `actor${i}` },
         }));
         notificationsApi.getList.mockImplementation(async (page) => ({
-            data: { notifications: records.slice((page - 1) * 8, page * 8).map((item) => ({ ...item })),
-                readThrough: before },
+            data: {
+                notifications: records.slice((page - 1) * 8, page * 8).map((item) => ({ ...item })),
+                readThrough: before,
+            },
             meta: { hasMore: page * 8 < records.length },
         }));
         notificationsApi.markAllRead.mockImplementation(async (cutoff) => {
@@ -141,21 +145,34 @@ describe("NotificationsDrawer", () => {
         expect(notificationsApi.markRead).not.toHaveBeenCalled();
         expect(screen.getByText("New")).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Load more" }));
-        expect(await within(await screen.findByRole("region", { name: "New" })).findByText("actor9")).toBeTruthy();
+        expect(
+            await within(await screen.findByRole("region", { name: "New" })).findByText("actor9"),
+        ).toBeTruthy();
         first.unmount();
-        records.unshift({ ...notice, id: "later", createdAt: new Date().toISOString(), actor: { id: "later", username: "newcomer" } });
+        records.unshift({
+            ...notice,
+            id: "later",
+            createdAt: new Date().toISOString(),
+            actor: { id: "later", username: "newcomer" },
+        });
         before = new Date(Date.now() + 1).toISOString();
         readAt = new Date(Date.now() + 2).toISOString();
         renderDrawer();
-        expect(within(await screen.findByRole("region", { name: "New" })).getByText("newcomer")).toBeTruthy();
-        expect(within(screen.getByRole("region", { name: "Earlier" })).getByText("actor0")).toBeTruthy();
+        expect(
+            within(await screen.findByRole("region", { name: "New" })).getByText("newcomer"),
+        ).toBeTruthy();
+        expect(
+            within(screen.getByRole("region", { name: "Earlier" })).getByText("actor0"),
+        ).toBeTruthy();
         await waitFor(() => expect(notificationsApi.markAllRead).toHaveBeenCalledTimes(2));
         await waitFor(() => expect(records[0].isRead).toBe(true));
         expect(notificationsApi.markRead).not.toHaveBeenCalled();
     });
     it("marks every loaded page without moving events until reopening", async () => {
-        const records = [notice, { ...notice, id: "n2", actor: { id: "u2", username: "alex" } }]
-            .map((item) => ({ ...item }));
+        const records = [
+            notice,
+            { ...notice, id: "n2", actor: { id: "u2", username: "alex" } },
+        ].map((item) => ({ ...item }));
         notificationsApi.getList.mockImplementation(async (page) =>
             response([{ ...records[page - 1] }], page === 1),
         );
@@ -165,9 +182,7 @@ describe("NotificationsDrawer", () => {
         const first = renderDrawer();
         fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
         await waitFor(() => expect(records.every((item) => item.isRead)).toBe(true));
-        expect(
-            within(screen.getByRole("region", { name: "New" })).getByText("alex"),
-        ).toBeTruthy();
+        expect(within(screen.getByRole("region", { name: "New" })).getByText("alex")).toBeTruthy();
         expect(screen.queryByRole("region", { name: "Earlier" })).toBeNull();
         first.unmount();
         renderDrawer();
@@ -186,12 +201,13 @@ describe("NotificationsDrawer", () => {
             response([{ ...notice, isRead: saved }]),
         );
         notificationsApi.markRead.mockImplementation(
-            () => new Promise((resolve) => {
-                finishRead = () => {
-                    saved = true;
-                    resolve({});
-                };
-            }),
+            () =>
+                new Promise((resolve) => {
+                    finishRead = () => {
+                        saved = true;
+                        resolve({});
+                    };
+                }),
         );
         const first = renderDrawer();
         expect(await screen.findByText("New")).toBeTruthy();

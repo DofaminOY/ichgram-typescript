@@ -30,8 +30,15 @@ export function useProfilePage({ profileId, viewerId, token }) {
     const isSelf = Boolean(
         profile?.id && viewerId && profile.id.toLowerCase() === viewerId.toLowerCase(),
     );
-    const { selectedPost, openPost: selectPost, closePost } = usePostDialogHistory({
-        posts, userId: viewerId, stateKey: "profilePost", scope: profileId,
+    const {
+        selectedPost,
+        openPost: selectPost,
+        closePost,
+    } = usePostDialogHistory({
+        posts,
+        userId: viewerId,
+        stateKey: "profilePost",
+        scope: profileId,
     });
 
     useEffect(() => {

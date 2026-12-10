@@ -30,12 +30,22 @@ test("direct development does not trust a client-supplied forwarding header", as
     assert.equal(app.get("trust proxy"), false);
     for (let i = 0; i < 8; i++) {
         assert.equal(
-            (await request(app).post("/api/auth/forgot-password").set("X-Forwarded-For", `192.0.2.${i + 1}`).send({})).status,
+            (
+                await request(app)
+                    .post("/api/auth/forgot-password")
+                    .set("X-Forwarded-For", `192.0.2.${i + 1}`)
+                    .send({})
+            ).status,
             400,
         );
     }
     assert.equal(
-        (await request(app).post("/api/auth/forgot-password").set("X-Forwarded-For", "192.0.2.99").send({})).status,
+        (
+            await request(app)
+                .post("/api/auth/forgot-password")
+                .set("X-Forwarded-For", "192.0.2.99")
+                .send({})
+        ).status,
         429,
     );
 });

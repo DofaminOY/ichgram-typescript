@@ -6,9 +6,10 @@ export function usePostDialogHistory({ posts, userId, stateKey, scope }) {
     const location = useLocation();
     const navigate = useNavigate();
     const selection = location.state?.[stateKey];
-    const selectedPost = selection && selection.userId === userId && selection.scope === scope
-        ? posts.find((post) => post.id === selection.postId) ?? null
-        : null;
+    const selectedPost =
+        selection && selection.userId === userId && selection.scope === scope
+            ? (posts.find((post) => post.id === selection.postId) ?? null)
+            : null;
     const open = Boolean(selectedPost);
     const activeEntry = useRef(null);
     const trigger = useRef(null);
@@ -16,7 +17,9 @@ export function usePostDialogHistory({ posts, userId, stateKey, scope }) {
     // Не закрываем следующую страницу запоздалым или повторным вызовом.
     useLayoutEffect(() => {
         activeEntry.current = open ? location.key : null;
-        return () => { activeEntry.current = null; };
+        return () => {
+            activeEntry.current = null;
+        };
     }, [open, location.key]);
 
     useEffect(() => {
@@ -46,19 +49,22 @@ export function usePostDialogHistory({ posts, userId, stateKey, scope }) {
         trigger.current = document.activeElement;
         // Блокируем повторное открытие до фиксации новой записи истории.
         activeEntry.current = "opening";
-        navigate({ pathname: location.pathname, search: location.search, hash: location.hash }, {
-            state: {
-                ...location.state,
-                [stateKey]: {
-                    postId: post.id,
-                    userId,
-                    scope,
-                    focusCommentId: options.focusCommentId,
-                    focusComposer: options.focusComposer,
+        navigate(
+            { pathname: location.pathname, search: location.search, hash: location.hash },
+            {
+                state: {
+                    ...location.state,
+                    [stateKey]: {
+                        postId: post.id,
+                        userId,
+                        scope,
+                        focusCommentId: options.focusCommentId,
+                        focusComposer: options.focusComposer,
+                    },
                 },
+                preventScrollReset: true,
             },
-            preventScrollReset: true,
-        });
+        );
     }
 
     return { selectedPost, selection, openPost, closePost };

@@ -26,14 +26,24 @@ function CurrentPage() {
     const location = useLocation();
     return (
         <>
-            <p data-testid="current-path">{location.pathname}{location.search}{location.hash}</p>
-            {location.pathname === "/messages" && <Link to="/messages/123">Open test conversation</Link>}
+            <p data-testid="current-path">
+                {location.pathname}
+                {location.search}
+                {location.hash}
+            </p>
+            {location.pathname === "/messages" && (
+                <Link to="/messages/123">Open test conversation</Link>
+            )}
         </>
     );
 }
 function HistoryBack() {
     const navigate = useNavigate();
-    return <button type="button" onClick={() => navigate(-1)}>History back</button>;
+    return (
+        <button type="button" onClick={() => navigate(-1)}>
+            History back
+        </button>
+    );
 }
 function show(path) {
     return renderWithStore(
@@ -53,7 +63,14 @@ const path = () => screen.getByTestId("current-path").textContent;
 const notifications = () => screen.queryByRole("dialog", { name: "Notifications" });
 
 describe("overlay navigation", () => {
-    it.each(["/", "/explore", "/profile/me", "/posts/123", "/messages", "/messages/123?tab=chat#latest"])(
+    it.each([
+        "/",
+        "/explore",
+        "/profile/me",
+        "/posts/123",
+        "/messages",
+        "/messages/123?tab=chat#latest",
+    ])(
         "opens and closes notifications without changing %s or adding a history entry",
         (initial) => {
             show(initial);
@@ -101,13 +118,19 @@ describe("overlay navigation", () => {
         fireEvent.click(heart);
         expect(notifications()).toBeNull();
         expect(path()).toBe("/messages/123");
-        expect(sidebar().getByRole("link", { name: "Messages" }).querySelector('[data-icon="messages-filled"]')).not.toBeNull();
+        expect(
+            sidebar()
+                .getByRole("link", { name: "Messages" })
+                .querySelector('[data-icon="messages-filled"]'),
+        ).not.toBeNull();
     });
     it("supports mobile actions, close button, backdrop and Escape without navigation", () => {
         show("/profile/me");
         fireEvent.click(mobile().getByRole("button", { name: "Notifications" }));
         expect(notifications()).not.toBeNull();
-        fireEvent.click(within(notifications()).getByRole("button", { name: "Close notifications" }));
+        fireEvent.click(
+            within(notifications()).getByRole("button", { name: "Close notifications" }),
+        );
         expect(notifications()).toBeNull();
         fireEvent.click(sidebar().getByRole("button", { name: "Notifications" }));
         fireEvent.click(screen.getByRole("button", { name: "Close panel" }));

@@ -15,14 +15,14 @@
 
 ## Технологии
 
-| Слой | Стек |
-| --- | --- |
-| Клиент | React 19, JavaScript/JSX, Vite 8, React Router 7, Redux Toolkit 2, React Hook Form, Axios, CSS Modules |
-| Сервер | Node.js, Express 5, TypeScript 5.9 (ESM), Mongoose, JWT, bcrypt, multer |
-| Данные и медиа | MongoDB 8 в локальном Compose; Base64 или Amazon S3 в зависимости от конфигурации |
-| События и почта | Socket.IO 4, Nodemailer, SMTP; Mailpit для локальной проверки |
-| Инструменты | ESLint, Prettier, Vitest, Testing Library, jsdom, node:test, Supertest, Docker Compose, Nginx |
-| Поставка | GitHub Actions, GitHub Container Registry (GHCR), AWS EC2 |
+| Слой            | Стек                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| Клиент          | React 19, JavaScript/JSX, Vite 8, React Router 7, Redux Toolkit 2, React Hook Form, Axios, CSS Modules |
+| Сервер          | Node.js, Express 5, TypeScript 5.9 (ESM), Mongoose, JWT, bcrypt, multer                                |
+| Данные и медиа  | MongoDB 8 в локальном Compose; Base64 или Amazon S3 в зависимости от конфигурации                      |
+| События и почта | Socket.IO 4, Nodemailer, SMTP; Mailpit для локальной проверки                                          |
+| Инструменты     | ESLint, Prettier, Vitest, Testing Library, jsdom, node:test, Supertest, Docker Compose, Nginx          |
+| Поставка        | GitHub Actions, GitHub Container Registry (GHCR), AWS EC2                                              |
 
 ## Структура репозитория
 
@@ -80,12 +80,12 @@ npm --prefix server run dev
 npm --prefix client run dev
 ```
 
-| Сервис | Адрес |
-| --- | --- |
-| Клиент Vite | http://localhost:5173 |
-| Проверка HTTP API | http://localhost:5000/api/health |
-| Клиент через Docker / Nginx | http://localhost:8080 |
-| Mailpit (при включении дополнения) | http://localhost:8025 |
+| Сервис                             | Адрес                            |
+| ---------------------------------- | -------------------------------- |
+| Клиент Vite                        | http://localhost:5173            |
+| Проверка HTTP API                  | http://localhost:5000/api/health |
+| Клиент через Docker / Nginx        | http://localhost:8080            |
+| Mailpit (при включении дополнения) | http://localhost:8025            |
 
 ### Запуск через Docker
 
@@ -114,15 +114,15 @@ npm --prefix server run build
 
 ## Документация
 
-| Раздел | Содержание |
-| --- | --- |
-| [Архитектура](docs/architecture.md) | Слои, структура исходников, сессии, модели и хранение медиа |
-| [REST API и Socket.IO](docs/api-contract.md) | Действующие маршруты и основные правила обмена данными |
-| [Запуск и развёртывание](docs/deployment.md) | Окружение, локальные режимы, Docker, Mailpit, AWS |
-| [Тестирование](docs/testing.md) | Структура тестов, команды и критерии проверки |
-| [Дизайн и ресурсы](docs/design-system.md) | CSS Modules, токены, шрифты, изображения и оптимизация |
-| [Требования и состояние](docs/requirements.md) | Учебное ТЗ, расширения и границы подтверждённой готовности |
-| [Архитектурные решения](docs/decisions.md) | Принятые решения и их причины |
+| Раздел                                         | Содержание                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| [Архитектура](docs/architecture.md)            | Слои, структура исходников, сессии, модели и хранение медиа |
+| [REST API и Socket.IO](docs/api-contract.md)   | Действующие маршруты и основные правила обмена данными      |
+| [Запуск и развёртывание](docs/deployment.md)   | Окружение, локальные режимы, Docker, Mailpit, AWS           |
+| [Тестирование](docs/testing.md)                | Структура тестов, команды и критерии проверки               |
+| [Дизайн и ресурсы](docs/design-system.md)      | CSS Modules, токены, шрифты, изображения и оптимизация      |
+| [Требования и состояние](docs/requirements.md) | Учебное ТЗ, расширения и границы подтверждённой готовности  |
+| [Архитектурные решения](docs/decisions.md)     | Принятые решения и их причины                               |
 
 ## Правила разработки
 

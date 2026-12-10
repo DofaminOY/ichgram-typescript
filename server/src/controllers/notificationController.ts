@@ -89,8 +89,12 @@ export const markAllNotificationsRead: RequestHandler = async (req, res) => {
     const before: unknown = req.body?.before;
     const readAt = new Date();
     const cutoff = typeof before === "string" ? new Date(before) : null;
-    if (!cutoff || !Number.isFinite(cutoff.getTime()) ||
-        cutoff.toISOString() !== before || cutoff.getTime() > readAt.getTime()) {
+    if (
+        !cutoff ||
+        !Number.isFinite(cutoff.getTime()) ||
+        cutoff.toISOString() !== before ||
+        cutoff.getTime() > readAt.getTime()
+    ) {
         res.status(400).json({
             error: { code: "INVALID_READ_BOUNDARY", message: "Invalid notification read boundary" },
         });

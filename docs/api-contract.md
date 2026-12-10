@@ -6,43 +6,43 @@
 
 Успех обычно возвращается как `{ "data": ... }`, для списков может присутствовать `meta`. Ошибка обычно имеет формат `{ "error": { "code": "...", "message": "...", "fields": ... } }`. Маршрут выдачи S3-медиа возвращает перенаправление или 404 без обычной JSON-оболочки. Для защищённых запросов используется `Authorization: Bearer <access-token>`.
 
-| Метод | Путь (после `/api`) | Назначение |
-| --- | --- | --- |
-| GET | `/health` | Проверка HTTP-сервера, без запроса к БД |
-| POST | `/auth/register` | Регистрация |
-| POST | `/auth/login` | Вход |
-| GET | `/auth/me` | Текущий пользователь |
-| POST | `/auth/refresh` | Восстановление сессии |
-| POST | `/auth/logout` | Выход и отзыв сессии |
-| POST | `/auth/forgot-password` | Запрос письма восстановления |
-| POST | `/auth/reset-password` | Новый пароль по токену |
-| GET | `/users/:userId` | Профиль |
-| PATCH | `/users/me` | Редактирование своего профиля/аватара |
-| GET | `/users/:userId/posts` | Публикации автора |
-| PUT / DELETE | `/users/:userId/follow` | Подписка / отписка |
-| GET | `/users/:userId/followers` | Подписчики |
-| GET | `/users/:userId/following` | Подписки |
-| GET | `/search/users` | Поиск пользователей (`q`, `page`, `limit`) |
-| GET / POST | `/posts` | Лента / создание публикации |
-| GET | `/posts/explore` | Случайная выборка публикаций |
-| GET / PATCH / DELETE | `/posts/:postId` | Просмотр / изменение / удаление |
-| PUT / DELETE | `/posts/:postId/like` | Добавление / снятие лайка |
-| GET | `/posts/:postId/likes` | Список поставивших лайк |
-| GET / POST | `/posts/:postId/comments` | Список / создание комментария |
-| GET / PATCH / DELETE | `/posts/:postId/comments/:commentId` | Чтение / изменение / удаление комментария |
-| PUT / DELETE | `/posts/:postId/comments/:commentId/like` | Установка / снятие лайка комментария |
-| GET / POST | `/stories` | Доступные истории / создание |
-| GET / DELETE | `/stories/:storyId` | Просмотр / удаление истории |
-| PUT | `/stories/:storyId/view` | Отметка просмотра |
-| GET | `/notifications` | Уведомления |
-| GET | `/notifications/unread-count` | Число непрочитанных |
-| PATCH | `/notifications/read-all` | Прочитать все |
-| PATCH | `/notifications/:id/read` | Прочитать одно |
-| GET | `/messages/conversations` | Список диалогов |
-| GET | `/messages/unread-count` | Число непрочитанных сообщений |
-| PUT | `/messages/:userId/read` | Отметить сообщения прочитанными |
-| GET / POST / DELETE | `/messages/:userId` | История / отправка / удаление диалога |
-| GET | `/media/:kind/:ownerId/:file` | Выдача актуальной ссылки на пост или аватар в S3 |
+| Метод                | Путь (после `/api`)                       | Назначение                                       |
+| -------------------- | ----------------------------------------- | ------------------------------------------------ |
+| GET                  | `/health`                                 | Проверка HTTP-сервера, без запроса к БД          |
+| POST                 | `/auth/register`                          | Регистрация                                      |
+| POST                 | `/auth/login`                             | Вход                                             |
+| GET                  | `/auth/me`                                | Текущий пользователь                             |
+| POST                 | `/auth/refresh`                           | Восстановление сессии                            |
+| POST                 | `/auth/logout`                            | Выход и отзыв сессии                             |
+| POST                 | `/auth/forgot-password`                   | Запрос письма восстановления                     |
+| POST                 | `/auth/reset-password`                    | Новый пароль по токену                           |
+| GET                  | `/users/:userId`                          | Профиль                                          |
+| PATCH                | `/users/me`                               | Редактирование своего профиля/аватара            |
+| GET                  | `/users/:userId/posts`                    | Публикации автора                                |
+| PUT / DELETE         | `/users/:userId/follow`                   | Подписка / отписка                               |
+| GET                  | `/users/:userId/followers`                | Подписчики                                       |
+| GET                  | `/users/:userId/following`                | Подписки                                         |
+| GET                  | `/search/users`                           | Поиск пользователей (`q`, `page`, `limit`)       |
+| GET / POST           | `/posts`                                  | Лента / создание публикации                      |
+| GET                  | `/posts/explore`                          | Случайная выборка публикаций                     |
+| GET / PATCH / DELETE | `/posts/:postId`                          | Просмотр / изменение / удаление                  |
+| PUT / DELETE         | `/posts/:postId/like`                     | Добавление / снятие лайка                        |
+| GET                  | `/posts/:postId/likes`                    | Список поставивших лайк                          |
+| GET / POST           | `/posts/:postId/comments`                 | Список / создание комментария                    |
+| GET / PATCH / DELETE | `/posts/:postId/comments/:commentId`      | Чтение / изменение / удаление комментария        |
+| PUT / DELETE         | `/posts/:postId/comments/:commentId/like` | Установка / снятие лайка комментария             |
+| GET / POST           | `/stories`                                | Доступные истории / создание                     |
+| GET / DELETE         | `/stories/:storyId`                       | Просмотр / удаление истории                      |
+| PUT                  | `/stories/:storyId/view`                  | Отметка просмотра                                |
+| GET                  | `/notifications`                          | Уведомления                                      |
+| GET                  | `/notifications/unread-count`             | Число непрочитанных                              |
+| PATCH                | `/notifications/read-all`                 | Прочитать все                                    |
+| PATCH                | `/notifications/:id/read`                 | Прочитать одно                                   |
+| GET                  | `/messages/conversations`                 | Список диалогов                                  |
+| GET                  | `/messages/unread-count`                  | Число непрочитанных сообщений                    |
+| PUT                  | `/messages/:userId/read`                  | Отметить сообщения прочитанными                  |
+| GET / POST / DELETE  | `/messages/:userId`                       | История / отправка / удаление диалога            |
+| GET                  | `/media/:kind/:ownerId/:file`             | Выдача актуальной ссылки на пост или аватар в S3 |
 
 Профили, публикации автора и списки подписчиков доступны публично (профили и публикации автора поддерживают необязательную авторизацию). Операции с лентой, постами, реакциями, историями, поиском, уведомлениями и перепиской требуют JWT. Изменение данных ограничивается правами пользователя. Публичный маршрут медиа не выдаёт Stories.
 
@@ -67,10 +67,10 @@
 
 Клиент подключается с `auth: { token }`. Сервер проверяет JWT и сессию, идентификатор отправителя получает из сессии, а не из доверенного поля клиента.
 
-| Событие | Направление | Назначение |
-| --- | --- | --- |
-| `sendMessage` | Клиент → сервер | Отправка сообщения с подтверждением (ack) |
-| `receiveMessage` | Сервер → участники | Получение нового сообщения |
-| `notificationsChanged` | Сервер → получатель | Сигнал обновить данные уведомлений |
+| Событие                | Направление         | Назначение                                |
+| ---------------------- | ------------------- | ----------------------------------------- |
+| `sendMessage`          | Клиент → сервер     | Отправка сообщения с подтверждением (ack) |
+| `receiveMessage`       | Сервер → участники  | Получение нового сообщения                |
+| `notificationsChanged` | Сервер → получатель | Сигнал обновить данные уведомлений        |
 
 История и счётчики доступны также через REST; события не заменяют постоянное хранение. При отзыве/истечении сессии соединение закрывается. Для точных форм payload см. `server/src/services/messageService.ts`, `server/src/sockets/registerSocketHandlers.ts` и `client/src/api/`.

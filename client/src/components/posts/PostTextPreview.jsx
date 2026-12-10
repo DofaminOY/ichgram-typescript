@@ -35,13 +35,25 @@ export function PostTextPreview({ author, text, onMore }) {
                     <Link to={`/profile/${author.id}`} className={styles.captionAuthor}>
                         {author.username}
                     </Link>
-                ) : <strong>Deleted user</strong>}{" "}{text}
+                ) : (
+                    <strong>Deleted user</strong>
+                )}{" "}
+                {text}
             </div>
             {(overflow || expanded) && (
-                <button type="button" className={styles.previewLink}
-                    aria-label={onMore ? "Read full comment" : expanded ? "Show less caption" : "Read full caption"}
+                <button
+                    type="button"
+                    className={styles.previewLink}
+                    aria-label={
+                        onMore
+                            ? "Read full comment"
+                            : expanded
+                              ? "Show less caption"
+                              : "Read full caption"
+                    }
                     aria-expanded={onMore ? undefined : expanded}
-                    onClick={onMore ?? (() => setExpanded((value) => !value))}>
+                    onClick={onMore ?? (() => setExpanded((value) => !value))}
+                >
                     {expanded ? "less" : "more"}
                 </button>
             )}

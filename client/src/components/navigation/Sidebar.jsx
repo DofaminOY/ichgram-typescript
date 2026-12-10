@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
@@ -32,11 +32,15 @@ function SidebarLink({
         >
             {({ isActive }) => (
                 <>
-                    {children || (icon === "messages" ? (
-                        <MessageNavIcon name={isActive && !activeOverlay ? selectedIcon : icon} count={unreadCount} />
-                    ) : (
-                        <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
-                    ))}
+                    {children ||
+                        (icon === "messages" ? (
+                            <MessageNavIcon
+                                name={isActive && !activeOverlay ? selectedIcon : icon}
+                                count={unreadCount}
+                            />
+                        ) : (
+                            <Icon name={isActive && !activeOverlay ? selectedIcon : icon} />
+                        ))}
                     <span className={styles.label}>{label}</span>
                 </>
             )}
@@ -59,7 +63,9 @@ export function Sidebar({
 
     return (
         <aside className={styles.sidebar} aria-label="Primary navigation">
-            <img className={styles.logo} src={logo} alt="ICHgram" />
+            <Link to="/" onClick={onNavigate} className={styles.logo} aria-label="ICHgram home">
+                <img className={styles.logoImage} src={logo} alt="ICHgram" />
+            </Link>
             <nav className={styles.nav}>
                 <SidebarLink
                     activeOverlay={activeOverlay}
@@ -133,10 +139,7 @@ export function Sidebar({
                             decorative
                         />
                     </SidebarLink>
-                    <LogoutButton
-                        className={styles.item}
-                        labelClassName={styles.label}
-                    />
+                    <LogoutButton className={styles.item} labelClassName={styles.label} />
                 </div>
             </nav>
         </aside>

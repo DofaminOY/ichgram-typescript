@@ -65,7 +65,11 @@ export const getUser: RequestHandler = async (req, res) => {
             user: {
                 ...serializeUser(user),
                 ...(isSelf
-                    ? { fullNameChangeAvailableAt: fullNameChangeAvailableAt(user.fullNameChangedAt) }
+                    ? {
+                          fullNameChangeAvailableAt: fullNameChangeAvailableAt(
+                              user.fullNameChangedAt,
+                          ),
+                      }
                     : {}),
             },
             counts: { posts, followers, following },
@@ -180,7 +184,11 @@ export const updateMe: RequestHandler = async (req, res) => {
                       fullName: previousName,
                       $or: [
                           { fullNameChangedAt: null },
-                          { fullNameChangedAt: { $lte: new Date(now.getTime() - FULL_NAME_COOLDOWN_MS) } },
+                          {
+                              fullNameChangedAt: {
+                                  $lte: new Date(now.getTime() - FULL_NAME_COOLDOWN_MS),
+                              },
+                          },
                       ],
                   }
                 : {}),
@@ -206,7 +214,8 @@ export const updateMe: RequestHandler = async (req, res) => {
                         sendFullNameCooldown(res, availableAt);
                         return;
                     }
-                    const nameConflict = changesName && (!changesImage || current.fullName !== previousName);
+                    const nameConflict =
+                        changesName && (!changesImage || current.fullName !== previousName);
                     res.status(409).json({
                         error: {
                             code: nameConflict ? "PROFILE_NAME_CHANGED" : "PROFILE_IMAGE_CHANGED",

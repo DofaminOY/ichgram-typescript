@@ -8,7 +8,10 @@ import { notificationModel } from "../models/notificationModel.js";
 import { postModel } from "../models/postModel.js";
 import { userModel } from "../models/userModel.js";
 import { createNotification } from "../services/notificationService.js";
-import { validateCommentInput, validateCreateCommentInput } from "../validators/commentValidators.js";
+import {
+    validateCommentInput,
+    validateCreateCommentInput,
+} from "../validators/commentValidators.js";
 
 const COMMENT_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -126,15 +129,25 @@ export const listComments: RequestHandler = async (req, res) => {
     const cursor = req.query.cursor;
     let after: { date: Date; id: Types.ObjectId } | undefined;
     if (cursor !== undefined) {
-        const match = typeof cursor === "string" && /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z):([a-f\d]{24})$/i.exec(cursor);
+        const match =
+            typeof cursor === "string" &&
+            /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z):([a-f\d]{24})$/i.exec(cursor);
         if (!match || !match[1] || !match[2] || !Number.isFinite(Date.parse(match[1]))) {
-            res.status(400).json({ error: { code: "INVALID_PAGINATION", message: "Invalid cursor" } });
+            res.status(400).json({
+                error: { code: "INVALID_PAGINATION", message: "Invalid cursor" },
+            });
             return;
         }
         after = { date: new Date(match[1]), id: new Types.ObjectId(match[2]) };
     }
     const query = after
-        ? { post: postId, $or: [{ createdAt: { $gt: after.date } }, { createdAt: after.date, _id: { $gt: after.id } }] }
+        ? {
+              post: postId,
+              $or: [
+                  { createdAt: { $gt: after.date } },
+                  { createdAt: after.date, _id: { $gt: after.id } },
+              ],
+          }
         : { post: postId };
     const [total, records] = await Promise.all([
         commentModel.countDocuments({ post: postId }),
@@ -149,13 +162,27 @@ export const listComments: RequestHandler = async (req, res) => {
     ]);
 
     const hasMore = records.length > limit;
-    const pageComments = (records.slice(0, limit) as unknown as PopulatedComment[]).map(serializeComment);
-    const stats = await commentReactionStats(pageComments.map((comment) => comment.id), res.locals.userId ?? null);
-    const comments = pageComments.map((comment) => ({ ...comment, ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }) }));
+    const pageComments = (records.slice(0, limit) as unknown as PopulatedComment[]).map(
+        serializeComment,
+    );
+    const stats = await commentReactionStats(
+        pageComments.map((comment) => comment.id),
+        res.locals.userId ?? null,
+    );
+    const comments = pageComments.map((comment) => ({
+        ...comment,
+        ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }),
+    }));
     const last = comments.at(-1);
     res.status(200).json({
         data: { postId, comments },
-        meta: { page, limit, total, hasMore, nextCursor: hasMore && last ? `${last.createdAt.toISOString()}:${last.id}` : null },
+        meta: {
+            page,
+            limit,
+            total,
+            hasMore,
+            nextCursor: hasMore && last ? `${last.createdAt.toISOString()}:${last.id}` : null,
+        },
     });
 };
 
@@ -181,11 +208,15 @@ export const createComment: RequestHandler = async (req, res) => {
 
     // Проверяем, что адресат действительно написал комментарий в этой публикации.
     const target = validation.data.replyToCommentId
-        ? await commentModel.findOne({ _id: validation.data.replyToCommentId, post: postId })
-            .select("author parentComment").lean()
+        ? await commentModel
+              .findOne({ _id: validation.data.replyToCommentId, post: postId })
+              .select("author parentComment")
+              .lean()
         : null;
     if (validation.data.replyToCommentId && !target) {
-        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        res.status(404).json({
+            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
+        });
         return;
     }
     // Свойство author берём из JWT. Ответ на ответ остаётся в той же ветке.
@@ -207,12 +238,24 @@ export const createComment: RequestHandler = async (req, res) => {
     const postOwner = post.author.toString();
     // Владелец поста по-прежнему получает комментарии. Адресат получает Reply;
     // если это один пользователь, отправляем только одно уведомление.
-    if (recipient && await userModel.exists({ _id: recipient })) {
-        await createNotification({ recipientId: recipient, actorId: userId, type: "reply", postId, commentId: created._id.toString() });
+    if (recipient && (await userModel.exists({ _id: recipient }))) {
+        await createNotification({
+            recipientId: recipient,
+            actorId: userId,
+            type: "reply",
+            postId,
+            commentId: created._id.toString(),
+        });
         if (recipient !== userId) notifyNotificationsChanged(req, recipient);
     }
     if (postOwner !== recipient) {
-        await createNotification({ recipientId: postOwner, actorId: userId, type: "comment", postId, commentId: created._id.toString() });
+        await createNotification({
+            recipientId: postOwner,
+            actorId: userId,
+            type: "comment",
+            postId,
+            commentId: created._id.toString(),
+        });
         if (postOwner !== userId) notifyNotificationsChanged(req, postOwner);
     }
 
@@ -223,13 +266,21 @@ export const createComment: RequestHandler = async (req, res) => {
         .lean();
 
     if (!populated) {
-        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        res.status(404).json({
+            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
+        });
         return;
     }
     const comment = serializeComment(populated as unknown as PopulatedComment);
     const stats = await commentReactionStats([comment.id], userId);
     res.status(201).json({
-        data: { comment: { ...comment, ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }) }, ...(await commentSummary(postId, userId)) },
+        data: {
+            comment: {
+                ...comment,
+                ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }),
+            },
+            ...(await commentSummary(postId, userId)),
+        },
     });
 };
 
@@ -318,7 +369,13 @@ export const editComment: RequestHandler = async (req, res) => {
     const comment = serializeComment(updated as unknown as PopulatedComment);
     const stats = await commentReactionStats([comment.id], userId);
     res.status(200).json({
-        data: { comment: { ...comment, ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }) }, ...(await commentSummary(postId, userId)) },
+        data: {
+            comment: {
+                ...comment,
+                ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }),
+            },
+            ...(await commentSummary(postId, userId)),
+        },
     });
 };
 
@@ -342,23 +399,45 @@ export const deleteComment: RequestHandler = async (req, res) => {
         return;
     }
     // Ответы других авторов не удаляем: интерфейс сохраняет ветку с отметкой об удалении.
-    await Promise.all([notificationModel.deleteMany({ comment: deleted._id }), commentLikeModel.deleteMany({ comment: deleted._id })]);
-    res.status(200).json({ data: { deleted: true, commentId: deleted._id.toString(), postId, ...(await commentSummary(postId, userId)) } });
+    await Promise.all([
+        notificationModel.deleteMany({ comment: deleted._id }),
+        commentLikeModel.deleteMany({ comment: deleted._id }),
+    ]);
+    res.status(200).json({
+        data: {
+            deleted: true,
+            commentId: deleted._id.toString(),
+            postId,
+            ...(await commentSummary(postId, userId)),
+        },
+    });
 };
 
 /** Получает конкретный комментарий для перехода из превью без обхода всех страниц. */
 export const getComment: RequestHandler = async (req, res) => {
     const postId = await findPost(req.params.postId, res);
     if (!postId || !validCommentId(req.params.commentId, res)) return;
-    const record = await commentModel.findOne({ _id: req.params.commentId, post: postId })
-        .populate("author", "username fullName profileImage").populate("replyTo", "username").lean();
+    const record = await commentModel
+        .findOne({ _id: req.params.commentId, post: postId })
+        .populate("author", "username fullName profileImage")
+        .populate("replyTo", "username")
+        .lean();
     if (!record) {
-        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        res.status(404).json({
+            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
+        });
         return;
     }
     const comment = serializeComment(record as unknown as PopulatedComment);
     const stats = await commentReactionStats([comment.id], res.locals.userId ?? null);
-    res.json({ data: { comment: { ...comment, ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }) } } });
+    res.json({
+        data: {
+            comment: {
+                ...comment,
+                ...(stats.get(comment.id) ?? { likesCount: 0, isLiked: false }),
+            },
+        },
+    });
 };
 
 /** Идемпотентная установка или удаление реакции на комментарий. */
@@ -371,14 +450,22 @@ export const setCommentLike: RequestHandler = async (req, res) => {
     const filter = { comment: commentId, user: userId, post: postId };
     const exists = () => commentModel.exists({ _id: commentId, post: postId });
     if (!(await exists())) {
-        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        res.status(404).json({
+            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
+        });
         return;
     }
     if (req.method === "PUT") {
         try {
             await commentLikeModel.updateOne(filter, { $setOnInsert: filter }, { upsert: true });
         } catch (error) {
-            if (!(typeof error === "object" && error !== null && "code" in error && error.code === 11000)) throw error;
+            if (!(
+                typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                error.code === 11000
+            ))
+                throw error;
         }
     } else {
         await commentLikeModel.deleteOne(filter);
@@ -386,11 +473,20 @@ export const setCommentLike: RequestHandler = async (req, res) => {
     // Если комментарий или пост удалён одновременно, не оставляем новую связь.
     if (!(await exists()) || !(await postModel.exists({ _id: postId }))) {
         await commentLikeModel.deleteOne(filter);
-        res.status(404).json({ error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" } });
+        res.status(404).json({
+            error: { code: "COMMENT_NOT_FOUND", message: "Comment not found" },
+        });
         return;
     }
     const [stats, summary] = await Promise.all([
-        commentReactionStats([commentId], userId), commentSummary(postId, userId),
+        commentReactionStats([commentId], userId),
+        commentSummary(postId, userId),
     ]);
-    res.json({ data: { commentId, ...(stats.get(commentId) ?? { likesCount: 0, isLiked: false }), ...summary } });
+    res.json({
+        data: {
+            commentId,
+            ...(stats.get(commentId) ?? { likesCount: 0, isLiked: false }),
+            ...summary,
+        },
+    });
 };

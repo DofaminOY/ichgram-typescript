@@ -82,7 +82,11 @@ function post(id) {
 }
 function BackButton() {
     const navigate = useNavigate();
-    return <button type="button" onClick={() => navigate(-1)}>Browser Back</button>;
+    return (
+        <button type="button" onClick={() => navigate(-1)}>
+            Browser Back
+        </button>
+    );
 }
 function show(path = "/profile/me") {
     return render(
@@ -192,7 +196,9 @@ describe("ProfilePage", () => {
             .mockRejectedValueOnce(new Error("Page unavailable"))
             .mockResolvedValueOnce(posts([post("b"), post("c"), post("c")], false));
         show(`/profile/${otherId}`);
-        expect(await screen.findAllByRole("button", { name: "Open post by @other" })).toHaveLength(2);
+        expect(await screen.findAllByRole("button", { name: "Open post by @other" })).toHaveLength(
+            2,
+        );
         fireEvent.click(screen.getByRole("button", { name: "Load more" }));
         expect((await screen.findByRole("alert")).textContent).toContain("Page unavailable");
         expect(screen.getAllByRole("button", { name: "Open post by @other" })).toHaveLength(2);
@@ -215,7 +221,10 @@ describe("ProfilePage", () => {
         let rejectFollow;
         mock.follow
             .mockImplementationOnce(
-                () => new Promise((_, reject) => { rejectFollow = reject; }),
+                () =>
+                    new Promise((_, reject) => {
+                        rejectFollow = reject;
+                    }),
             )
             .mockResolvedValueOnce({ isFollowing: true, followersCount: 3 });
         mock.unfollow.mockResolvedValue({ isFollowing: false, followersCount: 2 });
@@ -225,7 +234,7 @@ describe("ProfilePage", () => {
         expect(pending.disabled).toBe(true);
         expect(pending.getAttribute("aria-pressed")).toBe("false");
         await act(async () => rejectFollow(new Error("Follow unavailable")));
-        expect((screen.getByRole("alert")).textContent).toContain("Follow unavailable");
+        expect(screen.getByRole("alert").textContent).toContain("Follow unavailable");
         fireEvent.click(screen.getByRole("button", { name: "Follow" }));
         const following = await screen.findByRole("button", { name: "Following" });
         expect(screen.getByText("3")).toBeTruthy();
@@ -280,7 +289,10 @@ describe("ProfilePage", () => {
             .mockResolvedValueOnce(profile(otherId, "new-session"));
         mock.getPosts.mockResolvedValue(posts([]));
         mock.follow.mockImplementationOnce(
-            () => new Promise((resolve) => { finishFollow = resolve; }),
+            () =>
+                new Promise((resolve) => {
+                    finishFollow = resolve;
+                }),
         );
         const view = show(`/profile/${otherId}`);
         fireEvent.click(await screen.findByRole("button", { name: "Follow" }));
@@ -306,7 +318,12 @@ describe("ProfilePage", () => {
             .mockResolvedValueOnce(profile(otherId, "new-session"));
         mock.getPosts
             .mockResolvedValueOnce(posts([post("old-first")], true))
-            .mockImplementationOnce(() => new Promise((resolve) => { finishPage = resolve; }))
+            .mockImplementationOnce(
+                () =>
+                    new Promise((resolve) => {
+                        finishPage = resolve;
+                    }),
+            )
             .mockResolvedValueOnce(posts([post("new-first")]));
         const view = show(`/profile/${otherId}`);
         fireEvent.click(await screen.findByRole("button", { name: "Load more" }));

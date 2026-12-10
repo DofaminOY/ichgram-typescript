@@ -286,8 +286,12 @@
  * До 1440px сохраняем Figma; с 1920px подвал центрирован в рабочей области.
  * Остальные страницы сохраняют прежнюю геометрию. */
 @media (min-width: 1440px) {
-    .content:has(> .main > div > :is([aria-label="Post feed"], [aria-label="Explore posts"])) > footer {
-        --footer-bleed: min(var(--layout-sidebar-width), calc(var(--wide-desktop-remaining) * 0.5083333333));
+    .content:has(> .main > div > :is([aria-label="Post feed"], [aria-label="Explore posts"]))
+        > footer {
+        --footer-bleed: min(
+            var(--layout-sidebar-width),
+            calc(var(--wide-desktop-remaining) * 0.5083333333)
+        );
         width: calc(100% + var(--footer-bleed));
         margin-inline-start: calc(-1 * var(--footer-bleed));
     }

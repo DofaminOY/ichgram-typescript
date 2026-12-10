@@ -21,6 +21,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+.brandLink {
+    display: none;
+}
 .posts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,12 +164,19 @@
         font-size: 0;
         border-bottom: 1px solid var(--color-border);
     }
-    .heading::before {
-        content: "";
+    .headingText {
+        display: none;
+    }
+    .brandLink {
         display: block;
         width: 100px;
-        height: 40px;
+        height: 44px;
+        text-decoration: none;
         background: url("../assets/brand/ichgram-logo.webp") left center / 100px auto no-repeat;
+    }
+    .brandLink:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
     }
     .empty {
         margin-inline: 12px;
@@ -199,9 +209,12 @@
         --feed-card-width: clamp(404px, calc(176px + 15.833333vw), 480px);
         /* До 1920 px постепенно убираем левое смещение, учитывая реальную ширину области. */
         justify-content: start;
-        padding-inline-start: max(79px, calc(
-            (100% - 2 * var(--feed-card-width) - var(--feed-gap)) / 2
-            - calc(var(--wide-desktop-remaining) * 0.1989583333)
-        ));
+        padding-inline-start: max(
+            79px,
+            calc(
+                (100% - 2 * var(--feed-card-width) - var(--feed-gap)) / 2 -
+                    calc(var(--wide-desktop-remaining) * 0.1989583333)
+            )
+        );
     }
 }

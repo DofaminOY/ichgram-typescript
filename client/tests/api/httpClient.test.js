@@ -73,7 +73,6 @@ describe("httpClient: session recovery", () => {
     });
 });
 
-
 describe("httpClient: recovery rate limit", () => {
     it("preserves Retry-After from an HTTP 429 response", async () => {
         mocks.request.mockReset();
@@ -85,10 +84,12 @@ describe("httpClient: recovery rate limit", () => {
                 data: { error: { code: "RATE_LIMITED", message: "Too many requests" } },
             },
         });
-        await expect(httpClient("/auth/forgot-password", { method: "POST" })).rejects.toMatchObject({
-            status: 429,
-            code: "RATE_LIMITED",
-            retryAfterSeconds: 120,
-        });
+        await expect(httpClient("/auth/forgot-password", { method: "POST" })).rejects.toMatchObject(
+            {
+                status: 429,
+                code: "RATE_LIMITED",
+                retryAfterSeconds: 120,
+            },
+        );
     });
 });

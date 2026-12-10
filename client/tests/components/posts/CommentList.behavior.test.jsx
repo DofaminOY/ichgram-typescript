@@ -91,7 +91,9 @@ describe("CommentList: поведение списка и отдельного �
         expect((await screen.findByRole("alert")).textContent).toBe("Edit failed");
         expect(input.value).toBe("  Updated  ");
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
-        await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit comment" })).toBeNull());
+        await waitFor(() =>
+            expect(screen.queryByRole("textbox", { name: "Edit comment" })).toBeNull(),
+        );
         expect(onEdit).toHaveBeenNthCalledWith(1, "root", "Updated");
         expect(onEdit).toHaveBeenNthCalledWith(2, "root", "Updated");
     });
@@ -113,7 +115,10 @@ describe("CommentList: поведение списка и отдельного �
     });
 
     it("requires deletion confirmation and permits retry after server failure", async () => {
-        const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+        const confirm = vi
+            .spyOn(window, "confirm")
+            .mockReturnValueOnce(false)
+            .mockReturnValue(true);
         const onDelete = vi.fn().mockRejectedValueOnce(new Error("Delete failed"));
         onDelete.mockResolvedValueOnce(undefined);
         show({ onDelete });
@@ -133,7 +138,9 @@ describe("CommentList: поведение списка и отдельного �
         const reply = ownComment({ id: "reply", parentCommentId: "missing", text: "Orphan reply" });
         const props = show({ comments: [reply], hasMore: true });
         expect(screen.getByText("Original comment unavailable.")).toBeTruthy();
-        expect(within(screen.getByRole("list", { name: "Replies" })).getByText("Orphan reply")).toBeTruthy();
+        expect(
+            within(screen.getByRole("list", { name: "Replies" })).getByText("Orphan reply"),
+        ).toBeTruthy();
         fireEvent.click(screen.getByRole("button", { name: "Hide replies" }));
         expect(screen.queryByRole("list", { name: "Replies" })).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "View replies (1)" }));

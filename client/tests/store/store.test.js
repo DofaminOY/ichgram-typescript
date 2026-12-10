@@ -3,7 +3,13 @@ import { createAppStore } from "../../src/store/store";
 import { emptySession, sessionApplied } from "../../src/store/authSlice";
 import { countReceived } from "../../src/store/unreadSlice";
 import { overlayToggled, postCreated } from "../../src/store/navigationSlice";
-import { commentsSlice, feedSlice, messagesSlice, profileSlice, viewReducers } from "../../src/store/viewSlices";
+import {
+    commentsSlice,
+    feedSlice,
+    messagesSlice,
+    profileSlice,
+    viewReducers,
+} from "../../src/store/viewSlices";
 import { changeViewField } from "../../src/store/createViewSlice";
 
 const session = (id, token = "token") => ({

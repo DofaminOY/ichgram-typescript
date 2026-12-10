@@ -65,7 +65,10 @@ describe("Post image gestures", () => {
         assert.equal(gesture.end(1, point(150, 450)).dismiss, false);
         const extra = pinch();
         extra.move(2, point(350, 200));
-        assert.deepEqual(extra.start(3, point(180, 250), bounds, true).transform, REST_IMAGE_TRANSFORM);
+        assert.deepEqual(
+            extra.start(3, point(180, 250), bounds, true).transform,
+            REST_IMAGE_TRANSFORM,
+        );
         extra.end(3, point(180, 250));
         extra.end(2, point(350, 200));
         assert.equal(extra.end(1, point(150, 450)).dismiss, false);

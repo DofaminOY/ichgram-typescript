@@ -69,8 +69,11 @@ describe("PostDetailsDialog", () => {
         function pointer(target, type, x, y) {
             const event = new Event(type, { bubbles: true, cancelable: true });
             Object.defineProperties(event, {
-                pointerId: { value: 1 }, isPrimary: { value: true }, button: { value: 0 },
-                clientX: { value: x }, clientY: { value: y },
+                pointerId: { value: 1 },
+                isPrimary: { value: true },
+                button: { value: 0 },
+                clientX: { value: x },
+                clientY: { value: y },
             });
             fireEvent(target, event);
         }
@@ -122,5 +125,4 @@ describe("PostDetailsDialog", () => {
             deleteRects.mockRestore();
         }
     });
-
 });

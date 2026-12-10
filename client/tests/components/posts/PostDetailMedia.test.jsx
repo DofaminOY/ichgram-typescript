@@ -5,15 +5,23 @@ import { PostDetailMedia } from "../../../src/components/posts/PostDetailMedia";
 function pointer(target, type, id, x, y, pointerType = "touch") {
     const event = new Event(type, { bubbles: true, cancelable: true });
     Object.defineProperties(event, {
-        pointerId: { value: id }, pointerType: { value: pointerType },
-        clientX: { value: x }, clientY: { value: y }, button: { value: 0 },
+        pointerId: { value: id },
+        pointerType: { value: pointerType },
+        clientX: { value: x },
+        clientY: { value: y },
+        button: { value: 0 },
         isPrimary: { value: id === 1 },
     });
     fireEvent(target, event);
 }
 function setup() {
     const close = vi.fn();
-    render(<section data-post-scroll><PostDetailMedia src="/test.png" alt="Opened photo" onDismiss={close} /><textarea aria-label="Comment" /></section>);
+    render(
+        <section data-post-scroll>
+            <PostDetailMedia src="/test.png" alt="Opened photo" onDismiss={close} />
+            <textarea aria-label="Comment" />
+        </section>,
+    );
     const photo = screen.getByRole("img", { name: "Opened photo" });
     const media = photo.parentElement;
     Object.defineProperties(photo, { offsetWidth: { value: 400 }, offsetHeight: { value: 500 } });

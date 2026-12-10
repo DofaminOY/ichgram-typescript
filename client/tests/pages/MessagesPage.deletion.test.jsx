@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => ({
     dialogs: vi.fn(),
     listeners: new Map(),
 }));
-vi.mock("../../src/hooks/useAuth", () => ({ useAuth: () => ({ token: "token", user: { id: "me" } }) }));
+vi.mock("../../src/hooks/useAuth", () => ({
+    useAuth: () => ({ token: "token", user: { id: "me" } }),
+}));
 vi.mock("../../src/hooks/useReadMessages", () => ({ useReadMessages: () => {} }));
 vi.mock("../../src/api/messagesApi", () => ({
     messagesApi: { getHistory: mocks.history, getConversations: mocks.dialogs },

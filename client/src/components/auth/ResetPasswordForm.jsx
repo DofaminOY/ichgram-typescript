@@ -50,7 +50,9 @@ export function ResetPasswordForm() {
             setError(failure.message || "Could not request password recovery. Try again.");
             if (failure.status === 429) {
                 const seconds = failure.retryAfterSeconds;
-                startCooldown(Number.isSafeInteger(seconds) && seconds > 0 ? seconds : RESEND_SECONDS);
+                startCooldown(
+                    Number.isSafeInteger(seconds) && seconds > 0 ? seconds : RESEND_SECONDS,
+                );
             }
         }
     }
@@ -61,10 +63,14 @@ export function ResetPasswordForm() {
                 <img className={styles.lock} src={lock} alt="" width="96" height="96" />
                 <h1 id="reset-heading">Trouble logging in?</h1>
                 <p className={styles.description}>
-                    Enter your email or username and we&apos;ll send you a link to get back into your
-                    account.
+                    Enter your email or username and we&apos;ll send you a link to get back into
+                    your account.
                 </p>
-                <form className={styles.form} onSubmit={(event) => handleSubmit(submit)(event)} noValidate>
+                <form
+                    className={styles.form}
+                    onSubmit={(event) => handleSubmit(submit)(event)}
+                    noValidate
+                >
                     <label className={styles.srOnly} htmlFor="reset-identifier">
                         Email or Username
                     </label>
@@ -76,7 +82,8 @@ export function ResetPasswordForm() {
                         aria-invalid={Boolean(errors.identifier)}
                         aria-describedby={errors.identifier ? "reset-error" : undefined}
                         {...register("identifier", {
-                            validate: (value) => Boolean(value.trim()) || "Enter your email or username",
+                            validate: (value) =>
+                                Boolean(value.trim()) || "Enter your email or username",
                         })}
                     />
                     {errors.identifier && (

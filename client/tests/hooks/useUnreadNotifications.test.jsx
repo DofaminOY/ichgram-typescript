@@ -1,10 +1,24 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ count: vi.fn(), mark: vi.fn(), markAll: vi.fn(), listeners: new Map() }));
-vi.mock("../../src/api/notificationsApi", () => ({ notificationsApi: { getUnreadCount: mocks.count, markRead: mocks.mark, markAllRead: mocks.markAll } }));
+const mocks = vi.hoisted(() => ({
+    count: vi.fn(),
+    mark: vi.fn(),
+    markAll: vi.fn(),
+    listeners: new Map(),
+}));
+vi.mock("../../src/api/notificationsApi", () => ({
+    notificationsApi: {
+        getUnreadCount: mocks.count,
+        markRead: mocks.mark,
+        markAllRead: mocks.markAll,
+    },
+}));
 vi.mock("../../src/lib/socketClient", () => ({
-    connectChat: () => ({ on: (name, fn) => mocks.listeners.set(name, fn), off: (name) => mocks.listeners.delete(name) }),
+    connectChat: () => ({
+        on: (name, fn) => mocks.listeners.set(name, fn),
+        off: (name) => mocks.listeners.delete(name),
+    }),
     releaseChat: vi.fn(),
 }));
 import { useUnreadNotifications } from "../../src/hooks/useUnreadNotifications";
@@ -28,18 +42,28 @@ describe("unread notifications", () => {
         rerender({ ...props, open: true });
         expect(result.current.hasUnread).toBe(false);
         let finish;
-        mocks.mark.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+        mocks.mark.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    finish = resolve;
+                }),
+        );
         const pending = markReadOnce("me", "n1", "token");
         await waitFor(() => expect(mocks.mark).toHaveBeenCalledTimes(1));
         mocks.count.mockResolvedValue({ count: 0 });
         rerender(props);
         expect(result.current.hasUnread).toBe(false);
         expect(mocks.count).toHaveBeenCalledTimes(1);
-        await act(async () => { finish({}); await pending; });
+        await act(async () => {
+            finish({});
+            await pending;
+        });
         await waitFor(() => expect(mocks.count).toHaveBeenCalledTimes(2));
         expect(result.current.hasUnread).toBe(false);
         mocks.count.mockResolvedValue({ count: 1 });
-        act(() => { void mocks.listeners.get("notificationsChanged")(); });
+        act(() => {
+            void mocks.listeners.get("notificationsChanged")();
+        });
         await waitFor(() => expect(result.current.hasUnread).toBe(true));
     });
     it("waits for bulk reading before restoring the badge, then reacts to genuinely new events", async () => {
@@ -49,23 +73,38 @@ describe("unread notifications", () => {
         act(() => result.current.dismiss());
         rerender({ ...props, open: true });
         let finish;
-        mocks.markAll.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+        mocks.markAll.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    finish = resolve;
+                }),
+        );
         const pending = markAllReadOnce("me", "2026-12-07T10:00:00.000Z", "token");
         await waitFor(() => expect(mocks.markAll).toHaveBeenCalledTimes(1));
         rerender(props);
         expect(result.current.hasUnread).toBe(false);
         expect(mocks.count).toHaveBeenCalledTimes(1);
         mocks.count.mockResolvedValue({ count: 0 });
-        await act(async () => { finish({ count: 12 }); await pending; });
+        await act(async () => {
+            finish({ count: 12 });
+            await pending;
+        });
         await waitFor(() => expect(mocks.count).toHaveBeenCalledTimes(2));
         expect(result.current.hasUnread).toBe(false);
         mocks.count.mockResolvedValue({ count: 1 });
-        act(() => { void mocks.listeners.get("notificationsChanged")(); });
+        act(() => {
+            void mocks.listeners.get("notificationsChanged")();
+        });
         await waitFor(() => expect(result.current.hasUnread).toBe(true));
     });
     it("ignores a stale response after opening and after changing accounts", async () => {
         let finish;
-        mocks.count.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+        mocks.count.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    finish = resolve;
+                }),
+        );
         const { result, rerender } = renderHook(useBadge, { initialProps: props });
         await waitFor(() => expect(mocks.count).toHaveBeenCalledTimes(1));
         act(() => result.current.dismiss());

@@ -23,13 +23,22 @@ export function CommentLikeButton({ comment, onToggle, disabled }) {
     }
     return (
         <span className={styles.commentReaction}>
-            <button type="button" className={`${styles.commentLike} ${comment.isLiked ? styles.commentLiked : ""}`}
-                disabled={disabled || busy || !onToggle} aria-pressed={Boolean(comment.isLiked)}
-                aria-label={comment.isLiked ? "Unlike comment" : "Like comment"} onClick={toggle}>
+            <button
+                type="button"
+                className={`${styles.commentLike} ${comment.isLiked ? styles.commentLiked : ""}`}
+                disabled={disabled || busy || !onToggle}
+                aria-pressed={Boolean(comment.isLiked)}
+                aria-label={comment.isLiked ? "Unlike comment" : "Like comment"}
+                onClick={toggle}
+            >
                 <Icon size={16} name={comment.isLiked ? "post-heart-filled" : "post-heart"} />
                 <span>{comment.likesCount ?? 0}</span>
             </button>
-            {error && <span className={styles.feedback} role="alert">{error}</span>}
+            {error && (
+                <span className={styles.feedback} role="alert">
+                    {error}
+                </span>
+            )}
         </span>
     );
 }

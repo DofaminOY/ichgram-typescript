@@ -326,7 +326,8 @@ export function EditProfileForm({ profile, onSave }) {
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 timeZoneName: "short",
-                            })}.
+                            })}
+                            .
                         </>
                     ) : (
                         "You can change your full name only once every 15 days. After saving a new name, you cannot change it again during this period."

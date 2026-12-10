@@ -38,55 +38,69 @@ export async function commentReactionStats(ids: string[], viewerId: string | nul
             },
         },
     ]);
-    return new Map<string, ReactionStats>(rows.map((row) => [
-        row._id.toString(),
-        { likesCount: row.likesCount, isLiked: Boolean(row.isLiked) },
-    ]));
+    return new Map<string, ReactionStats>(
+        rows.map((row) => [
+            row._id.toString(),
+            { likesCount: row.likesCount, isLiked: Boolean(row.isLiked) },
+        ]),
+    );
 }
 
 /** Пакетное чтение превью для страницы ленты. Ответы в рейтинге не участвуют. */
 export async function topCommentPreviews(postIds: Types.ObjectId[], viewerId: string | null) {
     if (!postIds.length) return new Map<string, CommentPreview>();
     const viewer = viewerId ? new Types.ObjectId(viewerId) : null;
-    const rows = await commentModel.aggregate<PreviewRow>([
-        { $match: { post: { $in: postIds }, parentComment: null } },
-        {
-            $lookup: {
-                from: commentLikeModel.collection.name,
-                localField: "_id",
-                foreignField: "comment",
-                pipeline: [
-                    {
-                        $group: {
-                            _id: null,
-                            count: { $sum: 1 },
-                            liked: { $max: { $cond: [{ $eq: ["$user", viewer] }, 1, 0] } },
+    const rows = await commentModel
+        .aggregate<PreviewRow>([
+            { $match: { post: { $in: postIds }, parentComment: null } },
+            {
+                $lookup: {
+                    from: commentLikeModel.collection.name,
+                    localField: "_id",
+                    foreignField: "comment",
+                    pipeline: [
+                        {
+                            $group: {
+                                _id: null,
+                                count: { $sum: 1 },
+                                liked: { $max: { $cond: [{ $eq: ["$user", viewer] }, 1, 0] } },
+                            },
                         },
-                    },
-                ],
-                as: "reactions",
+                    ],
+                    as: "reactions",
+                },
             },
-        },
-        {
-            $set: {
-                likesCount: { $ifNull: [{ $first: "$reactions.count" }, 0] },
-                isLiked: { $eq: [{ $ifNull: [{ $first: "$reactions.liked" }, 0] }, 1] },
+            {
+                $set: {
+                    likesCount: { $ifNull: [{ $first: "$reactions.count" }, 0] },
+                    isLiked: { $eq: [{ $ifNull: [{ $first: "$reactions.liked" }, 0] }, 1] },
+                },
             },
-        },
-        {
-            $group: {
-                _id: "$post",
-                winner: {
-                    $top: {
-                        sortBy: { likesCount: -1, createdAt: -1, _id: -1 },
-                        output: "$$ROOT",
+            {
+                $group: {
+                    _id: "$post",
+                    winner: {
+                        $top: {
+                            sortBy: { likesCount: -1, createdAt: -1, _id: -1 },
+                            output: "$$ROOT",
+                        },
                     },
                 },
             },
-        },
-        { $replaceRoot: { newRoot: "$winner" } },
-        { $project: { _id: 1, post: 1, author: 1, text: 1, createdAt: 1, likesCount: 1, isLiked: 1 } },
-    ]).allowDiskUse(true);
+            { $replaceRoot: { newRoot: "$winner" } },
+            {
+                $project: {
+                    _id: 1,
+                    post: 1,
+                    author: 1,
+                    text: 1,
+                    createdAt: 1,
+                    likesCount: 1,
+                    isLiked: 1,
+                },
+            },
+        ])
+        .allowDiskUse(true);
     if (!rows.length) return new Map<string, CommentPreview>();
 
     // Не загружаем изображения профилей в превью комментария.
@@ -95,21 +109,28 @@ export async function topCommentPreviews(postIds: Types.ObjectId[], viewerId: st
         .select("username fullName")
         .lean();
     const byId = new Map(authors.map((author) => [author._id.toString(), author]));
-    return new Map<string, CommentPreview>(rows.map((row) => {
-        const author = byId.get(row.author.toString());
-        return [row.post.toString(), {
-            id: row._id.toString(),
-            text: row.text,
-            createdAt: row.createdAt,
-            author: author ? {
-                id: author._id.toString(),
-                username: author.username,
-                fullName: author.fullName,
-            } : null,
-            likesCount: row.likesCount,
-            isLiked: row.isLiked,
-        }];
-    }));
+    return new Map<string, CommentPreview>(
+        rows.map((row) => {
+            const author = byId.get(row.author.toString());
+            return [
+                row.post.toString(),
+                {
+                    id: row._id.toString(),
+                    text: row.text,
+                    createdAt: row.createdAt,
+                    author: author
+                        ? {
+                              id: author._id.toString(),
+                              username: author.username,
+                              fullName: author.fullName,
+                          }
+                        : null,
+                    likesCount: row.likesCount,
+                    isLiked: row.isLiked,
+                },
+            ];
+        }),
+    );
 }
 
 /** Подтверждённое сервером состояние превью после изменения комментариев. */

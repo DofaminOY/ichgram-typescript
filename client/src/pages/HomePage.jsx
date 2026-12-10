@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useViewState } from "../store/useViewState";
 import { feedSlice } from "../store/viewSlices";
 import { useEffect } from "react";
@@ -30,7 +31,9 @@ export function HomePage() {
     const loadingMore = isCurrentFeed && feed.loadingMore;
     const error = isCurrentFeed ? feed.error : "";
     const { selectedPost, selection, openPost, closePost } = usePostDialogHistory({
-        posts, userId: user?.id, stateKey: "homePost",
+        posts,
+        userId: user?.id,
+        stateKey: "homePost",
     });
 
     useEffect(() => {
@@ -135,7 +138,12 @@ export function HomePage() {
     return (
         <div className={styles.page}>
             <section className={styles.feed} aria-label="Post feed" inert={Boolean(selectedPost)}>
-                <h1 className={styles.heading}>Home</h1>
+                <h1 className={styles.heading}>
+                    <span className={styles.headingText}>Home</span>
+                    <Link to="/" className={styles.brandLink} aria-label="ICHgram home">
+                        Home
+                    </Link>
+                </h1>
                 <StoriesTray />
 
                 {loading && (
@@ -179,10 +187,16 @@ export function HomePage() {
                 )}
                 {!loading && !error && posts.length > 0 && !hasMore && <FeedEndState />}
             </section>
-            <PostDetailsDialog post={selectedPost} open={Boolean(selectedPost)}
-                onClose={closePost} onPostUpdate={updatePost} onPostDelete={deletePost}
-                focusCommentId={selection?.focusCommentId} focusComposer={selection?.focusComposer}
-                historyModal />
+            <PostDetailsDialog
+                post={selectedPost}
+                open={Boolean(selectedPost)}
+                onClose={closePost}
+                onPostUpdate={updatePost}
+                onPostDelete={deletePost}
+                focusCommentId={selection?.focusCommentId}
+                focusComposer={selection?.focusComposer}
+                historyModal
+            />
         </div>
     );
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { activeGroups, firstStoryIndex, storyRing } from "../../../src/components/stories/storyState";
+import {
+    activeGroups,
+    firstStoryIndex,
+    storyRing,
+} from "../../../src/components/stories/storyState";
 
 const now = 100_000;
 const story = (id, viewed, expires = now + 1000) => ({

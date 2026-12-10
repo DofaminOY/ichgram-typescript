@@ -74,7 +74,11 @@ function serializePost(post: PopulatedPost, viewerId: string | null, counts: Cou
 }
 
 /** Возвращает счётчики и флаг лайка одним набором запросов для страницы постов. */
-async function serializePosts(posts: PopulatedPost[], viewerId: string | null, includePreview = false) {
+async function serializePosts(
+    posts: PopulatedPost[],
+    viewerId: string | null,
+    includePreview = false,
+) {
     if (posts.length === 0) return [];
     const ids = posts.map((post) => post._id);
 
@@ -102,11 +106,14 @@ async function serializePosts(posts: PopulatedPost[], viewerId: string | null, i
 
     return posts.map((post) => {
         const id = post._id.toString();
-        return { ...serializePost(post, viewerId, {
-            likesCount: likesCount.get(id) ?? 0,
-            commentsCount: commentsCount.get(id) ?? 0,
-            isLiked: likedIds.has(id),
-        }), ...(includePreview ? { previewComment: previews.get(id) ?? null } : {}) };
+        return {
+            ...serializePost(post, viewerId, {
+                likesCount: likesCount.get(id) ?? 0,
+                commentsCount: commentsCount.get(id) ?? 0,
+                isLiked: likedIds.has(id),
+            }),
+            ...(includePreview ? { previewComment: previews.get(id) ?? null } : {}),
+        };
     });
 }
 
@@ -141,7 +148,11 @@ export const listPosts: RequestHandler = async (req, res) => {
 
     res.status(200).json({
         data: {
-            posts: await serializePosts(posts as unknown as PopulatedPost[], currentUserId(res), true),
+            posts: await serializePosts(
+                posts as unknown as PopulatedPost[],
+                currentUserId(res),
+                true,
+            ),
         },
         meta: { page, limit, total, hasMore: page * limit < total },
     });

@@ -13,7 +13,9 @@ const mocks = vi.hoisted(() => ({
     listeners: new Map(),
     connected: true,
 }));
-vi.mock("../../src/hooks/useAuth", () => ({ useAuth: () => ({ token: "token", user: { id: "me" } }) }));
+vi.mock("../../src/hooks/useAuth", () => ({
+    useAuth: () => ({ token: "token", user: { id: "me" } }),
+}));
 vi.mock("../../src/hooks/useReadMessages", () => ({ useReadMessages: () => {} }));
 vi.mock("../../src/api/messagesApi", () => ({
     messagesApi: {
@@ -25,7 +27,9 @@ vi.mock("../../src/api/messagesApi", () => ({
 }));
 vi.mock("../../src/lib/socketClient", () => ({
     connectChat: () => ({
-        get connected() { return mocks.connected; },
+        get connected() {
+            return mocks.connected;
+        },
         on: (name, fn) => mocks.listeners.set(name, fn),
         off: (name, fn) => {
             if (mocks.listeners.get(name) === fn) mocks.listeners.delete(name);
@@ -66,7 +70,14 @@ describe("MessagesPage: поведение после разделения ло�
     beforeEach(() => {
         mocks.listeners.clear();
         mocks.connected = true;
-        for (const mock of [mocks.history, mocks.dialogs, mocks.search, mocks.send, mocks.emit, mocks.release]) {
+        for (const mock of [
+            mocks.history,
+            mocks.dialogs,
+            mocks.search,
+            mocks.send,
+            mocks.emit,
+            mocks.release,
+        ]) {
             mock.mockReset();
         }
         mocks.dialogs.mockResolvedValue({ conversations: [] });
@@ -113,7 +124,12 @@ describe("MessagesPage: поведение после разделения ло�
         const composer = await submitMessage("Retry");
         await waitFor(() => expect(composer.value).toBe(""));
         const payload = mocks.emit.mock.calls[0][1];
-        expect(mocks.send).toHaveBeenCalledExactlyOnceWith("peer", "Retry", payload.clientMessageId, "token");
+        expect(mocks.send).toHaveBeenCalledExactlyOnceWith(
+            "peer",
+            "Retry",
+            payload.clientMessageId,
+            "token",
+        );
     });
 
     it("does not retry a server rejection and preserves the draft", async () => {
@@ -133,7 +149,12 @@ describe("MessagesPage: поведение после разделения ло�
         const composer = await submitMessage("Offline socket");
         await waitFor(() => expect(composer.value).toBe(""));
         expect(mocks.emit).not.toHaveBeenCalled();
-        expect(mocks.send).toHaveBeenCalledExactlyOnceWith("peer", "Offline socket", expect.any(String), "token");
+        expect(mocks.send).toHaveBeenCalledExactlyOnceWith(
+            "peer",
+            "Offline socket",
+            expect.any(String),
+            "token",
+        );
     });
 
     it("merges older history without duplicates and preserves chronological order", async () => {
@@ -147,7 +168,9 @@ describe("MessagesPage: поведение после разделения ло�
         expect(await screen.findByText(older.text)).toBeTruthy();
         expect(mocks.history).toHaveBeenCalledWith("peer", 2, 30, "token");
         expect(screen.getAllByText(recent[0].text)).toHaveLength(1);
-        const items = screen.getByRole("list", { name: "Conversation messages" }).querySelectorAll("li");
+        const items = screen
+            .getByRole("list", { name: "Conversation messages" })
+            .querySelectorAll("li");
         expect(items).toHaveLength(31);
         expect(items[0].textContent).toContain(older.text);
         expect(screen.queryByRole("button", { name: "Load older messages" })).toBeNull();
@@ -155,9 +178,12 @@ describe("MessagesPage: поведение после разделения ло�
 
     it("discards an old contact search when a newer query has resolved", async () => {
         let resolveOld;
-        mocks.search.mockImplementation((query) => query === "old"
-            ? new Promise((resolve) => { resolveOld = resolve; })
-            : Promise.resolve({ users: [{ id: "new", username: "newperson" }] }),
+        mocks.search.mockImplementation((query) =>
+            query === "old"
+                ? new Promise((resolve) => {
+                      resolveOld = resolve;
+                  })
+                : Promise.resolve({ users: [{ id: "new", username: "newperson" }] }),
         );
         openChat("/messages");
         const input = screen.getByPlaceholderText("Search people...");

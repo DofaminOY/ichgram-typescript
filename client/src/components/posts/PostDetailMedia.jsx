@@ -21,7 +21,8 @@ export function PostDetailMedia({ src, alt, onDismiss }) {
     function apply(result) {
         if (!result) return;
         setTransform(result.transform);
-        if (result.scrollDelta && scrollRef.current) scrollRef.current.scrollTop += result.scrollDelta;
+        if (result.scrollDelta && scrollRef.current)
+            scrollRef.current.scrollTop += result.scrollDelta;
         if (result.dismiss && !document.querySelector("[data-post-child]")) onDismiss?.();
     }
 
@@ -45,8 +46,14 @@ export function PostDetailMedia({ src, alt, onDismiss }) {
             height: photo.offsetHeight,
         };
         scrollRef.current = media.closest("[data-post-scroll]") ?? document.scrollingElement;
-        apply(gesture.current.start(event.pointerId, point(event), bounds,
-            Boolean(onDismiss) && (scrollRef.current?.scrollTop ?? 0) <= 1));
+        apply(
+            gesture.current.start(
+                event.pointerId,
+                point(event),
+                bounds,
+                Boolean(onDismiss) && (scrollRef.current?.scrollTop ?? 0) <= 1,
+            ),
+        );
         try {
             media.setPointerCapture?.(event.pointerId);
         } catch {
@@ -85,7 +92,9 @@ export function PostDetailMedia({ src, alt, onDismiss }) {
                 alt={alt}
                 decoding="async"
                 draggable={false}
-                style={{ transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})` }}
+                style={{
+                    transform: `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`,
+                }}
             />
         </div>
     );

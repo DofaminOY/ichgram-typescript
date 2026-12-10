@@ -53,10 +53,16 @@ export function createPostImageGesture() {
             const scale = clamp(distance(a, b) / pinch.distance, 1, 3);
             const center = midpoint(a, b);
             // Сохраняем точку изображения между пальцами и ограничиваем перемещение его краями.
-            const x = clamp(center.x - bounds.left - (pinch.center.x - bounds.left) * scale,
-                bounds.width * (1 - scale), 0);
-            const y = clamp(center.y - bounds.top - (pinch.center.y - bounds.top) * scale,
-                bounds.height * (1 - scale), 0);
+            const x = clamp(
+                center.x - bounds.left - (pinch.center.x - bounds.left) * scale,
+                bounds.width * (1 - scale),
+                0,
+            );
+            const y = clamp(
+                center.y - bounds.top - (pinch.center.y - bounds.top) * scale,
+                bounds.height * (1 - scale),
+                0,
+            );
             return result({ scale, x, y, active: true });
         }
         if (pointers.size !== 1 || mode === "blocked") return result();
@@ -78,8 +84,12 @@ export function createPostImageGesture() {
         const dx = last.x - origin.x;
         const dy = last.y - origin.y;
         const threshold = clamp(bounds.height * 0.2, 90, 150);
-        const dismiss = !canceled && mode === "swipe" && pointers.size === 1 &&
-            dy >= threshold && dy > Math.abs(dx) * 1.5;
+        const dismiss =
+            !canceled &&
+            mode === "swipe" &&
+            pointers.size === 1 &&
+            dy >= threshold &&
+            dy > Math.abs(dx) * 1.5;
         pointers.delete(id);
         if (!pointers.size) reset();
         else mode = "blocked";

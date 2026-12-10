@@ -200,7 +200,10 @@ export function MessagesPage() {
                         {currentHistory ? (
                             <div className={styles.scroll}>
                                 {currentHistory.user && (
-                                    <section className={styles.peerSummary} aria-label="Conversation profile">
+                                    <section
+                                        className={styles.peerSummary}
+                                        aria-label="Conversation profile"
+                                    >
                                         <Avatar
                                             src={currentHistory.user.profileImage}
                                             size={96}

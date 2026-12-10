@@ -37,7 +37,10 @@ describe("profile transport", () => {
     });
 
     it("sends a changed full name through the existing multipart endpoint", async () => {
-        await usersApi.updateProfile({ username: "owner", fullName: "New name", website: "", bio: "", image: null }, "jwt");
+        await usersApi.updateProfile(
+            { username: "owner", fullName: "New name", website: "", bio: "", image: null },
+            "jwt",
+        );
         const [path, options, token] = httpClient.mock.calls[0];
         expect(path).toBe("/users/me");
         expect(options.method).toBe("PATCH");

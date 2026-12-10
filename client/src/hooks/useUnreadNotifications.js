@@ -68,7 +68,9 @@ export function useUnreadNotifications(token, userId, isOpen) {
     }, [token, userId, isOpen]);
 
     return {
-        hasUnread: Boolean(token && userId && !isOpen && snapshot?.userId === userId && snapshot.unread),
+        hasUnread: Boolean(
+            token && userId && !isOpen && snapshot?.userId === userId && snapshot.unread,
+        ),
         dismiss,
     };
 }

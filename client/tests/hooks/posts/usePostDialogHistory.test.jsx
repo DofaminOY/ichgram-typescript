@@ -7,23 +7,54 @@ const posts = [{ id: "post-a" }];
 function Fixture({ userId, scope }) {
     const location = useLocation();
     const navigate = useNavigate();
-    const { selectedPost, openPost, closePost } = usePostDialogHistory({ posts, userId, scope, stateKey: "fixturePost" });
-    return <>
-        <p>{location.pathname}</p>
-        <output aria-label="History state">{JSON.stringify(location.state)}</output>
-        <button type="button" onClick={() => { openPost(posts[0]); openPost(posts[0]); }}>Open twice</button>
-        <button type="button" onClick={() => navigate(-1)}>Browser Back</button>
-        <button type="button" onClick={() => navigate(1)}>Browser Forward</button>
-        {selectedPost && <section role="dialog" aria-label="Selected post">
-            {selectedPost.id}
-            <button type="button" onClick={() => { closePost(); closePost(); }}>Close twice</button>
-        </section>}
-    </>;
+    const { selectedPost, openPost, closePost } = usePostDialogHistory({
+        posts,
+        userId,
+        scope,
+        stateKey: "fixturePost",
+    });
+    return (
+        <>
+            <p>{location.pathname}</p>
+            <output aria-label="History state">{JSON.stringify(location.state)}</output>
+            <button
+                type="button"
+                onClick={() => {
+                    openPost(posts[0]);
+                    openPost(posts[0]);
+                }}
+            >
+                Open twice
+            </button>
+            <button type="button" onClick={() => navigate(-1)}>
+                Browser Back
+            </button>
+            <button type="button" onClick={() => navigate(1)}>
+                Browser Forward
+            </button>
+            {selectedPost && (
+                <section role="dialog" aria-label="Selected post">
+                    {selectedPost.id}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            closePost();
+                            closePost();
+                        }}
+                    >
+                        Close twice
+                    </button>
+                </section>
+            )}
+        </>
+    );
 }
 function tree(userId = "viewer-a", scope = "profile-a") {
-    return <MemoryRouter initialEntries={["/before", "/profile"]} initialIndex={1}>
-        <Fixture userId={userId} scope={scope} />
-    </MemoryRouter>;
+    return (
+        <MemoryRouter initialEntries={["/before", "/profile"]} initialIndex={1}>
+            <Fixture userId={userId} scope={scope} />
+        </MemoryRouter>
+    );
 }
 describe("Post dialog history", () => {
     it("pushes only one history entry and does not go back twice", async () => {

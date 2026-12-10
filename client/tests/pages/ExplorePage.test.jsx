@@ -58,11 +58,20 @@ function page(posts, hasMore = false) {
 }
 
 function BrowserHistory({ children }) {
-    return <MemoryRouter><BackButton />{children}</MemoryRouter>;
+    return (
+        <MemoryRouter>
+            <BackButton />
+            {children}
+        </MemoryRouter>
+    );
 }
 function BackButton() {
     const navigate = useNavigate();
-    return <button type="button" onClick={() => navigate(-1)}>Browser Back</button>;
+    return (
+        <button type="button" onClick={() => navigate(-1)}>
+            Browser Back
+        </button>
+    );
 }
 function render(ui) {
     return renderWithStore(ui, { wrapper: BrowserHistory });

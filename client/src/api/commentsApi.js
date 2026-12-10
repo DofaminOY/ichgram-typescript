@@ -15,12 +15,20 @@ export const commentsApi = {
 
     /** Получает выбранный комментарий без последовательной загрузки страниц. */
     getComment(postId, commentId, token) {
-        return httpClient(`/posts/${postId}/comments/${commentId}`, { method: "GET", timeout: 15000 }, token);
+        return httpClient(
+            `/posts/${postId}/comments/${commentId}`,
+            { method: "GET", timeout: 15000 },
+            token,
+        );
     },
 
     /** Ставит или снимает реакцию идемпотентным запросом. */
     setLike(postId, commentId, liked, token) {
-        return httpClient(`/posts/${postId}/comments/${commentId}/like`, { method: liked ? "PUT" : "DELETE", timeout: 15000 }, token);
+        return httpClient(
+            `/posts/${postId}/comments/${commentId}/like`,
+            { method: liked ? "PUT" : "DELETE", timeout: 15000 },
+            token,
+        );
     },
 
     /** Отправляет текст от имени пользователя, указанного в JWT. */
